@@ -15,9 +15,11 @@ import { assetUrl } from '../common/assetUrl';
 import Footer from './Footer';
 import { LanguageSelector } from './LanguageSelector';
 import AvatarLookCircle from '../components/AvatarLookCircle';
+import ProfileSwitcherModal from './ProfileSwitcherModal';
 
 import { useProfile } from '../profile/useProfile';
 import { useRewardFx } from '../progress/rewardFx';
+import { loadProfilesIndex } from '../profile/profileIndex';
 import SmartImage from './SmartImage';
 import BottomNav from './BottomNav';
 
@@ -49,6 +51,16 @@ const { t: tCommon } = useTranslation('common');
 
   // UI state: Mobile Navigation Drawer
   const [isMenuOpen, setIsMenuOpen] = useState(false);
+  const [showLockSwitcher, setShowLockSwitcher] = useState(false);
+
+  useEffect(() => {
+    if ((location.state as { showProfileSwitcher?: boolean } | null)?.showProfileSwitcher) {
+      setShowLockSwitcher(true);
+      window.history.replaceState({}, '');
+    }
+  }, [location.state]);
+
+  const isMultiProfile = useMemo(() => loadProfilesIndex().length >= 2, []);
 
 
 
@@ -68,7 +80,11 @@ const { t: tCommon } = useTranslation('common');
     !location.pathname.startsWith('/about') &&
     !location.pathname.startsWith('/privacy') &&
     !location.pathname.startsWith('/faq') &&
-    !location.pathname.startsWith('/adult-settings');
+    !location.pathname.startsWith('/adult-settings') &&
+    !location.pathname.startsWith('/tommi-award') &&
+    !location.pathname.startsWith('/fuer-schulen') &&
+    !location.pathname.startsWith('/fuer-organisationen') &&
+    !location.pathname.startsWith('/anfrage');
 
   // Footer nur in Story-Spielrouten (mit ID) verstecken, nicht auf der Übersichtsseite
   const isStoryPlayerRoute =
@@ -193,7 +209,7 @@ const isActive = (to: string) => {
               </Link>
             </div>
 
-            {/* Right: Coins, Avatar, Menu */}
+            {/* Right: Coins, Avatar, Sperren, Menu */}
             <div className="flex items-center gap-2 shrink-0">
               <Link
                 to="/avatar"
@@ -231,6 +247,17 @@ const isActive = (to: string) => {
                   />
                 </div>
               </Link>
+
+              {isMultiProfile && (
+                <button
+                  type="button"
+                  onClick={() => setShowLockSwitcher(true)}
+                  className="px-2.5 py-1 rounded-xl text-xs font-semibold bg-[var(--color-teal-100)] text-[var(--color-teal-800)] hover:bg-[var(--color-teal-200)] transition-colors"
+                  aria-label={tLayout('lockNow')}
+                >
+                  🔒 {tLayout('lockNow')}
+                </button>
+              )}
 
               <button
                 type="button"
@@ -342,6 +369,17 @@ const isActive = (to: string) => {
               </div>
             </Link>
 
+            {isMultiProfile && (
+              <button
+                type="button"
+                onClick={() => setShowLockSwitcher(true)}
+                className="px-3 py-1.5 rounded-xl text-sm font-semibold bg-[var(--color-teal-100)] text-[var(--color-teal-800)] hover:bg-[var(--color-teal-200)] transition-colors"
+                aria-label={tLayout('lockNow')}
+              >
+                🔒 {tLayout('lockNow')}
+              </button>
+            )}
+
             <LanguageSelector />
           </div>
         </div>
@@ -353,13 +391,13 @@ const isActive = (to: string) => {
 {!hideHeader && (
   <div
     className={cn(
-      'fixed top-0 right-0 h-full w-full bg-white shadow-lg z-50 transform transition-transform duration-300',
+      'fixed top-0 right-0 h-full w-full bg-white shadow-lg z-50 transform transition-transform duration-300 flex flex-col',
       isMenuOpen ? 'translate-x-0' : 'translate-x-full'
     )}
     role="dialog"
     aria-modal="true"
     aria-label={tLayout('drawerTitle')}
-  > 
+  >
         <div className="flex items-center justify-end p-4 bg-[var(--color-teal-500)] shadow-sm h-16 sm:h-20">
           <div className="flex-1" />
 
@@ -401,7 +439,7 @@ const isActive = (to: string) => {
           </button>
         </div>
 
-        <nav className="flex flex-col p-4">
+        <nav className="flex flex-col p-4 flex-1 overflow-y-auto">
           <div className="text-xs font-semibold text-slate-400 px-4 mb-2">
             {tNav('kids', { defaultValue: 'Für Kinder' })}
           </div>
@@ -477,6 +515,13 @@ const isActive = (to: string) => {
           FOOTER
          ========================= */}
       {!shouldHideFooter && <Footer />}
+
+      {showLockSwitcher && (
+        <ProfileSwitcherModal
+          onClose={() => setShowLockSwitcher(false)}
+          onSwitched={() => setShowLockSwitcher(false)}
+        />
+      )}
     </div>
   );
 }

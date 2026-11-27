@@ -1,0 +1,307 @@
+{
+  "title": "Profilo",
+
+  "back": "Indietro",
+  "backAria": "Torna alla pagina precedente",
+
+  "name": {
+    "label": "Il tuo nome chat",
+    "placeholder": "Come ti chiamo?"
+  },
+
+  "shop": {
+    "openCta": "Cambia avatar"
+  },
+
+  "sound": {
+    "enable": "Attiva audio",
+    "disable": "Disattiva audio",
+    "off": "Audio spento",
+    "on": "Audio acceso"
+  },
+
+  "avatar": {
+    "alt": "Il tuo avatar",
+    "change": "Cambia avatar"
+  },
+
+  "wallet": {
+    "coinsLabel": "Coin"
+  },
+
+  "album": {
+    "title": "Album Sticker",
+    "subtitle": "Raccogli Sticker per ogni episodio completato",
+    "cta": "Apri →",
+    "aria": "Apri album Sticker"
+  },
+
+  "bonus": {
+    "title": "Materiale bonus",
+    "subtitle": "Extra, consigli e sorprese",
+    "cta": "Scopri →",
+    "aria": "Scopri il materiale bonus",
+    "hub": {
+      "title": "Mondo della storia",
+      "subtitle": "Extra dalla storia – da raccogliere e scoprire",
+      "newspaper": {
+        "title": "Giornalino",
+        "aria": "Apri giornalino"
+      },
+      "diaries": {
+        "title": "Diario",
+        "aria": "Apri diario"
+      },
+      "cards": {
+        "title": "Album degli amici",
+        "aria": "Apri schede dei personaggi"
+      },
+      "lexikon": {
+        "title": "Lessico di Carlos",
+        "aria": "Apri lessico di Carlos"
+      }
+    }
+  },
+
+  "transfer": {
+    "title": "Salva e trasferisci i progressi",
+    "subtitle": "Passa dal browser all'app"
+  },
+
+  "look": {
+    "title": "Il tuo avatar",
+    "hint": "Tocca un oggetto in basso per indossarlo o toglierlo."
+  },
+
+  "wardrobe": {
+    "title": "I tuoi oggetti",
+    "itemLabel": "Oggetto",
+    "head": "Testa",
+    "face": "Viso",
+    "top": "Parte superiore",
+    "bottom": "Parte inferiore",
+    "feet": "Scarpe",
+    "background": "Sfondo",
+    "effect": "Effetto",
+    "wearingLabel": "Indossato:",
+    "notWearing": "Non indossato",
+    "noneOwned": "Nessun oggetto sbloccato ancora",
+    "equipTitle": "Clicca per indossare",
+    "unequipTitle": "Clicca per togliere",
+    "equipAria": "Indossa {{id}}",
+    "unequipAria": "Togli {{id}}",
+    "accessories": {
+      "title": "Accessori",
+      "soon": "Non ancora disponibile"
+    },
+    "effects": {
+      "title": "Effetti",
+      "soon": "Non ancora disponibile"
+    }
+  },
+
+  "adult": {
+    "hiddenAria": "Apri area di amministrazione",
+    "hiddenVersion": "Versione {{version}}",
+    "footerHint": "Per adulti: tieni premuto"
+  },
+
+  "learningTrace": {
+    "title": "I tuoi punti di forza crescono",
+    "subtitle": "Più storie vivi, più …",
+    "levels": {
+      "frequent": "Lo mostri già spesso ✨",
+      "visible": "Sta crescendo 🌱",
+      "growing": "Stai raccogliendo le prime esperienze"
+    }
+  },
+
+  "challenges": {
+    "title": "Le mie sfide",
+    "stateAccepted": "Accettata 🌱",
+    "stateCompleted": "Superata!",
+    "stateDeferred": "Forse dopo",
+    "markDone": "L'ho fatto! ✓",
+    "tryNow": "Prova adesso →",
+    "celebrationText": "Wow, sei fantastico!"
+  },
+
+  "progress": {
+    "title": "I tuoi progressi",
+    "chapterLabel": "Amic",
+    "continue": "Continua →",
+    "startCta": "Inizia adesso →",
+    "doneTeaser": "Wow! Episodio completato 🎉",
+    "oneLeft": "Ancora 1 Amic per lo Sticker ✨",
+    "noProgressTitle": "Pronto per il primo Amic?",
+    "noProgressHint": "I tuoi progressi appariranno qui non appena inizi.",
+    "debugTitle": "I tuoi progressi (Debug)"
+  },
+
+  "profileSelect": {
+    "title": "Ciao! Chi sei?",
+    "subtitle": "Tocca il tuo profilo",
+    "pinPrompt": "Inserisci il PIN",
+    "pinError": "PIN errato. Riprova.",
+    "back": "← Indietro",
+    "newProfile": {
+      "title": "Nuovo profilo",
+      "subtitle": "Qual è il tuo nome chat?",
+      "placeholder": "Il tuo nome chat",
+      "cta": "Avanti →"
+    },
+    "addProfile": "+ Nuovo profilo",
+    "pinProtected": "Protetto da PIN"
+  },
+
+  "pinSetup": {
+    "askTitle": "Vuoi impostare un PIN?",
+    "askSubtitle": "Così nessun altro può entrare nel tuo profilo.",
+    "askHint": "Il genitore/tutore può vedere e modificare il tuo PIN in qualsiasi momento.",
+    "ctaSet": "Imposta PIN",
+    "ctaSkip": "Non ora",
+    "enterTitle": "Scegli il tuo PIN",
+    "enterSubtitle": "Inserisci 4 cifre",
+    "confirmTitle": "Conferma PIN",
+    "confirmSubtitle": "Inseriscilo di nuovo",
+    "mismatch": "I PIN non corrispondono. Riprova.",
+    "onboardingHint": "Puoi impostare un PIN nel tuo profilo in qualsiasi momento.",
+    "profileTitle": "Il mio PIN",
+    "profileActive": "PIN attivo 🔒",
+    "profileNone": "Nessun PIN impostato",
+    "profileCta": "Imposta PIN",
+    "profileCtaChange": "Cambia PIN"
+  },
+
+  "rewards": {
+    "title": "Ricompense speciali",
+    "subtitle": "I tuoi risultati speciali si trovano nell'album.",
+    "newTitle": "Nuovi Sticker per te!",
+    "open": "Nell'album →",
+    "empty": "Presto appariranno qui Sticker e Badge speciali."
+  },
+
+  "shop": {
+    "buy": {
+      "button": "Acquista ora",
+      "owned": "Già sbloccato ✓",
+      "parentRequired": "Chiedi a un adulto. L'acquisto può essere avviato nell'area di amministrazione (tieni premuto il logo dell'app)."
+    },
+    "return": {
+      "processing": "Acquisto in conferma …",
+      "successTitle": "Stagione 1 sbloccata! 🎉",
+      "successText": "5 episodi ti aspettano. Ogni giorno un nuovo Amic.",
+      "errorUnpaid": "Pagamento non completato. Riprova.",
+      "errorMismatch": "Associazione acquisto fallita. Contatta il supporto.",
+      "errorOwned": "Questo contenuto è già tuo.",
+      "errorGeneral": "Impossibile confermare l'acquisto.",
+      "toProfile": "Vai al profilo"
+    }
+  },
+
+  "blockchain": {
+    "certCardTitle": "Il mio certificato di completamento",
+    "certCardSubtitle": "La tua prova digitale per la Stagione 1.",
+    "certCopy": "Copia link",
+    "certCopied": "Copiato ✓",
+    "anchorPending": "⏳ Ancoraggio in attesa — fino a 48 ore",
+    "anchorDone": "✓ Salvato sulla blockchain",
+    "viewCert": "Mostra certificato →"
+  },
+
+  "cert": {
+    "heading": "Certificato di completamento",
+    "completedLabel": "ha completato con successo",
+    "seasonLabel": "Stagione 1",
+    "seasonSubtitle": "Scopri cosa succede davvero online · 5 episodi",
+    "completedOn": "Completato il",
+    "issuedBy": "Rilasciato da AYM Vision GmbH",
+    "proof": "Questo attestato conferma la partecipazione riuscita.",
+    "printBtn": "Stampa / Salva come PDF",
+    "backBtn": "← Torna al profilo",
+    "noCert": "Nessun certificato ancora disponibile.",
+    "nameInputTitle": "Nome per il diploma",
+    "nameInputBody": "Quale nome deve apparire sul diploma? Viene salvato esclusivamente su questo dispositivo e non viene trasmesso.",
+    "nameInputPlaceholder": "Es. nome o nome completo",
+    "nameInputSave": "Salva e mostra diploma",
+    "nameInputSkip": "Continua senza nome",
+    "skillsTitle": "Esercitato nella Stagione 1:",
+    "skills": [
+      { "name": "Capacità di giudizio", "detail": "Riconoscere fake news · Interpretare immagini AI · Verificare fonti" },
+      { "name": "Capacità di prospettiva", "detail": "Conflitti da diversi punti di vista · Mettere in discussione i pregiudizi" },
+      { "name": "Autoregolazione", "detail": "FOMO e decisioni · Tempo davanti allo schermo · Fissare i propri limiti" },
+      { "name": "Agire con responsabilità", "detail": "Sticker e privacy · Prendersi responsabilità nella chat" }
+    ],
+    "themesTitle": "Argomenti di competenza digitale che hai scoperto:",
+    "themes": [
+      { "emoji": "🕵️", "name": "Verificare le info con intelligenza" },
+      { "emoji": "🤝", "name": "Parlare e agire insieme" },
+      { "emoji": "🎨", "name": "Essere creativi" },
+      { "emoji": "🛡️", "name": "Sicuri online" },
+      { "emoji": "🧩", "name": "Trovare soluzioni" },
+      { "emoji": "🔍", "name": "Pensare e capire" },
+      { "emoji": "⚖️", "name": "Essere giusti e prendere posizione" }
+    ]
+  },
+
+  "identity": {
+    "voucher": {
+      "title": "Riscatta il codice stagione",
+      "inputLabel": "Inserisci codice",
+      "inputPlaceholder": "Codice a 36 caratteri …",
+      "scanButton": "Scansiona QR code",
+      "invalidCode": "Codice non valido. Controlla il codice a 36 caratteri.",
+      "confirmTitle": "Riscattare il codice stagione?",
+      "confirmText": "Vuoi riscattare questo codice stagione e sbloccare il contenuto?",
+      "confirm": "Sì, riscatta",
+      "cancel": "Annulla",
+      "successTitle": "Stagione 1 sbloccata! 🎉",
+      "successText": "5 episodi ti aspettano. Ogni giorno un nuovo Amic.",
+      "alreadyOwned": "Questo contenuto è già tuo.",
+      "notFound": "Codice stagione non trovato.",
+      "error": "Riscatto fallito. Riprova.",
+      "certCardTitle": "Il tuo certificato blockchain",
+      "certCopy": "Copia link",
+      "certCopied": "Copiato ✓",
+      "back": "Indietro",
+      "done": "Fatto",
+      "agbAccept": "Ho letto e accetto i <1>Termini e condizioni</1>.",
+      "agbRequired": "Conferma i Termini e condizioni per continuare."
+    },
+    "backup": {
+      "headline": "Metti al sicuro l'accesso",
+      "congrats": "Complimenti per lo sblocco!",
+      "whyTitle": "Il tuo accesso – salvato per sempre",
+      "whyText": "Il tuo accesso è sbloccato. Salvalo ora — solo così resterà disponibile anche dopo un cambio dispositivo.",
+      "writeDownTitle": "Il tuo accesso personale",
+      "writeDownHint": "Scrivile su carta — non fare uno screenshot.",
+      "quizTitle": "Verifica il tuo backup",
+      "quizPrompt": "Quale parola si trova alla posizione {{number}}?",
+      "quizPlaceholder": "Inserisci la parola …",
+      "quizError": "La parola non corrisponde. Ricontrolla.",
+      "confirm": "Conferma backup",
+      "skip": "Dopo",
+      "skipHint": "Puoi salvare il tuo accesso in qualsiasi momento nell'area di amministrazione.",
+      "done": "Backup completato ✓",
+      "juryHeadline": "Metti al sicuro l'accesso",
+      "juryWhyText": "Salva una volta e poi accessibile in qualsiasi momento su qualsiasi dispositivo. Queste 24 parole sono il tuo accesso personale.",
+      "juryCopyAll": "Copia tutte le 24 parole",
+      "juryMailSubject": "Amy Surfwing – Accesso jury",
+      "juryMailBody": "Le mie 24 parole di backup (conservare in modo sicuro):",
+      "juryMailRestore": "Come ripristino l'accesso su un nuovo dispositivo:\n1. Apri Amy Surfwing\n2. Sulla schermata iniziale tocca 'Ripristina accesso'\n3. Inserisci le 24 parole\n4. Imposta una nuova password di amministrazione — accesso ripristinato ✓",
+      "juryMailLink": "Inviami via email",
+      "juryConfirm": "Salvato e avanti",
+      "jurySkip": "Salta. Rimango su questo dispositivo"
+    },
+    "restore": {
+      "title": "Ripristina identità",
+      "subtitle": "Inserisci le tue 24 parole di sicurezza per ripristinare i tuoi sblocchi.",
+      "warning": "Questo sostituisce l'identità corrente su questo dispositivo. Assicurati di inserire le 24 parole corrette.",
+      "placeholder": "24 parole, separate da spazi …",
+      "confirm": "Ripristina",
+      "cancel": "Annulla",
+      "error": "Parole non valide. Controlla tutte le 24 parole.",
+      "success": "Identità ripristinata con successo."
+    }
+  }
+}

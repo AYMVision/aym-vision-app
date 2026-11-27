@@ -58,7 +58,8 @@ import ReflectionStepCard from '../story-v02/components/ReflectionStepCard';
 import AmyReactionStepCard from '../story-v02/components/AmyReactionStepCard';
 import ChallengeStepCard from '../story-v02/components/ChallengeStepCard';
 import { getNextChapterGateState, getHighestPlayableChapterIndex0 } from '../gating/storyGateHelpers';
-import { shouldBypassAll } from '../gating/entitlements';
+import { shouldBypassAll, shouldBypassPaywall } from '../gating/entitlements';
+import { isPaywallChapter } from '../gating/demoConfig';
 import { canStartNextNewChapterToday } from '../gating/gateEngine';
 import UnlockedToast from '../components/UnlockedToast';
 import RewardToast from '../components/RewardToast';
@@ -71,7 +72,7 @@ import { getLexikonEntry } from '../lexikon/lexikonIndex';
 import { LexikonTermModal } from './Lexikon';
 import { saveNextAmicInfo } from '../notifications/amicNotif';
 import { setAmicBadge } from '../notifications/reminderService';
-import { loadSettings } from '../settings/appSettings';
+import { loadSettings, isEducationMode } from '../settings/appSettings';
 import { BETA_ACTIVE, isBetaTester, isBetaCompletionShown } from '../beta/betaConfig';
 import BetaCompletionModal from '../beta/BetaCompletionModal';
 
@@ -311,7 +312,7 @@ export default function StoryV02() {
     return getEpisodeMetaByCourseId(courseId);
   }, [courseId]);
 
-  const [episode, setEpisode] = useState<StoryEpisodeV02 | null>(null);
+const [episode, setEpisode] = useState<StoryEpisodeV02 | null>(null);
   useEffect(() => {
     if (!courseId) { setEpisode(null); return; }
     getPlayableEpisodeV02(courseId, lang).then(ep => {
@@ -353,7 +354,25 @@ export default function StoryV02() {
   courseIdRef.current = courseId;
 
   const [showNextChapterLockedHint, setShowNextChapterLockedHint] = useState(false);
+  const [showPaywallCard, setShowPaywallCard] = useState(false);
+  const eduMode = isEducationMode();
+  const effectiveShowPaywallCard = showPaywallCard && !eduMode;
 
+  // Wenn Kauf in neuem Tab abgeschlossen wird, aktualisiert sich localStorage in diesem Tab
+  // automatisch via storage-Event — Paywall dann sofort ausblenden.
+  useEffect(() => {
+    function recheck() {
+      if (showPaywallCard && courseId && shouldBypassPaywall(courseId)) {
+        setShowPaywallCard(false);
+      }
+    }
+    window.addEventListener('storage', recheck);
+    document.addEventListener('visibilitychange', recheck);
+    return () => {
+      window.removeEventListener('storage', recheck);
+      document.removeEventListener('visibilitychange', recheck);
+    };
+  }, [showPaywallCard, courseId]);
 
   const [unlockedToast, setUnlockedToast] = useState<{
     title: string;
@@ -374,6 +393,15 @@ export default function StoryV02() {
     milestoneStickerIds: string[];
     starterStickerAwarded: boolean;
     weeklyBadgeAwarded: boolean;
+    episodeEnd?: {
+      summaryId: string;
+      bonusCoins: number;
+      stickerAwarded: boolean;
+      soundEnabled: boolean;
+      episodeStickerIds: string[];
+      staticStickers: Array<{ image: string; title: string }>;
+      coins: number;
+    };
   } | null>(null);
 
   // Nach Amic-Abschluss: ID des nächsten Amics (wenn verfügbar), oder null = letzter Amic
@@ -382,7 +410,6 @@ export default function StoryV02() {
 
   const [storyMenuOpen, setStoryMenuOpen] = useState(false);
   const [showBetaCompletionModal, setShowBetaCompletionModal] = useState(false);
-  const [showSurveyConsent, setShowSurveyConsent] = useState(false);
   const [installHintDismissed, setInstallHintDismissed] = useState(() => {
     try { return !!localStorage.getItem('aym-install-hint-dismissed'); } catch { return false; }
   });
@@ -427,6 +454,21 @@ export default function StoryV02() {
 
     let tries = 0;
     const maxTries = 160;
+    let abortListenerAttached = false;
+
+    const onUserTouch = () => {
+      // User touched — stop overriding their scroll gesture immediately
+      pendingReturnScrollRef.current = null;
+      if (restoreScrollTimerRef.current != null) {
+        clearInterval(restoreScrollTimerRef.current);
+        restoreScrollTimerRef.current = null;
+      }
+      const el = scrollRef.current;
+      if (el) {
+        el.removeEventListener('touchstart', onUserTouch);
+        el.removeEventListener('pointerdown', onUserTouch);
+      }
+    };
 
     const apply = () => {
       tries += 1;
@@ -454,6 +496,12 @@ export default function StoryV02() {
         return;
       }
 
+      if (!abortListenerAttached) {
+        abortListenerAttached = true;
+        el.addEventListener('touchstart', onUserTouch, { passive: true });
+        el.addEventListener('pointerdown', onUserTouch, { passive: true });
+      }
+
       const maxScrollable = Math.max(0, el.scrollHeight - el.clientHeight);
       const clamped = Math.min(wanted, maxScrollable);
 
@@ -475,6 +523,8 @@ export default function StoryV02() {
           clearInterval(restoreScrollTimerRef.current);
           restoreScrollTimerRef.current = null;
         }
+        el.removeEventListener('touchstart', onUserTouch);
+        el.removeEventListener('pointerdown', onUserTouch);
       }
     };
 
@@ -581,7 +631,33 @@ function hasStoryMigrationDone(key: string): boolean {
       const amicSnap = loadAmicSession(courseId, routeChapterId);
 
       if (amicSnap) {
-        restoredAsFinishedRef.current = amicSnap.phase === 'chapter_finished';
+        if (amicSnap.phase === 'chapter_finished') {
+          // Restore finished state — show chat + replay option instead of silent restart
+          restoredAsFinishedRef.current = true;
+          dispatch({ type: 'RESTORE_SNAPSHOT', payload: amicSnap });
+          const gs = getNextChapterGateState({
+            courseId,
+            course: { script: episode.chapters },
+            currentChapterIndex0: amicSnap.chapterIndex0,
+            bypassAll: shouldBypassAll(courseId) || (episodeMeta?.isFreeSpecial ?? false),
+          });
+          if (!gs.hasNext) {
+            setAmicDoneNextChapterId(null);
+          } else if (gs.isPaywallGated) {
+            setShowPaywallCard(true);
+            setAmicDoneNextChapterId(null);
+          } else if (gs.structuralAllowed && gs.timeAllowed) {
+            setAmicDoneNextChapterId(episode.chapters[gs.nextChapterIndex0]?.id ?? null);
+          } else if (!gs.timeAllowed && gs.shouldShowLockedHint) {
+            setShowNextChapterLockedHint(true);
+            setAmicDoneNextChapterId(null);
+          } else {
+            setAmicDoneNextChapterId(null);
+          }
+          return;
+        }
+
+        restoredAsFinishedRef.current = false;
 
         // Re-unlock bonus-link markers that may have been cleared
         if (amicSnap.completedStepIds.length > 0) {
@@ -616,10 +692,13 @@ function hasStoryMigrationDone(key: string): boolean {
             courseId,
             course: { script: episode.chapters },
             currentChapterIndex0: amicSnap.chapterIndex0,
-            bypassAll: false,
+            bypassAll: shouldBypassAll(courseId) || (episodeMeta?.isFreeSpecial ?? false),
           });
           if (!gateState.hasNext) {
             // Last chapter — no card needed (episode summary handled elsewhere)
+          } else if (gateState.isPaywallGated) {
+            setShowPaywallCard(true);
+            setAmicDoneNextChapterId(null);
           } else if (gateState.structuralAllowed && gateState.timeAllowed) {
             // Next chapter fully available — show navigation card
             const nextChapter = episode.chapters[gateState.nextChapterIndex0] ?? null;
@@ -640,11 +719,16 @@ function hasStoryMigrationDone(key: string): boolean {
       // No amic session yet — check time gate before starting fresh
       const isAlreadyCompleted = hasCompletedChapter(courseId, targetChapter.chapterIndex0);
       if (isAlreadyCompleted) {
-        // Session was lost (storage cleared, new device, migration) — redirect instead of restarting
-        navigate(`/stories-v02/${courseId}`, { replace: true });
+        // Chapter completed on another device or session was cleared — replay from scratch
+        dispatch({ type: 'START_CHAPTER', payload: { courseId, chapter: targetChapter } });
         return;
       }
-      if (!shouldBypassAll(courseId)) {
+      if (isPaywallChapter(courseId, targetChapter.chapterIndex0) && !shouldBypassPaywall(courseId)) {
+        setShowPaywallCard(true);
+        setAmicDoneNextChapterId(null);
+        return;
+      }
+      if (!shouldBypassAll(courseId) && !(episodeMeta?.isFreeSpecial ?? false)) {
         const timeGate = canStartNextNewChapterToday();
         if (!timeGate.allowed) {
           setShowNextChapterLockedHint(true);
@@ -699,7 +783,7 @@ function hasStoryMigrationDone(key: string): boolean {
           courseId,
           course: { script: episode.chapters },
           currentChapterIndex0: snap.chapterIndex0,
-          bypassAll: false,
+          bypassAll: shouldBypassAll(courseId) || (episodeMeta?.isFreeSpecial ?? false),
         });
 
         if (gateState.hasNext && gateState.structuralAllowed && gateState.timeAllowed) {
@@ -738,7 +822,10 @@ function hasStoryMigrationDone(key: string): boolean {
           }
         }
 
-        if (gateState.hasNext && !gateState.timeAllowed && gateState.shouldShowLockedHint) {
+        if (gateState.hasNext && gateState.isPaywallGated) {
+          setShowPaywallCard(true);
+          setAmicDoneNextChapterId(null);
+        } else if (gateState.hasNext && !gateState.timeAllowed && gateState.shouldShowLockedHint) {
           setShowNextChapterLockedHint(true);
           setAmicDoneNextChapterId(null);
         }
@@ -874,29 +961,40 @@ function hasStoryMigrationDone(key: string): boolean {
   // IntersectionObserver: Reward-Toast zeigen wenn der letzte Chapter-Eintrag sichtbar wird
   useEffect(() => {
     if (!pendingChapterRewards) return;
-    const { lastEntryId, coinAwarded, themeStickerIds, milestoneStickerIds, starterStickerAwarded, weeklyBadgeAwarded } = pendingChapterRewards;
+    const { lastEntryId, coinAwarded, themeStickerIds, milestoneStickerIds, starterStickerAwarded, weeklyBadgeAwarded, episodeEnd } = pendingChapterRewards;
 
     const scrollEl = scrollRef.current;
     if (!scrollEl) return;
 
     const targetEl = scrollEl.querySelector(`[data-story-entry-id="${CSS.escape(lastEntryId)}"]`);
-    if (!targetEl) {
-      // Element nicht im DOM (sollte nicht vorkommen) — direkt auslösen
-      const staticStickers: Array<{ image: string; title: string }> = [];
-      if (starterStickerAwarded) staticStickers.push({ image: 'media/stickers/milestones/starter-first-5-512.webp', title: '5 Kapitel geschafft!' });
-      if (weeklyBadgeAwarded) staticStickers.push({ image: 'media/stickers/streaks/streak-5-512.webp', title: '5 von 7 Tagen! 🔥' });
-      setTimeout(() => fireRewardToast({ stickerIds: [...themeStickerIds, ...milestoneStickerIds], staticStickers, coins: coinAwarded ? 1 : 0 }), 1200);
-      setPendingChapterRewards(null);
-      return;
-    }
 
     const fire = () => {
       const staticStickers: Array<{ image: string; title: string }> = [];
       if (starterStickerAwarded) staticStickers.push({ image: 'media/stickers/milestones/starter-first-5-512.webp', title: '5 Kapitel geschafft!' });
       if (weeklyBadgeAwarded) staticStickers.push({ image: 'media/stickers/streaks/streak-5-512.webp', title: '5 von 7 Tagen! 🔥' });
-      setTimeout(() => fireRewardToast({ stickerIds: [...themeStickerIds, ...milestoneStickerIds], staticStickers, coins: coinAwarded ? 1 : 0 }), 1200);
+      if (coinAwarded || themeStickerIds.length > 0 || milestoneStickerIds.length > 0 || starterStickerAwarded || weeklyBadgeAwarded) {
+        setTimeout(() => fireRewardToast({ stickerIds: [...themeStickerIds, ...milestoneStickerIds], staticStickers, coins: coinAwarded ? 1 : 0 }), 1200);
+      }
+      if (episodeEnd) {
+        const { summaryId, bonusCoins, stickerAwarded, soundEnabled, episodeStickerIds, staticStickers: epStickers, coins: epCoins } = episodeEnd;
+        setTimeout(() => {
+          dispatch({ type: 'ADD_EPISODE_SUMMARY', payload: { id: summaryId, courseId, bonusCoins, stickerAwarded } });
+        }, 400);
+        setTimeout(() => {
+          playEpisodeSound(soundEnabled);
+        }, 1800);
+        if (episodeStickerIds.length > 0 || epStickers.length > 0 || epCoins > 0) {
+          setTimeout(() => fireRewardToast({ stickerIds: episodeStickerIds, staticStickers: epStickers, coins: epCoins }), 3500);
+        }
+      }
       setPendingChapterRewards(null);
     };
+
+    if (!targetEl) {
+      // Element nicht im DOM (sollte nicht vorkommen) — direkt auslösen
+      fire();
+      return;
+    }
 
     const observer = new IntersectionObserver(
       ([entry]) => {
@@ -1024,6 +1122,10 @@ function hasStoryMigrationDone(key: string): boolean {
     if (completionHandledRef.current[completionKey]) return;
     completionHandledRef.current[completionKey] = true;
 
+    // Stilles Matomo-Tracking: welches Kapitel wurde abgeschlossen
+    const _paq = (window as any)._paq;
+    if (_paq) _paq.push(['trackEvent', 'Chapter Completed', courseId, chapter.id]);
+
     const wasAlreadyCompletedBeforeAnswer = hasCompletedChapter(
       courseId,
       chapter.chapterIndex0
@@ -1037,6 +1139,7 @@ function hasStoryMigrationDone(key: string): boolean {
       updateProfile,
       wasAlreadyCompletedBeforeAnswer,
       isEpilogue: chapter.isEpilogue ?? false,
+      skipDailyRecord: episodeMeta?.isFreeSpecial ?? false,
       enableDebug: import.meta.env.DEV,
     });
 
@@ -1069,44 +1172,38 @@ function hasStoryMigrationDone(key: string): boolean {
           }
         : null,
       currentChapterIndex0: chapter.chapterIndex0,
-      bypassAll: false,
+      bypassAll: shouldBypassAll(courseId) || (episodeMeta?.isFreeSpecial ?? getEpisodeMetaByCourseId(courseId ?? '')?.isFreeSpecial ?? false),
     });
 
     if (!gateState.hasNext) {
       setShowNextChapterLockedHint(false);
 
-      if (!wasAlreadyCompletedBeforeAnswer) {
-        // Reward-Toast: Episodensticker + Coins + Sondersticker
-        {
-          const stickerIds = [...result.newMilestoneStickerIds];
-          const staticStickers: Array<{ image: string; title: string }> = [];
-          if (result.stickerAwarded && episodeMeta.stickerImage) {
-            staticStickers.push({ image: episodeMeta.stickerImage, title: 'Episode abgeschlossen' });
-          }
-          if (result.starterStickerAwarded) staticStickers.push({ image: 'media/stickers/milestones/starter-first-5-512.webp', title: '5 Kapitel geschafft!' });
-          if (result.weeklyBadgeAwarded) staticStickers.push({ image: 'media/stickers/streaks/streak-5-512.webp', title: '5 von 7 Tagen! 🔥' });
-          const coins = result.episodeBonusAwarded ? 5 : 0;
-          if (stickerIds.length > 0 || staticStickers.length > 0 || coins > 0) {
-            setTimeout(() => fireRewardToast({ stickerIds, staticStickers, coins }), 5000);
-          }
+      if (!wasAlreadyCompletedBeforeAnswer && lastVisibleEntryId) {
+        const episodeStickerIds = [...result.newMilestoneStickerIds];
+        const epStaticStickers: Array<{ image: string; title: string }> = [];
+        if (result.stickerAwarded && episodeMeta.stickerImage) {
+          epStaticStickers.push({ image: episodeMeta.stickerImage, title: 'Episode abgeschlossen' });
         }
-
-        // Abschluss-Karte direkt im Messenger erscheint nach dem Toast
+        if (result.starterStickerAwarded) epStaticStickers.push({ image: 'media/stickers/milestones/starter-first-5-512.webp', title: '5 Kapitel geschafft!' });
+        if (result.weeklyBadgeAwarded) epStaticStickers.push({ image: 'media/stickers/streaks/streak-5-512.webp', title: '5 von 7 Tagen! 🔥' });
         const summaryId = `episode-summary-${courseId}`;
-        setTimeout(() => {
-          dispatch({
-            type: 'ADD_EPISODE_SUMMARY',
-            payload: {
-              id: summaryId,
-              courseId,
-              bonusCoins: result.episodeBonusAwarded ? 5 : 0,
-              stickerAwarded: result.stickerAwarded,
-            },
-          });
-        }, 1400);
-        setTimeout(() => {
-          playEpisodeSound(profile.soundEnabled !== false);
-        }, 3500);
+        setPendingChapterRewards({
+          lastEntryId: lastVisibleEntryId,
+          coinAwarded: false,
+          themeStickerIds: [],
+          milestoneStickerIds: [],
+          starterStickerAwarded: false,
+          weeklyBadgeAwarded: false,
+          episodeEnd: {
+            summaryId,
+            bonusCoins: result.episodeBonusAwarded ? 5 : 0,
+            stickerAwarded: result.stickerAwarded,
+            soundEnabled: profile.soundEnabled !== false,
+            episodeStickerIds,
+            staticStickers: epStaticStickers,
+            coins: result.episodeBonusAwarded ? 5 : 0,
+          },
+        });
       }
       return;
     }
@@ -1385,6 +1482,7 @@ function hasStoryMigrationDone(key: string): boolean {
             <CompletedMultiSelectItemCard
               selectedOptionIds={entry.selectedOptionIds}
               allOptions={sourceStep.options}
+              scored={sourceStep.scored !== false}
             />
           </div>
         );
@@ -1472,9 +1570,10 @@ function hasStoryMigrationDone(key: string): boolean {
               chatName={profile.chatName ?? undefined}
               characterImg="media/story/characters/yasmin-256.webp"
               characterSays="Danke, dass du dabei warst."
+              courseId={courseId}
               betaMode={shouldShowBetaOnContinue}
               continueLabel={isSeasonFinale ? t('common:seasonFinale.continueButtonLabel', { defaultValue: 'Zum großen Finale →' }) : undefined}
-              onViewSticker={() => navigate('/album')}
+              onViewSticker={() => navigate('/album', { state: { backTo: location.pathname } })}
               onContinue={() => {
                 if (shouldShowBetaOnContinue) {
                   setShowBetaCompletionModal(true);
@@ -1485,6 +1584,11 @@ function hasStoryMigrationDone(key: string): boolean {
                 }
               }}
               onProfile={() => navigate('/profile')}
+              onReplay={chapter ? () => {
+                clearAmicSession(courseId, chapter.id);
+                dispatch({ type: 'START_CHAPTER', payload: { courseId, chapter } });
+                setAmicDoneNextChapterId(undefined);
+              } : undefined}
             />
           </div>
         );
@@ -1861,7 +1965,11 @@ function hasStoryMigrationDone(key: string): boolean {
                         <>
                           <span className="opacity-50">·</span>
                           <span className="font-normal">
-                            {group.title ? group.title : group.participants.join(', ')}
+                            {group.title
+                              ? group.title
+                              : group.participants.length > 2
+                                ? `${group.participants.slice(0, 2).join(', ')} +${group.participants.length - 2}`
+                                : group.participants.join(', ')}
                           </span>
                         </>
                       )}
@@ -1881,14 +1989,24 @@ function hasStoryMigrationDone(key: string): boolean {
           )}
 
           {/* Amic-Abschluss-Karte */}
-          {amicDoneNextChapterId !== undefined && state.phase === 'chapter_finished' ? (
+          {(amicDoneNextChapterId !== undefined || effectiveShowPaywallCard) && state.phase === 'chapter_finished' ? (
             <div className="mx-auto my-3 max-w-[560px] rounded-2xl border border-[var(--color-teal-200)] bg-[var(--color-teal-50)] p-4 shadow-sm">
               <div className="font-semibold text-sm text-[var(--color-teal-900)] mb-1">
-                {t('stories:amicDone.title', { defaultValue: 'Amic abgeschlossen ✓' })}
+                {effectiveShowPaywallCard
+                  ? t('stories:gate.paywallCardTitle', { defaultValue: 'Kapitel 4 wartet auf dich! 🦉' })
+                  : t('stories:amicDone.title', { defaultValue: 'Amic abgeschlossen ✓' })}
               </div>
+              {effectiveShowPaywallCard && (
+                <div className="mt-0.5 mb-3 text-xs text-[var(--color-teal-800)]">
+                  {t('stories:gate.paywallBody', { defaultValue: 'Eine sorgeberechtigte Person kann die nächsten Kapitel für dich freischalten.' })}
+                  <span className="block mt-1 text-[var(--color-teal-700)]">
+                    {t('stories:gate.paywallAvailable', { defaultValue: 'Staffel 1 ist bereits erhältlich.' })}
+                  </span>
+                </div>
+              )}
 
               {/* Zeit-Sperre: "Für heute bist du fertig" */}
-              {showNextChapterLockedHint ? (
+              {!effectiveShowPaywallCard && showNextChapterLockedHint ? (
                 <div className="mt-2 mb-3">
                   <div className="text-sm font-semibold text-[var(--color-teal-900)]">
                     {t('stories:gate.nextTomorrowTitle', { defaultValue: 'Für heute bist du fertig ✨' })}
@@ -1899,10 +2017,28 @@ function hasStoryMigrationDone(key: string): boolean {
                     })}
                   </div>
                 </div>
-              ) : <div className="mb-3" />}
+              ) : !effectiveShowPaywallCard && <div className="mb-3" />}
 
               <div className="flex flex-wrap gap-2">
-                {amicDoneNextChapterId && !showNextChapterLockedHint && (
+                {effectiveShowPaywallCard && (
+                  <>
+                    <button
+                      type="button"
+                      onClick={() => navigate('/parent-setup')}
+                      className="inline-flex items-center justify-center rounded-xl px-4 py-2 text-sm font-semibold bg-[var(--color-teal-600)] text-white hover:bg-[var(--color-teal-700)] transition-colors"
+                    >
+                      {t('stories:gate.paywallCtaParent', { defaultValue: 'Verwaltungsbereich öffnen →' })}
+                    </button>
+                    <button
+                      type="button"
+                      onClick={() => navigate('/stories')}
+                      className="inline-flex items-center justify-center rounded-xl px-4 py-2 text-sm font-semibold bg-white border border-[var(--color-teal-200)] text-[var(--color-teal-800)] hover:bg-[var(--color-teal-50)] transition-colors"
+                    >
+                      {t('stories:gate.paywallCtaBack', { defaultValue: 'Zur Übersicht' })}
+                    </button>
+                  </>
+                )}
+                {amicDoneNextChapterId && !showNextChapterLockedHint && !effectiveShowPaywallCard && (
                   <button
                     type="button"
                     onClick={() => navigate(`/stories-v02/${courseId}/${amicDoneNextChapterId}`)}
@@ -1912,114 +2048,59 @@ function hasStoryMigrationDone(key: string): boolean {
                   </button>
                 )}
                 {showNextChapterLockedHint && (
+                  <>
+                    {!(episodeMeta?.isFreeSpecial) && (
+                      <button
+                        type="button"
+                        onClick={() => navigate('/redeem-voucher')}
+                        className="inline-flex items-center justify-center rounded-xl px-4 py-2 text-sm font-semibold bg-white border border-[var(--color-teal-600)] text-[var(--color-teal-700)] hover:bg-[var(--color-teal-50)] transition-colors"
+                      >
+                        🎟️ Code einlösen
+                      </button>
+                    )}
+                    <button
+                      type="button"
+                      onClick={() => navigate('/newspaper')}
+                      className="inline-flex items-center justify-center rounded-xl px-4 py-2 text-sm font-semibold bg-[var(--color-teal-600)] text-white hover:bg-[var(--color-teal-700)] transition-colors"
+                    >
+                      {t('stories:gate.toNewspaper', { defaultValue: 'Zur Schülerzeitung →' })}
+                    </button>
+                  </>
+                )}
+                {!effectiveShowPaywallCard && (
                   <button
                     type="button"
-                    onClick={() => navigate('/newspaper')}
-                    className="inline-flex items-center justify-center rounded-xl px-4 py-2 text-sm font-semibold bg-[var(--color-teal-600)] text-white hover:bg-[var(--color-teal-700)] transition-colors"
+                    onClick={() => {
+                      if (!courseId || !chapter) return;
+                      clearAmicSession(courseId, chapter.id);
+                      dispatch({ type: 'START_CHAPTER', payload: { courseId, chapter } });
+                      setAmicDoneNextChapterId(undefined);
+                    }}
+                    className="inline-flex items-center justify-center rounded-xl px-3 py-1.5 text-xs font-semibold text-slate-400 hover:text-slate-600 transition-colors"
                   >
-                    {t('stories:gate.toNewspaper', { defaultValue: 'Zur Schülerzeitung →' })}
+                    Nochmals spielen ↺
                   </button>
                 )}
-                <button
-                  type="button"
-                  onClick={() => navigate(`/stories-v02/${courseId}`)}
-                  className="inline-flex items-center justify-center rounded-xl px-4 py-2 text-sm font-semibold bg-white border border-[var(--color-teal-200)] text-[var(--color-teal-800)] hover:bg-[var(--color-teal-50)] transition-colors"
-                >
-                  {t('stories:amicDone.ctaOverview', { defaultValue: 'Zur Übersicht' })}
-                </button>
               </div>
 
-              {/* Beta: Umfrage nach dem 3. Kapitel */}
-              {BETA_ACTIVE && isBetaTester() && !localStorage.getItem('surveyDismissed') && (() => {
-                const totalCompleted = Object.values(profile.progress?.completedChapters ?? {}).filter(Boolean).length;
-                return totalCompleted === 3;
-              })() && (
-                <div className="mt-4 rounded-xl border border-violet-200 bg-violet-50 p-3">
-                  <div className="flex items-start gap-2.5">
-                    <img
-                      src="/media/story/characters/amy-256.webp"
-                      alt="Amy"
-                      className="w-8 h-8 rounded-full object-cover object-top flex-shrink-0"
-                    />
-                    <div className="min-w-0 w-full">
-                      {!showSurveyConsent ? (
-                        <>
-                          <div className="text-xs font-extrabold text-violet-600 uppercase tracking-widest mb-0.5">
-                            {t('stories:survey.amyAsks', { defaultValue: 'Amy fragt' })}
-                          </div>
-                          <p className="text-xs text-violet-900 font-semibold leading-snug">
-                            {t('stories:survey.question', { defaultValue: 'Ich habe eine Frage an dich — was denkst du bisher?' })}
-                          </p>
-                          <p className="mt-0.5 text-xs text-violet-700 leading-snug">
-                            {t('stories:survey.body', { defaultValue: '3 Minuten, anonym.' })}
-                          </p>
-                          <div className="mt-2 flex gap-2">
-                            <button
-                              type="button"
-                              onClick={() => setShowSurveyConsent(true)}
-                              className="inline-flex items-center rounded-lg px-3 py-1.5 text-xs font-bold bg-violet-600 text-white hover:bg-violet-700 transition-colors"
-                            >
-                              {t('stories:survey.cta', { defaultValue: 'Zur Umfrage →' })}
-                            </button>
-                            <button
-                              type="button"
-                              onClick={() => localStorage.setItem('surveyDismissed', '1')}
-                              className="inline-flex items-center rounded-lg px-3 py-1.5 text-xs font-semibold text-violet-600 hover:text-violet-800 transition-colors"
-                            >
-                              {t('stories:survey.snooze', { defaultValue: 'Nicht jetzt' })}
-                            </button>
-                          </div>
-                        </>
-                      ) : (
-                        <>
-                          <p className="text-xs text-violet-900 font-semibold leading-snug">
-                            {t('stories:survey.consentTitle', { defaultValue: 'Du wirst zu Microsoft Forms weitergeleitet.' })}
-                          </p>
-                          <p className="mt-1 text-xs text-violet-700 leading-snug">
-                            {t('stories:survey.consentBody', { defaultValue: 'Dort gelten die Datenschutzbestimmungen von Microsoft. Die Umfrage ist anonym.' })}
-                          </p>
-                          <div className="mt-2 flex gap-2">
-                            <a
-                              href="https://forms.cloud.microsoft/Pages/ResponsePage.aspx?id=DQSIkWdsW0yxEjajBLZtrQAAAAAAAAAAAAN__tVBf5hUQlM2V0k0OFdWMEQzNVhaUVhSNzU2STdBSC4u"
-                              target="_blank"
-                              rel="noopener noreferrer"
-                              onClick={() => localStorage.setItem('surveyDismissed', '1')}
-                              className="inline-flex items-center rounded-lg px-3 py-1.5 text-xs font-bold bg-violet-600 text-white hover:bg-violet-700 transition-colors"
-                            >
-                              {t('stories:survey.consentCta', { defaultValue: 'OK, weiter →' })}
-                            </a>
-                            <button
-                              type="button"
-                              onClick={() => setShowSurveyConsent(false)}
-                              className="inline-flex items-center rounded-lg px-3 py-1.5 text-xs font-semibold text-violet-600 hover:text-violet-800 transition-colors"
-                            >
-                              {t('stories:survey.consentCancel', { defaultValue: 'Abbrechen' })}
-                            </button>
-                          </div>
-                        </>
-                      )}
-                    </div>
-                  </div>
-                </div>
-              )}
 
               {/* Install-Hinweis: einmalig nach s1e01c01 */}
               {courseId === 's1e01' && chapterIndex0 === 0 && !installHintDismissed && (
                 <div className="mt-4 rounded-xl border border-slate-200 bg-slate-50 p-3">
                   <div className="flex items-start gap-2">
                     <p className="text-xs text-slate-600 leading-relaxed flex-1">
-                      Du kannst Amy Surfwing als App auf deinem Handy speichern – dann findest du sie morgen direkt auf dem Startbildschirm. Das ist freiwillig, im Browser läuft alles genauso.{' '}
+                      {t('stories:amicDone.installHint')}{' '}
                       <Link
                         to="/install"
                         className="font-semibold text-[var(--color-teal-700)] underline underline-offset-2 hover:text-[var(--color-teal-800)]"
                       >
-                        Wie das geht →
+                        {t('stories:amicDone.installHintLink')}
                       </Link>
                     </p>
                     <button
                       type="button"
                       onClick={dismissInstallHint}
-                      aria-label="Hinweis schließen"
+                      aria-label={t('stories:amicDone.installHintDismiss')}
                       className="shrink-0 text-slate-400 hover:text-slate-600 transition-colors text-base leading-none mt-0.5"
                     >
                       ✕

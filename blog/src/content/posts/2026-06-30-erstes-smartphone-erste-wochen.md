@@ -1,11 +1,13 @@
 ---
 title: "Was erleben Kinder in den ersten Wochen mit ihrem ersten Smartphone?"
-description: "Fünf Situationen, die viele Kinder bereits in den ersten Wochen mit ihrem Smartphone erleben können – und wie Familien darüber sprechen können."
+description: "Fünf Situationen, die viele Kinder bereits in den ersten Wochen mit ihrem Smartphone erleben können und wie Familien darüber sprechen können."
 date: 2026-06-30
 author: "Ann-Sofie Höbrink"
 image: "/images/erstes-smartphone-erste-wochen.webp"
 tags: ["Erstes Smartphone", "Medienkompetenz", "Für Eltern", "Klassenchat"]
 ---
+
+*Bild: KI-generierte Illustration.*
 
 Für viele Kinder ist das erste Smartphone ein großer Moment. Oft wird lange darüber gesprochen, welches Modell es werden soll, welche Apps erlaubt sind und welche Regeln gelten.
 

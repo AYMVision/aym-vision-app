@@ -1,5 +1,34 @@
 {
-  "article-jonas-amir-int": {
+  "anstoss-weihnachtskick": {
+    "de": {
+      "title": "Weihnachtskick – Ein alter Ball bringt alle zusammen",
+      "description": "Markus hatte die Idee. Sein Opa die Geschichte. Und am Ende kamen sogar Gäste, mit denen keiner gerechnet hatte.",
+      "author": "Chioma",
+      "date": "2026-12-07",
+      "topicTags": [
+        "teamTalk"
+      ]
+    }
+  },
+  "ar-halloween-special": {
+    "de": {
+      "title": "Augmented Reality: Wenn plötzlich ein Geist neben dir steht",
+      "description": "Was steckt hinter Augmented Reality – und wie kommt ein digitaler Geist auf deinen Bildschirm?",
+      "author": "Carlos",
+      "date": "2026-10-31",
+      "topicTags": [
+        "infoCheck"
+      ]
+    },
+    "en": {
+      "title": "Augmented Reality: When a Ghost Suddenly Appears Next to You",
+      "description": "What is augmented reality – and how does a digital ghost end up on your screen?",
+      "author": "Carlos",
+      "date": "2026-10-31"
+    }
+  },
+  "article-jonas-amir-int": {},
+  "article-jonas-amir-interview": {
     "de": {
       "title": "Im Zweifel gegen den Angeklagten",
       "description": "Vor ein paar Tagen wurde Amir beschuldigt, Sportsachen geklaut zu haben. Viele waren sich schnell sicher. Am Ende kam raus: Es war ganz anders. Jonas hat nachgefragt.",
@@ -18,7 +47,7 @@
       "author": "Jonas",
       "date": "2026-05-11",
       "topicTags": [
-        "self-control"
+        "solve"
       ]
     },
     "en": {
@@ -27,7 +56,7 @@
       "author": "Jonas",
       "date": "2026-05-11",
       "topicTags": [
-        "self-control"
+        "solve"
       ],
       "aiTranslated": "true"
     }
@@ -37,7 +66,10 @@
       "title": "Regeln im Klassenchat",
       "description": "\"Heute geht es um eine Frage, die fast jede Klasse kennt: Brauchen wir Regeln im Klassenchat oder nerven die nur? Dazu habe ich mit Dominik diskutiert...\"",
       "author": "\"chioma\"",
-      "date": "\"2026-01-29\""
+      "date": "\"2026-01-29\"",
+      "topicTags": [
+        "teamTalk"
+      ]
     },
     "en": {
       "title": "Rules in the class chat",
@@ -52,7 +84,11 @@
       "title": "Du gegen dein Handy: Wer gewinnt?",
       "description": "Du wolltest nur kurz ein Video schauen und plötzlich ist eine halbe Stunde weg 😅 Hier erfährst du, warum dein Feed so stark ist … und wie du ihn austricksen kannst.",
       "author": "Chioma",
-      "date": "2026-04-17"
+      "date": "2026-04-17",
+      "topicTags": [
+        "solve",
+        "reflect"
+      ]
     },
     "en": {
       "title": "You vs. your phone: Who wins?",
@@ -65,7 +101,7 @@
   "chioma-news-denkst-du-kennst-jemanden": {
     "de": {
       "title": "Du denkst, du kennst jemanden?",
-      "description": "Ein paar Nachrichten im Chat – und alle haben eine Meinung. Aber was, wenn du gar nicht alles gesehen hast?",
+      "description": "Ein paar Nachrichten im Chat und alle haben eine Meinung. Aber was, wenn du gar nicht alles gesehen hast?",
       "author": "Chioma",
       "date": "2026-06-01",
       "topicTags": [
@@ -74,11 +110,22 @@
       ]
     }
   },
-  "chioma-news-fuer-jemanden-einsetzen": {},
+  "chioma-news-fuer-jemanden-einsetzen": {
+    "de": {
+      "title": "Wie unterstütze ich jemanden im Chat?",
+      "description": "Im Gruppenchat wird jemand unfair behandelt. Was jetzt? Chioma und Carlos sammeln Ideen, wie du helfen kannst, ohne gleich zum Chat Superhelden zu werden. Manchmal reicht schon ein Satz. Oder eine private Nachricht. Und manchmal hilft es, einfach nicht mitzumachen.",
+      "author": "Chioma",
+      "date": "2026-08-26",
+      "topicTags": [
+        "fair",
+        "reflect"
+      ]
+    }
+  },
   "chioma-news-ki-hausaufgaben": {
     "de": {
       "title": "KI bei den Hausaufgaben – Hilfe oder Schummeln?",
-      "description": "Lukas sagt „Ich hab mir nur helfen lassen.\" Chioma fragt „Oder doch geschummelt?\" Wo ist die Grenze – und wann macht KI dich wirklich besser?",
+      "description": "Lukas sagt „Ich hab mir nur helfen lassen.\" Chioma fragt „Oder doch geschummelt?\" Wo ist die Grenze und wann macht KI dich wirklich besser?",
       "author": "Chioma",
       "date": "2026-05-14",
       "topicTags": [
@@ -99,7 +146,7 @@
   },
   "chioma-news-schnell-gemacht": {
     "de": {
-      "title": "Schnell gemacht – aber ist es noch deins?",
+      "title": "Schnell gemacht, aber ist es noch deins?",
       "description": "KI erstellt in Sekunden Bilder und Texte. Doch je einfacher alles wird, desto wichtiger wird eine Frage – was kommt eigentlich noch von dir?",
       "author": "Chioma",
       "date": "2026-05-14",
@@ -123,9 +170,13 @@
   "chioma-news-school-ai": {
     "de": {
       "title": "KI in der Schule – hilfreich oder unfair?",
-      "description": "Aylin schaut darauf, warum gerade so viele über KI bei Hausaufgaben und Referaten sprechen – und was das wirklich bedeutet.",
+      "description": "Aylin schaut darauf, warum gerade so viele über KI bei Hausaufgaben und Referaten sprechen und was das wirklich bedeutet.",
       "author": "Aylin",
-      "date": "2026-03-29"
+      "date": "2026-03-29",
+      "topicTags": [
+        "reflect",
+        "fair"
+      ]
     },
     "en": {
       "title": "AI at school – helpful or unfair?",
@@ -140,7 +191,11 @@
       "title": "Zu jung für Social Media?",
       "description": "Einige Länder wollen Social Media für Kinder verbieten. Chioma und Lukas diskutieren darüber.",
       "author": "Chioma",
-      "date": "2026-04-10"
+      "date": "2026-04-10",
+      "topicTags": [
+        "reflect",
+        "fair"
+      ]
     },
     "en": {
       "title": "Too young for social media?",
@@ -150,10 +205,24 @@
       "aiTranslated": "true"
     }
   },
+  "chioma-news-stimmen-im-netz": {
+    "de": {
+      "title": "Kannst du einer Stimme noch trauen?",
+      "description": "Chioma berichtet über KI-Stimmen, die täuschend echt klingen – und was das mit uns macht.",
+      "author": "Chioma",
+      "date": "2026-10-31"
+    },
+    "en": {
+      "title": "Can You Still Trust a Voice?",
+      "description": "Chioma reports on AI voices that sound deceptively real – and what that does to us.",
+      "author": "Chioma",
+      "date": "2026-10-31"
+    }
+  },
   "gute-entschuldigung": {
     "de": {
       "title": "Wie funktioniert eigentlich eine gute Entschuldigung?",
-      "description": "Carlos erklärt in 5 Schritten, wie eine echte Entschuldigung aussieht – und was keine ist.",
+      "description": "Carlos erklärt in 5 Schritten, wie eine echte Entschuldigung aussieht und was keine ist.",
       "author": "Carlos",
       "date": "2026-07-20",
       "topicTags": [
@@ -217,8 +286,8 @@
       ]
     },
     "en": {
-      "title": "Aylin's AI Guide: Stay safe",
-      "description": "What can you tell an AI and what should you keep to yourself? These simple rules keep you on the safe side.",
+      "title": "Aylin's AI Guide: How to stay safe",
+      "description": "What can you tell an AI — and what's better left unsaid? These simple rules keep you on the safe side.",
       "author": "Aylin",
       "date": "2026-05-11",
       "topicTags": [
@@ -272,7 +341,7 @@
   "tip-carlos-geodaten": {
     "de": {
       "title": "Spuren im Bild – so liest du Fotos richtig",
-      "description": "Du postest ein Foto – aber was postet das Foto über dich? Finde heraus, welche versteckten Infos darin stecken.",
+      "description": "Du postest ein Foto, aber was postet das Foto über dich? Finde heraus, welche versteckten Infos darin stecken.",
       "author": "Carlos",
       "date": "2026-01-27",
       "topicTags": [
@@ -315,7 +384,7 @@
   "urteilen-ueber-andere": {
     "de": {
       "title": "Was steckt wirklich hinter dem ersten Eindruck?",
-      "description": "Unser Gehirn liebt Abkürzungen – aber manchmal liegen wir daneben. Amys Challenge hilft dir, genauer hinzuschauen, bevor du urteilst.",
+      "description": "Unser Gehirn liebt Abkürzungen, aber manchmal liegen wir daneben. Amys Challenge hilft dir, genauer hinzuschauen, bevor du urteilst.",
       "author": "Amy",
       "date": "2026-06-10",
       "topicTags": [
@@ -327,7 +396,7 @@
   "vergleichs-falle": {
     "de": {
       "title": "Raus aus der Vergleichs-Falle",
-      "description": "Unser Gehirn vergleicht ständig – aber sehen wir dabei wirklich die ganze Wahrheit? Amys Mini-Challenge hilft dir, die Vergleichs-Falle zu erkennen und gegenzusteuern.",
+      "description": "Unser Gehirn vergleicht ständig, aber sehen wir dabei wirklich die ganze Wahrheit? Amys Mini-Challenge hilft dir, die Vergleichs-Falle zu erkennen und gegenzusteuern.",
       "author": "Amy",
       "date": "2026-06-01",
       "topicTags": [

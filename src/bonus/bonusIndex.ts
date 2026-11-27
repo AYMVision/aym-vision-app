@@ -40,7 +40,8 @@ export interface BonusItem {
 
   // Assets in /public/media/...
   coverImage?: string; // z.B. media/bonus/diaries/mia-entry1-512.webp
-  audioSrc?: string;   // z.B. media/newspaper/audio/chatrules-chioma-dominik-01.mp3
+  audioSrc?: string;    // z.B. media/newspaper/audio/chatrules-chioma-dominik-01.mp3
+  audioSrcEn?: string;  // Englische Audio-Variante — Fallback auf audioSrc wenn nicht gesetzt
   linkHref?: string;   // für “Online Blog” später (kann auch internal sein)
 
   // Artikeltext/PDF (datenarm in /public)
@@ -167,14 +168,19 @@ function getCharacterOrder(characterId: CharacterId): number {
 
 /**
  * Charakterkarten automatisch generieren:
- * - released: true für alle (damit du ein echtes Sammelalbum siehst)
- * - unlockedBy: nur wenn gemappt => sonst bleibt es locked
+ * - released: true für alle mit Amic-Verbindung in S1
+ * - released: false für Charaktere ohne S1-Freundebuch-Eintrag → unsichtbar bis S2
  *
  * Locked funktioniert, weil isBonusUnlocked auf progress.seenChapterIds prüft.
  * Für "noch nicht gemappt" setzen wir unlockedBy auf ein unmögliches Kapitel,
  * damit sie NICHT frei werden.
  */
 const NEVER_CHAPTER: BonusUnlockRef = { type: 'chapter', id: '__never__' };
+
+// Charaktere ohne Freundebuch-Eintrag in Staffel 1 — für Staffel 2 reserviert
+const S2_RESERVED: Set<CharacterId> = new Set([
+  'dominik', 'aylin', 'mia', 'tom', 'markus', 'elsa', 'igor', 'emma', 'farida',
+]);
 
 const CHARACTER_CARDS: BonusItem[] = ALL_CHARACTER_IDS
   .map((characterId) => {
@@ -185,7 +191,7 @@ const CHARACTER_CARDS: BonusItem[] = ALL_CHARACTER_IDS
       category: 'characters',
       mediaType: 'profile',
       characterId,
-      released: true,
+      released: !S2_RESERVED.has(characterId),
       unlockedBy: unlockRef ?? NEVER_CHAPTER,
       order: getCharacterOrder(characterId),
     } satisfies BonusItem;
@@ -237,12 +243,50 @@ const OTHER_BONUS_ITEMS: BonusItem[] = [
   audioSrc: 'media/newspaper/articles/chioma-news-school-social-media/audio.mp3',
   bodySrc: 'media/newspaper/articles/chioma-news-school-social-media/article',
   bodyKind: 'md',
-  unlockedBy: { type: 'chapter', id: 's1e01c01' },
+  freeForAll: true,
 },
 
 //_________________________________________________________
 // ARTIKEL HIER EINTRAGEN
 //_________________________________________________________
+
+  {
+    bonusId: 'anstoss-weihnachtskick',
+    category: 'newspaper',
+    mediaType: 'text',
+    bodyKind: 'md',
+    bodySrc: 'media/newspaper/articles/anstoss-weihnachtskick/article',
+    coverImage: 'media/newspaper/articles/anstoss-weihnachtskick/cover-1024.webp',
+    released: true,
+    unlockedBy: { type: 'marker', id: 'anstoss-weihnachtskick' },
+    order: 3,
+  },
+
+  {
+    bonusId: 'chioma-news-stimmen-im-netz',
+    category: 'newspaper',
+    released: true,
+    order: 1,
+    mediaType: 'audio',
+    coverImage: 'media/newspaper/articles/ar-halloween-special/cover-1024.webp',
+    audioSrc: 'media/newspaper/articles/chioma-news-stimmen-im-netz/audio.mp3',
+    audioSrcEn: 'media/newspaper/articles/chioma-news-stimmen-im-netz/audio.en.mp3',
+    bodySrc: 'media/newspaper/articles/chioma-news-stimmen-im-netz/article',
+    bodyKind: 'md',
+    freeForAll: true,
+  },
+
+  {
+    bonusId: 'ar-halloween-special',
+    category: 'newspaper',
+    mediaType: 'text',
+    bodyKind: 'md',
+    bodySrc: 'media/newspaper/articles/ar-halloween-special/article',
+    coverImage: 'media/newspaper/articles/ar-halloween-special/Halloween_Artikel_AR1-1024.webp',
+    released: true,
+    freeForAll: true,
+    order: 2,
+  },
 
   {
     bonusId: 'tip-amy-staunen',
@@ -306,20 +350,20 @@ const OTHER_BONUS_ITEMS: BonusItem[] = [
   },
 
   {
-  bonusId: 'tip-aylin-ki-schule',
-  category: 'newspaper',
-  released: true,
-  order: 5,
-  mediaType: 'text',
-  freeForAll: true,
-  coverImage: 'media/newspaper/articles/chioma-news-school-ai/cover-1024.webp',
-  bodySrc: 'media/newspaper/articles/chioma-news-school-ai/article',
-  bodyKind: 'md',
-},
+    bonusId: 'chioma-news-school-ai',
+    category: 'newspaper',
+    released: true,
+    order: 5,
+    mediaType: 'text',
+    freeForAll: true,
+    coverImage: 'media/newspaper/articles/chioma-news-school-ai/cover-1024.webp',
+    bodySrc: 'media/newspaper/articles/chioma-news-school-ai/article',
+    bodyKind: 'md',
+  },
 
 
 
-  // --- Chioma Weekly #3: Schnell gemacht – aber ist es noch deins? ---
+  // --- Chioma Weekly #3: Schnell gemacht, aber ist es noch deins? ---
   {
     bonusId: 'chioma-news-schnell-gemacht',
     category: 'newspaper',
@@ -330,7 +374,7 @@ const OTHER_BONUS_ITEMS: BonusItem[] = [
     audioSrc: 'media/newspaper/articles/chioma-news-schnell-gemacht/audio.mp3',
     bodySrc: 'media/newspaper/articles/chioma-news-schnell-gemacht/article',
     bodyKind: 'md',
-    unlockedBy: { type: 'chapter', id: 's1e01c01' },
+    freeForAll: true,
   },
 
   // --- Chioma Weekly #2: KI bei den Hausaufgaben ---
@@ -344,7 +388,7 @@ const OTHER_BONUS_ITEMS: BonusItem[] = [
     audioSrc: 'media/newspaper/articles/chioma-news-ki-hausaufgaben/audio.mp3',
     bodySrc: 'media/newspaper/articles/chioma-news-ki-hausaufgaben/article',
     bodyKind: 'md',
-    unlockedBy: { type: 'chapter', id: 's1e01c01' },
+    freeForAll: true,
   },
 
   // --- Chioma Weekly #4: Du gegen dein Handy – Wer gewinnt? (Audio) ---
@@ -369,6 +413,7 @@ const OTHER_BONUS_ITEMS: BonusItem[] = [
     mediaType: 'text',
     bodyKind: 'md',
     bodySrc: 'media/newspaper/articles/vergleichs-falle/article',
+    coverImage: 'media/newspaper/articles/vergleichs-falle/hero-1024.webp',
     released: true,
     unlockedBy: { type: 'marker', id: 's1e04c02-vergleichs-falle' },
     order: 55,
@@ -381,6 +426,7 @@ const OTHER_BONUS_ITEMS: BonusItem[] = [
     mediaType: 'text',
     bodyKind: 'md',
     bodySrc: 'media/newspaper/articles/urteilen-ueber-andere/article',
+    coverImage: 'media/newspaper/articles/urteilen-ueber-andere/hero-1024.webp',
     released: true,
     unlockedBy: { type: 'chapter', id: 's1e04c09' },
     order: 56,
@@ -395,7 +441,7 @@ const OTHER_BONUS_ITEMS: BonusItem[] = [
     bodySrc: 'media/newspaper/articles/tip-carlos-game-tricks/article',
     coverImage: 'media/newspaper/articles/tip-carlos-game-tricks/cover-1024.webp',
     released: true,
-    unlockedBy: { type: 'chapter', id: 's1e03c07' },
+    unlockedBy: { type: 'marker', id: 'tip-carlos-game-tricks' },
     order: 57,
   },
 
@@ -420,6 +466,7 @@ const OTHER_BONUS_ITEMS: BonusItem[] = [
     order: 10,
     mediaType: 'audio',
     audioSrc: 'media/newspaper/articles/chioma-news-denkst-du-kennst-jemanden/audio.mp3',
+    coverImage: 'media/newspaper/articles/chioma-news-denkst-du-kennst-jemanden/cover-1024.webp',
     bodySrc: 'media/newspaper/articles/chioma-news-denkst-du-kennst-jemanden/article',
     bodyKind: 'md',
     unlockedBy: { type: 'chapter', id: 's1e04c03' },
@@ -431,9 +478,9 @@ const OTHER_BONUS_ITEMS: BonusItem[] = [
     category: 'newspaper',
     released: true,
     order: 59,
-    mediaType: 'audio',
-    audioSrc: 'media/newspaper/articles/article-jonas-amir-int/audio.mp3',
-    bodySrc: 'media/newspaper/articles/article-jonas-amir-int/article',
+    mediaType: 'text',
+    coverImage: 'media/newspaper/articles/article-jonas-amir-interview/cover-1024.webp',
+    bodySrc: 'media/newspaper/articles/article-jonas-amir-interview/article',
     bodyKind: 'md',
     unlockedBy: { type: 'chapter', id: 's1e04c10' },
   },
@@ -445,6 +492,7 @@ const OTHER_BONUS_ITEMS: BonusItem[] = [
     mediaType: 'text',
     bodyKind: 'md',
     bodySrc: 'media/newspaper/articles/sticker-rechte-schutz/article',
+    coverImage: 'media/newspaper/articles/sticker-rechte-schutz/cover-1024.webp',
     released: true,
     unlockedBy: { type: 'chapter', id: 's1e05c01' },
     order: 63,
@@ -457,6 +505,8 @@ const OTHER_BONUS_ITEMS: BonusItem[] = [
     released: true,
     order: 11,
     mediaType: 'audio',
+    coverImage: 'media/newspaper/articles/chioma-news-fuer-jemanden-einsetzen/cover-1024.webp',
+    audioSrc: 'media/newspaper/articles/chioma-news-fuer-jemanden-einsetzen/audio.mp3',
     bodySrc: 'media/newspaper/articles/chioma-news-fuer-jemanden-einsetzen/article',
     bodyKind: 'md',
     unlockedBy: { type: 'chapter', id: 's1e05c02' },
@@ -469,6 +519,7 @@ const OTHER_BONUS_ITEMS: BonusItem[] = [
     mediaType: 'text',
     bodyKind: 'md',
     bodySrc: 'media/newspaper/articles/schneeballsystem/article',
+    coverImage: 'media/newspaper/articles/schneeballsystem/cover-1024.webp',
     released: true,
     unlockedBy: { type: 'chapter', id: 's1e05c03' },
     order: 64,
@@ -481,9 +532,36 @@ const OTHER_BONUS_ITEMS: BonusItem[] = [
     mediaType: 'text',
     bodyKind: 'md',
     bodySrc: 'media/newspaper/articles/gute-entschuldigung/article',
+    coverImage: 'media/newspaper/articles/gute-entschuldigung/cover-1024.webp',
     released: true,
     unlockedBy: { type: 'chapter', id: 's1e05c11' },
     order: 65,
+  },
+
+  // --- sp0e05c03: Aylin – Noch eine Frage … und noch eine! ---
+  {
+    bonusId: 'article-aylin-ki-noch-eine-frage',
+    category: 'newspaper',
+    mediaType: 'text',
+    bodyKind: 'md',
+    bodySrc: 'media/newspaper/articles/article-aylin-ki-noch-eine-frage/article',
+    released: true,
+    unlockedBy: { type: 'marker', id: 'article-aylin-ki-noch-eine-frage' },
+    topicTags: ['reflect', 'infoCheck'],
+    order: 66,
+  },
+
+  // --- sp0e05c05: Jonas – Weihnachtschaos in New York ---
+  {
+    bonusId: 'article-jonas-weihnachtschaos',
+    category: 'newspaper',
+    mediaType: 'text',
+    bodyKind: 'md',
+    bodySrc: 'media/newspaper/articles/article-jonas-weihnachtschaos/article',
+    released: true,
+    unlockedBy: { type: 'marker', id: 'article-jonas-weihnachtschaos' },
+    topicTags: ['reflect', 'teamTalk'],
+    order: 67,
   },
 
 //_________________________________________________________

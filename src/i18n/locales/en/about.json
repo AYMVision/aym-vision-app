@@ -36,7 +36,8 @@
   "motivation": {
     "kicker": "Our motivation",
     "title": "How it all began",
-    "copy": "AYM VISION emerged from many conversations between two sisters about children, the internet, and education. It quickly became clear to us: it is not enough to simply name digital risks. Children need an approach that takes them seriously, sparks curiosity, and strengthens them step by step. This led to the idea of a story world where digital situations are not explained abstractly, but can be explored in a concrete and thoughtful way."
+    "copy1": "Amy Surfwing grew out of many conversations between us – about our children, the internet, and how they learn to navigate it. It quickly became clear: naming digital risks alone is not enough. Children need something that truly reaches them – a format that sparks curiosity and strengthens them step by step.",
+    "copy2": "Conversations remain the most important part. That is why this blog is for parents who stand by their children as they navigate the digital world."
   },
 
   "positioning": {
@@ -190,7 +191,8 @@
       },
       "costs": {
         "question": "What does Amy Surfwing cost?",
-        "answer": "The first week is completely free — no sign-up, no credit card. More information about pricing will follow soon."
+        "answer": "The first three chapters are free to play, no commitment required. Season 1 is available from 15 October as a bundle for €24 (incl. VAT). Packages for siblings, school classes, or groups are available on request.",
+        "contact": "Just write to us at"
       },
       "install": {
         "question": "How do I save Amy Surfwing to my home screen?",
@@ -199,36 +201,36 @@
       }
     },
     "parents": {
-      "label": "Parent area & settings",
+      "label": "Admin area & settings",
       "code": {
-        "question": "Where can I enter my code if I have one?",
-        "answer1": "You can enter unlock codes in the",
-        "answer2": "parent area under settings",
+        "question": "Where can I enter my Season Code?",
+        "answer1": "You can enter your Season Code in the",
+        "answer2": "admin area under settings",
         "answer3": ". Open the area, scroll to the",
-        "answer4": "\"Unlock code\"",
+        "answer4": "\"Season Code\"",
         "answer5": "section and enter your code there."
       },
       "changePasscode": {
-        "question": "How do I change my parent passcode?",
+        "question": "How do I change my admin passcode?",
         "answer1": "In the",
-        "answer2": "parent area",
+        "answer2": "admin area",
         "answer3": "you'll find the",
         "answer4": "\"Change passcode\"",
         "answer5": "section. Enter your current passcode and the new one twice (at least 6 characters)."
       },
       "duration": {
-        "question": "How long does the parent area stay unlocked?",
+        "question": "How long does the admin area stay unlocked?",
         "answer1": "After entering the correct passcode, the",
-        "answer2": "parent area",
+        "answer2": "admin area",
         "answer3": "stays open for 10 minutes. After that it locks automatically. You can also close it manually via",
-        "answer4": "\"Lock parent area\"",
+        "answer4": "\"Lock admin area\"",
         "answer5": "."
       },
       "forgot": {
-        "question": "I forgot my parent passcode.",
+        "question": "I forgot my admin passcode.",
         "answer1": "Write to us at",
         "answer2": "— we'll send you a reset code. Enter it in the",
-        "answer3": "parent area",
+        "answer3": "admin area",
         "answer4": "under",
         "answer5": "\"Forgot passcode?\"",
         "answer6": ". All learning progress and profile settings remain intact."
@@ -238,14 +240,62 @@
       "label": "Data & privacy",
       "storage": {
         "question": "What happens to my child's data?",
-        "answer": "All data — progress, stickers, profile settings — is stored exclusively locally on this device. No account is needed, no data is transferred to a cloud or shared with third parties."
+        "answer": "Profiles are created locally on the device — no email or password needed. Game progress, stickers, diary entries, and settings remain exclusively on this device. When purchasing or redeeming a Season Code, an anonymous identifier is sent to our server to verify the purchase status. This identifier contains no personal data and cannot be traced back to your child. Data is not shared with third parties."
       },
       "deviceSwitch": {
         "question": "What happens if I switch devices or clear storage?",
-        "answer1": "Since everything is stored locally, progress and settings will be lost when switching devices or clearing browser storage. You can find an export function in the",
-        "answer2": "parent area",
-        "answer3": "."
+        "answer1": "Everything is stored locally and will be permanently lost without a backup. In the",
+        "answer2": "admin area → Protection & Security",
+        "answer3": "you can create a progress link (transfers progress, stickers, and coins — no chat history) or download a full backup file that also includes chat history. Purchases are restored separately using the 24 security words."
+      },
+      "iosStorage": {
+        "question": "What happens if I don't use the app for a while?",
+        "answer": "On iPhone and iPad, iOS automatically deletes data from installed web apps after approximately 7 days of inactivity. Regularly create a progress link or backup file in the admin area to protect your game progress."
+      },
+      "purchaseRestore": {
+        "question": "How do I restore my access on a new device?",
+        "intro": "During setup you receive 24 personal words — these are your personal access key. You can copy them or send them to yourself via 'Send to myself by email'. Here's how to restore on a new device:",
+        "step1": "Open Amy Surfwing",
+        "step2": "Tap 'Restore access' on the start screen",
+        "step3": "Enter the 24 words",
+        "step4": "Set a new admin password — access restored ✓"
+      },
+      "multiProfile": {
+        "question": "What happens if we create multiple profiles as a family?",
+        "answer": "Each child has their own profile with their own security words, their own learning progress, and their own purchase. One purchase applies per profile. Packages for families with multiple children are available on request."
+      },
+      "progressTransfer": {
+        "question": "How do I transfer game progress to another device?",
+        "answer1": "In the",
+        "answer2": "admin area → Protection & Security",
+        "answer3": "there are two options: a progress link for progress, stickers, and coins (no chat history) — or a full backup file including chat history. On the new device, first enter the 24 security words, then import the link or backup file."
       }
+    }
+  },
+
+  "supporters": {
+    "kicker": "Cooperations & Funding",
+    "title": "Supported by",
+    "hafven": {
+      "text": "Amy Surfwing is supported by the <bold>Hafven Impact Accelerator</bold> — a programme for social innovations and projects with societal impact in Hanover, Germany.",
+      "ariaLabel": "Hafven Impact Accelerator",
+      "imgAlt": "Hafven Impact Accelerator"
+    },
+    "nbank": {
+      "text": "Amy Surfwing is a recipient of the <bold>NBank Gründungsstipendium</bold> (2025/2026) — the investment and development bank of Lower Saxony. The grant supports innovative start-up projects with exceptional societal value.",
+      "ariaLabel": "NBank Gründungsstipendium",
+      "imgAlt": "Gründungsstipendium Start-up 2025/2026 – NBank"
+    },
+    "win": {
+      "text": "Amy Surfwing is supported by the <bold>WIN Startup Academy Braunschweig</bold> — a programme by Zukunft Braunschweig supporting innovative start-ups in the region.",
+      "ariaLabel": "WIN Startup Academy Braunschweig",
+      "imgAlt": "Supported by WIN Startup Academy Braunschweig"
+    },
+    "tommi": {
+      "text": "Amy Surfwing has been nominated in the <bold>App & Education</bold> category for the TOMMI Games Award 2026 – Germany's largest children's media prize, awarded by a children's jury in around 40 libraries nationwide.",
+      "quote": "\"Teaches media literacy through an interactive chat story rooted in children's everyday reality – combines engaging game design and playfully raises children's awareness of thoughtful digital media use.\"",
+      "ariaLabel": "TOMMI Games Award 2026 – nominated in the App & Education category",
+      "imgAlt": "TOMMI Games Award 2026 – nominated"
     }
   },
 

@@ -1,20 +1,16 @@
 // src/common/transferLink.ts
 import LZString from 'lz-string';
+import { pStorage } from '../profile/profileStorage';
 
 export const TRANSFER_SCHEMA_VERSION = 1;
 
 const PROFILE_KEY = 'aym_user_profile';
 
-// Full localStorage keys included as-is in the transfer
+// Progress-related keys included in the transfer (no private chat data, no bonus tracking)
 const FULL_TRANSFER_KEYS = [
-  'aym_seen_bonus_v1',
-  'aym_bonus_markers_v1',
-  'aym_story_v02_item_responses',
   'aym_story_v02_challenge_status',
   'aym_story_v02_topic_seen',
   'aym_seen_stickers_v1',
-  'aym_article_read_v1',
-  'aym_article_reactions_v1',
 ] as const;
 
 // Excluded from profile: chatName, myCard, storyTranscripts (personal / privacy-relevant)
@@ -57,7 +53,7 @@ export function buildTransferPayload(): TransferPayload {
   const keys: Record<string, unknown> = {};
 
   for (const key of FULL_TRANSFER_KEYS) {
-    const raw = localStorage.getItem(key);
+    const raw = pStorage.getItem(key);
     if (raw !== null) {
       try {
         keys[key] = JSON.parse(raw);
@@ -67,7 +63,7 @@ export function buildTransferPayload(): TransferPayload {
     }
   }
 
-  const profileRaw = localStorage.getItem(PROFILE_KEY);
+  const profileRaw = pStorage.getItem(PROFILE_KEY);
   let profile: object | undefined;
   if (profileRaw) {
     try {
@@ -81,6 +77,7 @@ export function buildTransferPayload(): TransferPayload {
 }
 
 export function encodeTransferPayload(payload: TransferPayload): string {
+  markTransferExport();
   return LZString.compressToEncodedURIComponent(JSON.stringify(payload));
 }
 
@@ -187,7 +184,7 @@ const LAST_EXPORT_KEY = 'aym_transfer_last_export_v1';
 
 export function getLastTransferExportTime(): number | null {
   try {
-    const raw = localStorage.getItem(LAST_EXPORT_KEY);
+    const raw = pStorage.getItem(LAST_EXPORT_KEY);
     return raw ? parseInt(raw, 10) : null;
   } catch {
     return null;
@@ -196,14 +193,7 @@ export function getLastTransferExportTime(): number | null {
 
 function markTransferExport(): void {
   try {
-    localStorage.setItem(LAST_EXPORT_KEY, String(Date.now()));
+    pStorage.setItem(LAST_EXPORT_KEY, String(Date.now()));
   } catch { /* */ }
 }
 
-export function buildTransferLink(): string {
-  const payload = buildTransferPayload();
-  const encoded = encodeTransferPayload(payload);
-  markTransferExport();
-  const base = window.location.origin + window.location.pathname;
-  return `${base}#/transfer/${encoded}`;
-}

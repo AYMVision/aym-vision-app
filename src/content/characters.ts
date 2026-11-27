@@ -371,7 +371,29 @@ amir: {
   bioKey: 'characters.amir.bio',
 },
 
+digitalghost7b: {
+  id: 'digitalghost7b',
+  name: 'digitalghost7b',
+  avatar: 'geist',
+},
 
+digitalghosts7b: {
+  id: 'digitalghosts7b',
+  name: 'digitalghosts7b',
+  avatar: 'geist_2',
+},
+
+opa: {
+  id: 'opa',
+  name: 'Opa',
+  avatar: 'opa',
+},
+
+falke27: {
+  id: 'falke27',
+  name: 'Falke27',
+  avatar: 'falke27',
+},
 
 } as const satisfies Record<string, CharacterEx>;
 
@@ -400,4 +422,8 @@ export const STORY_CHARACTERS: Record<string, Character> = {
   noah: CHARACTERS.noah,
   farida: CHARACTERS.farida,
   amir: CHARACTERS.amir,
+  digitalghost7b: CHARACTERS.digitalghost7b,
+  digitalghosts7b: CHARACTERS.digitalghosts7b,
+  opa: CHARACTERS.opa,
+  falke27: CHARACTERS.falke27,
 };

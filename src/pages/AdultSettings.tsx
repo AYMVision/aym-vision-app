@@ -1,17 +1,19 @@
 // src/pages/AdultSettings.tsx
 import { useEffect, useMemo, useState, type ChangeEvent, type ReactNode } from 'react';
+import AvatarLookCircle from '../components/AvatarLookCircle';
 import { useTranslation } from 'react-i18next';
-import { Link, useLocation } from 'react-router-dom';
+import { Link, useLocation, useNavigate } from 'react-router-dom';
+import { useIdentity } from '../identity/useIdentity';
+import { BackupPrompt } from '../identity/BackupPrompt';
 
 import Layout from '../components/Layout';
 
-import { loadSettings, saveSettings, type OwlMode } from '../settings/appSettings';
+import { loadSettings, saveSettings, isEducationMode, type OwlMode } from '../settings/appSettings';
 import { enableReminders, disableReminders, getReminderCapability, getReminderHint } from '../notifications/reminderService';
 import {
   hasParentPasscode,
   isParentUnlocked,
   lockParentNow,
-  MASTER_RESET_CODE,
   resetParentPasscode,
   setParentPasscode,
   setParentUnlockedForMinutes,
@@ -20,18 +22,41 @@ import {
 
 import { getEntitlements } from '../gating/entitlements';
 import { applyUnlockCode } from '../gating/unlockCodes';
+import { isSeasonOwnedLocally, refreshOwnership } from '../shop/ownership';
+import { aymFetch } from '../identity/handshake';
+import { parseVoucherInput } from '../shop/qrScanner';
+import { loadIdentity } from '../identity/storage';
 import { canOpenTestSettings } from '../settings/testAccess';
-import { resetChildData, deleteAllData } from '../common/resetAym';
+import { resetChildData, deleteAllData, resetProfileById } from '../common/resetAym';
+import {
+  loadProfilesIndex,
+  clearProfilePin,
+  setProfilePin,
+  type ProfileMeta,
+} from '../profile/profileIndex';
+import { getActiveProfileId } from '../profile/profileStorage';
+import { loadProfileForId } from '../profile/storage';
 import { exportBackup, importBackup } from '../common/backupRestore';
 import TransferExportPanel from '../components/TransferExportPanel';
+import TransferImportPanel from '../components/TransferImportPanel';
+import { RestoreIdentityModal } from '../identity/RestoreIdentityModal';
 import { hasDiaryPin, resetDiaryPin } from '../diary/diaryPin';
 import { getConsentStatus, setConsent } from '../analytics/consent';
+import {
+  isGuardianConfirmed,
+  isSafetyConsentGiven,
+  getSafetyConsentDate,
+  isSafetyCheckActive,
+  setGuardianConfirmed,
+  setSafetyConsent,
+  revokeAllConsents,
+} from '../settings/safetyConsent';
 import { getDecisionCount, clearAnalytics } from '../analytics/analyticsStore';
 import { shareOrDownloadAnalytics } from '../analytics/analyticsExport';
 
 import {
-  aggregateDimensionScores,
-  totalItemResponseCount,
+  aggregateDimensionScoresForProfileId,
+  totalItemResponseCountForProfileId,
 } from '../story-v02/runtime/storyScoreAggregator';
 import { DIMENSION_META } from '../story-v02/types/dimensionMeta';
 import { clearAllStoryV02Responses } from '../story-v02/runtime/storyResponseStore';
@@ -47,7 +72,9 @@ type LocationState = {
 
 type AccordionSectionId =
   | 'overview'
+  | 'purchase'
   | 'manage'
+  | 'safety'
   | 'analytics'
   | 'transparency'
   | 'protection'
@@ -125,17 +152,132 @@ function AccordionSection({
   );
 }
 
+function ProfileManagementSection() {
+  const [profiles, setProfiles] = useState<ProfileMeta[]>(() => loadProfilesIndex());
+  const [deletingId, setDeletingId] = useState<string | null>(null);
+  const [pinTarget, setPinTarget] = useState<string | null>(null);
+  const [newPin, setNewPin] = useState('');
+  const [pinMsg, setPinMsg] = useState('');
+  const activeId = getActiveProfileId();
+
+
+  function handleDeleteProfile(id: string) {
+    resetProfileById(id);
+    setProfiles(loadProfilesIndex());
+    setDeletingId(null);
+  }
+
+  function handleClearPin(id: string) {
+    clearProfilePin(id);
+    setProfiles(loadProfilesIndex());
+  }
+
+  async function handleSetPin(id: string) {
+    if (newPin.length < 4) { setPinMsg('Mindestens 4 Ziffern.'); return; }
+    await setProfilePin(id, newPin);
+    setProfiles(loadProfilesIndex());
+    setPinTarget(null);
+    setNewPin('');
+    setPinMsg('');
+  }
+
+  if (profiles.length === 0) return null;
+
+  return (
+    <div className="rounded-2xl border border-violet-100 bg-violet-50 p-5 space-y-4">
+      <h3 className="text-base font-semibold text-violet-900">Profile verwalten</h3>
+      <p className="text-sm text-slate-600">
+        Hier kannst du die Kinder-Profile auf diesem Gerät verwalten, PINs zurücksetzen oder Profile löschen.
+      </p>
+      <div className="space-y-3">
+        {profiles.map((p) => (
+          <div key={p.id} className="rounded-xl border border-violet-100 bg-white p-4">
+            <div className="flex items-center gap-3">
+              <AvatarLookCircle avatarBaseId={p.avatarBaseId} size={40} alt={p.displayName} className="border border-slate-100 flex-shrink-0" />
+              <div className="flex-1 min-w-0">
+                <div className="text-sm font-semibold text-slate-900 flex items-center gap-2">
+                  {p.displayName}
+                  {p.id === activeId && (
+                    <span className="text-xs font-normal text-violet-600 bg-violet-100 rounded-full px-2 py-0.5">aktiv</span>
+                  )}
+                </div>
+                {p.pinHash && <div className="text-xs text-slate-400">🔒 PIN gesetzt</div>}
+              </div>
+            </div>
+
+            <div className="flex flex-wrap gap-2 mt-3">
+              {p.pinHash ? (
+                <button
+                  type="button"
+                  onClick={() => handleClearPin(p.id)}
+                  className="text-xs rounded-lg border border-slate-200 bg-slate-50 px-3 py-1.5 text-slate-600 hover:bg-slate-100"
+                >
+                  PIN zurücksetzen
+                </button>
+              ) : (
+                <button
+                  type="button"
+                  onClick={() => { setPinTarget(p.id); setNewPin(''); setPinMsg(''); }}
+                  className="text-xs rounded-lg border border-slate-200 bg-slate-50 px-3 py-1.5 text-slate-600 hover:bg-slate-100"
+                >
+                  PIN setzen
+                </button>
+              )}
+              {deletingId === p.id ? (
+                <div className="flex gap-2 items-center">
+                  <span className="text-xs text-red-600">Wirklich löschen?</span>
+                  <button type="button" onClick={() => handleDeleteProfile(p.id)} className="text-xs rounded-lg bg-red-100 border border-red-200 px-3 py-1.5 text-red-700 hover:bg-red-200">Ja, löschen</button>
+                  <button type="button" onClick={() => setDeletingId(null)} className="text-xs text-slate-400 hover:text-slate-600">Abbrechen</button>
+                </div>
+              ) : (
+                <button
+                  type="button"
+                  onClick={() => setDeletingId(p.id)}
+                  className="text-xs rounded-lg border border-red-100 bg-red-50 px-3 py-1.5 text-red-600 hover:bg-red-100"
+                >
+                  Profil löschen
+                </button>
+              )}
+            </div>
+
+            {pinTarget === p.id && (
+              <div className="mt-3 flex gap-2 items-center">
+                <input
+                  type="number"
+                  value={newPin}
+                  onChange={(e) => { setNewPin(e.target.value.slice(0, 6)); setPinMsg(''); }}
+                  placeholder="4–6 Ziffern"
+                  className="w-32 rounded-lg border border-slate-200 px-3 py-1.5 text-sm focus:outline-none focus:ring-2 focus:ring-violet-300"
+                />
+                <button type="button" onClick={() => handleSetPin(p.id)} className="text-xs rounded-lg bg-violet-600 px-3 py-1.5 text-white hover:bg-violet-700">Setzen</button>
+                <button type="button" onClick={() => setPinTarget(null)} className="text-xs text-slate-400 hover:text-slate-600">Abbrechen</button>
+                {pinMsg && <span className="text-xs text-red-500">{pinMsg}</span>}
+              </div>
+            )}
+          </div>
+        ))}
+      </div>
+    </div>
+  );
+}
+
 export default function AdultSettings() {
   const { t } = useTranslation(['adult', 'parents', 'stories', 'themes']);
   const location = useLocation();
+  const navigate = useNavigate();
   const { profile } = useProfile();
-  const themePoints = profile.progress?.themePoints ?? {};
+  const { needsBackup } = useIdentity();
 
   const locationState = (location.state as LocationState) ?? null;
   const backTo = locationState?.backTo || '/parents';
 
+  const [showRestoreModal, setShowRestoreModal] = useState(false);
+
   const [owlMode, setOwlMode] = useState<OwlMode>(() => loadSettings().owlMode);
   const [remindersEnabled, setRemindersEnabled] = useState(() => loadSettings().remindersEnabled);
+  const [unlockPerWeek, setUnlockPerWeek] = useState(() => loadSettings().unlockPerWeek);
+  const [dailyLockEnabled, setDailyLockEnabled] = useState(() => loadSettings().dailyLockEnabled);
+  const eduMode = isEducationMode();
   const [notifPermission, setNotifPermission] = useState<NotificationPermission | 'unsupported'>(() => {
     if (typeof Notification === 'undefined') return 'unsupported';
     return Notification.permission;
@@ -149,13 +291,22 @@ export default function AdultSettings() {
   const [passcode, setPasscode] = useState('');
   const [passcodeRepeat, setPasscodeRepeat] = useState('');
   const [passcodeError, setPasscodeError] = useState('');
+  const [legalConfirmed, setLegalConfirmed] = useState(false);
   const [unlockBusy, setUnlockBusy] = useState(false);
+  const [showRecoveryAdult, setShowRecoveryAdult] = useState(false);
+  const [recoveryWordsAdult, setRecoveryWordsAdult] = useState('');
+  const [recoveryErrAdult, setRecoveryErrAdult] = useState<string | null>(null);
+  const [fromRecovery, setFromRecovery] = useState(false);
   const [learningTraceTick, setLearningTraceTick] = useState(0);
+  const [wirkungProfiles] = useState<ProfileMeta[]>(() => loadProfilesIndex());
+  const [wirkungProfileId, setWirkungProfileId] = useState<string>(
+    () => getActiveProfileId() ?? loadProfilesIndex()[0]?.id ?? ''
+  );
+  const themePoints = useMemo(
+    () => loadProfileForId(wirkungProfileId).progress?.themePoints ?? {},
+    [wirkungProfileId]
+  );
   const [deleteConfirmed, setDeleteConfirmed] = useState(false);
-
-  const [showForgotFlow, setShowForgotFlow] = useState(false);
-  const [resetCodeInput, setResetCodeInput] = useState('');
-  const [resetCodeError, setResetCodeError] = useState('');
 
   const [changeCurrentPass, setChangeCurrentPass] = useState('');
   const [changeNewPass, setChangeNewPass] = useState('');
@@ -169,6 +320,13 @@ export default function AdultSettings() {
   const [deleteAllStep, setDeleteAllStep] = useState<'idle' | 'confirm'>('idle');
   const [deleteAllConfirmed, setDeleteAllConfirmed] = useState(false);
 
+  const [voucherCode, setVoucherCode] = useState('');
+  const [voucherBusy, setVoucherBusy] = useState(false);
+  const [voucherMsg, setVoucherMsg] = useState<{ text: string; tone: 'success' | 'error' } | null>(null);
+  const [voucherSuccess, setVoucherSuccess] = useState(false);
+  const [showVoucherBackup, setShowVoucherBackup] = useState(false);
+  const [showIdentityBackup, setShowIdentityBackup] = useState(false);
+
   const [diaryPinExists, setDiaryPinExists] = useState(() => hasDiaryPin());
   const [diaryPinResetDone, setDiaryPinResetDone] = useState(false);
 
@@ -179,12 +337,24 @@ export default function AdultSettings() {
 
   const [openSections, setOpenSections] = useState<Record<AccordionSectionId, boolean>>({
     overview: true,
+    purchase: false,
     manage: false,
+    safety: false,
     analytics: false,
     transparency: false,
     protection: false,
     danger: false,
   });
+
+  // Safety consent state
+  const [safetyGuardianCheck, setSafetyGuardianCheck] = useState(false);
+  const [safetyConsentCheck, setSafetyConsentCheck] = useState(false);
+  const [safetyToggleActive, setSafetyToggleActive] = useState(() => isSafetyCheckActive());
+  const [safetyConsentDate] = useState(() => getSafetyConsentDate());
+  const [revokeConfirmOpen, setRevokeConfirmOpen] = useState(false);
+  const [safetyRefreshTick, setSafetyRefreshTick] = useState(0);
+  const guardianConfirmed = isGuardianConfirmed();
+  const safetyConsentGiven = isSafetyConsentGiven();
 
   const [consentStatus, setConsentStatus] = useState(() => getConsentStatus());
   const [decisionCount, setDecisionCount] = useState(() => getDecisionCount());
@@ -207,6 +377,14 @@ export default function AdultSettings() {
     saveSettings({ remindersEnabled });
   }, [remindersEnabled]);
 
+  useEffect(() => {
+    saveSettings({ unlockPerWeek });
+  }, [unlockPerWeek]);
+
+  useEffect(() => {
+    saveSettings({ dailyLockEnabled });
+  }, [dailyLockEnabled]);
+
   async function handleToggleReminders() {
     if (remindersEnabled) {
       await disableReminders();
@@ -228,8 +406,14 @@ export default function AdultSettings() {
     return t('adult:sections.ai.modes.off.title');
   }, [owlMode, t]);
 
-  const dimensionScores = useMemo(() => aggregateDimensionScores(), [learningTraceTick]);
-  const itemCount = useMemo(() => totalItemResponseCount(), [learningTraceTick]);
+  const dimensionScores = useMemo(
+    () => aggregateDimensionScoresForProfileId(wirkungProfileId),
+    [learningTraceTick, wirkungProfileId]
+  );
+  const itemCount = useMemo(
+    () => totalItemResponseCountForProfileId(wirkungProfileId),
+    [learningTraceTick, wirkungProfileId]
+  );
 
   const DIMENSION_ICONS: Record<StoryDimensionId, string> = {
     perspective: '👁️',
@@ -315,31 +499,35 @@ export default function AdultSettings() {
       <Layout backPath={backTo} hideFooter>
         <div className="mx-auto max-w-xl px-4 py-10">
           <h1 className="text-xl font-bold">
-            {needsSetup
+            {fromRecovery
+              ? 'Neuen Passcode festlegen'
+              : needsSetup
               ? t('adult:parent.titleSetup', {
-                  defaultValue: 'Eltern-Einstellungen einrichten',
+                  defaultValue: 'Verwaltungsbereich einrichten',
                 })
               : t('adult:parent.titleUnlock', {
-                  defaultValue: 'Erwachsenenbereich',
+                  defaultValue: 'Verwaltungsbereich',
                 })}
           </h1>
 
           <p className="mt-2 text-slate-600">
-            {needsSetup
+            {fromRecovery
+              ? 'Passcode zurückgesetzt. Bitte neuen Passcode vergeben.'
+              : needsSetup
               ? t('adult:parent.bodySetup', {
                   defaultValue:
                     'Lege einen Passcode fest. Damit können Erwachsene später Einstellungen öffnen.',
                 })
               : t('adult:parent.bodyUnlock', {
                   defaultValue:
-                    'Gib den Passcode ein, um die Eltern-Einstellungen zu öffnen.',
+                    'Gib den Passcode ein, um den Verwaltungsbereich zu öffnen.',
                 })}
           </p>
 
           <div className="mt-6 rounded-2xl border border-slate-200 bg-white p-5 shadow-sm">
             <div>
               <label className="text-xs text-slate-500">
-                {t('adult:parent.passLabel', { defaultValue: 'Passcode' })}
+                {t('adult:parent.passLabel', { defaultValue: 'Verwaltungspasswort' })}
               </label>
               <input
                 type="password"
@@ -369,6 +557,20 @@ export default function AdultSettings() {
               </div>
             ) : null}
 
+            {needsSetup && !fromRecovery && (
+              <label className="mt-4 flex items-start gap-3 cursor-pointer rounded-xl border border-slate-200 bg-slate-50 p-3">
+                <input
+                  type="checkbox"
+                  checked={legalConfirmed}
+                  onChange={e => setLegalConfirmed(e.target.checked)}
+                  className="mt-0.5 h-4 w-4 rounded border-slate-300 accent-teal-600 shrink-0"
+                />
+                <span className="text-xs text-slate-600 leading-snug">
+                  {t('adult:parent.legalConfirm', { defaultValue: 'Ich bin sorgeberechtigt und richte dieses Gerät für ein Kind ein.' })}
+                </span>
+              </label>
+            )}
+
             {passcodeError ? (
               <div className="mt-4 rounded-xl border border-red-200 bg-red-50 px-3 py-2 text-sm text-red-700">
                 {passcodeError}
@@ -379,7 +581,7 @@ export default function AdultSettings() {
               <button
                 type="button"
                 onClick={needsSetup ? handleSetupPasscode : handleUnlockWithPasscode}
-                disabled={unlockBusy}
+                disabled={unlockBusy || (needsSetup && !legalConfirmed && !fromRecovery)}
                 className="rounded-xl bg-slate-900 px-4 py-3 text-sm font-semibold text-white hover:bg-slate-800 disabled:opacity-60"
               >
                 {needsSetup
@@ -395,66 +597,73 @@ export default function AdultSettings() {
               </Link>
             </div>
 
-            {!needsSetup && (
+            {!needsSetup && !showRecoveryAdult && (
               <div className="mt-5 border-t border-slate-100 pt-4">
-                {!showForgotFlow ? (
+                <button
+                  type="button"
+                  onClick={() => setShowRecoveryAdult(true)}
+                  className="text-sm font-semibold text-teal-700 hover:underline"
+                >
+                  Passcode vergessen? Mit 24 Sicherheitswörtern zurücksetzen →
+                </button>
+              </div>
+            )}
+
+            {!needsSetup && showRecoveryAdult && (
+              <div className="mt-5 border-t border-slate-100 pt-4 space-y-3">
+                <p className="text-sm font-semibold text-slate-900">Mit 24 Sicherheitswörtern zurücksetzen</p>
+                <p className="text-sm text-slate-600">
+                  Gib deine 24 Sicherheitswörter ein, die du beim Kauf notiert oder gespeichert hast.
+                </p>
+                <textarea
+                  value={recoveryWordsAdult}
+                  onChange={e => { setRecoveryWordsAdult(e.target.value); setRecoveryErrAdult(null); }}
+                  rows={4}
+                  placeholder="Alle 24 Wörter, durch Leerzeichen getrennt …"
+                  className="w-full rounded-xl border border-slate-300 px-3 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-teal-300 resize-none"
+                />
+                {recoveryErrAdult && <p className="text-sm text-red-600">{recoveryErrAdult}</p>}
+                <div className="flex gap-2">
                   <button
                     type="button"
-                    onClick={() => setShowForgotFlow(true)}
-                    className="text-sm text-slate-400 hover:text-slate-600"
+                    onClick={doRecoveryVerifyAdult}
+                    disabled={!recoveryWordsAdult.trim()}
+                    className="flex-1 rounded-xl bg-slate-900 px-3 py-2.5 text-sm font-semibold text-white hover:bg-slate-800 disabled:opacity-50"
                   >
-                    {t('adult:parent.forgotLink', { defaultValue: 'Passcode vergessen?' })}
+                    Überprüfen
                   </button>
-                ) : (
-                  <div>
-                    <p className="mb-3 text-sm text-slate-600">
-                      {t('adult:parent.resetHint', {
-                        defaultValue:
-                          'Gib den Master-Reset-Code ein. Du findest ihn in den FAQ dieser App.',
-                      })}
-                    </p>
-                    <input
-                      type="text"
-                      value={resetCodeInput}
-                      onChange={(e) => setResetCodeInput(e.target.value)}
-                      placeholder={t('adult:parent.resetPlaceholder', {
-                        defaultValue: 'Reset-Code',
-                      })}
-                      className="w-full rounded-xl border border-slate-300 px-4 py-3 text-base outline-none focus:border-sky-400 focus:ring-2 focus:ring-sky-100"
-                    />
-                    {resetCodeError && (
-                      <div className="mt-2 rounded-xl border border-red-200 bg-red-50 px-3 py-2 text-sm text-red-700">
-                        {resetCodeError}
-                      </div>
-                    )}
-                    <div className="mt-3 flex gap-2">
-                      <button
-                        type="button"
-                        onClick={handleResetWithMasterCode}
-                        className="rounded-xl bg-slate-900 px-4 py-2.5 text-sm font-semibold text-white hover:bg-slate-800"
-                      >
-                        {t('adult:parent.resetConfirm', { defaultValue: 'Zurücksetzen' })}
-                      </button>
-                      <button
-                        type="button"
-                        onClick={() => {
-                          setShowForgotFlow(false);
-                          setResetCodeInput('');
-                          setResetCodeError('');
-                        }}
-                        className="rounded-xl border border-slate-200 bg-white px-4 py-2.5 text-sm font-semibold text-slate-700 hover:bg-slate-50"
-                      >
-                        {t('adult:parent.resetCancel', { defaultValue: 'Abbrechen' })}
-                      </button>
-                    </div>
-                  </div>
-                )}
+                  <button
+                    type="button"
+                    onClick={() => { setShowRecoveryAdult(false); setRecoveryErrAdult(null); setRecoveryWordsAdult(''); }}
+                    className="rounded-xl border border-slate-300 px-3 py-2.5 text-sm hover:bg-slate-50"
+                  >
+                    Zurück
+                  </button>
+                </div>
               </div>
             )}
           </div>
         </div>
       </Layout>
     );
+  }
+
+  function doRecoveryVerifyAdult() {
+    const normalize = (s: string) => s.trim().toLowerCase().replace(/\s+/g, ' ');
+    const identity = loadIdentity();
+    if (!identity) {
+      setRecoveryErrAdult('Keine gespeicherten Sicherheitswörter gefunden. Bitte wende dich an hello@amysurfwing.de');
+      return;
+    }
+    if (normalize(recoveryWordsAdult) !== normalize(identity.mnemonic)) {
+      setRecoveryErrAdult('Die Wörter stimmen nicht überein. Bitte prüfe die Schreibweise.');
+      return;
+    }
+    resetParentPasscode();
+    setFromRecovery(true);
+    setShowRecoveryAdult(false);
+    setRecoveryWordsAdult('');
+    setRecoveryErrAdult(null);
   }
 
   async function handleSetupPasscode() {
@@ -525,21 +734,52 @@ export default function AdultSettings() {
     }
   }
 
-  function handleResetWithMasterCode() {
-    if (resetCodeInput.trim() !== MASTER_RESET_CODE) {
-      setResetCodeError(
-        t('adult:parent.resetError', { defaultValue: 'Falscher Reset-Code.' })
-      );
+  async function handleVoucherRedeem() {
+    const id = parseVoucherInput(voucherCode);
+    if (!id) {
+      setVoucherMsg({ text: 'Ungültiger Code – bitte prüfen.', tone: 'error' });
       return;
     }
-    resetParentPasscode();
-    setShowForgotFlow(false);
-    setResetCodeInput('');
-    setResetCodeError('');
-    setPasscode('');
-    setPasscodeRepeat('');
-    setPasscodeError('');
-    setRefreshTick((v) => v + 1);
+    const profileId = wirkungProfileId || getActiveProfileId();
+    if (!profileId) {
+      setVoucherMsg({ text: 'Kein aktives Profil gefunden.', tone: 'error' });
+      return;
+    }
+    setVoucherBusy(true);
+    setVoucherMsg(null);
+    try {
+      const { deriveBackendProfileId } = await import('../identity/keys');
+      const currentIdentity = loadIdentity();
+      if (!currentIdentity) {
+        setVoucherMsg({ text: 'Identität nicht verfügbar. Bitte neu laden.', tone: 'error' });
+        return;
+      }
+      const backendProfileId = deriveBackendProfileId(currentIdentity.mnemonic);
+      const body = JSON.stringify({ voucherId: id, profileId: backendProfileId });
+      const res = await aymFetch('/api/v1/extension/aym-vision/voucher/redeem', { method: 'POST', body });
+      if (res.status === 409) {
+        await refreshOwnership();
+        setVoucherCode('');
+        setVoucherSuccess(true);
+        return;
+      }
+      if (res.status === 404) {
+        setVoucherMsg({ text: 'Code nicht gefunden. Bitte prüfen.', tone: 'error' });
+        return;
+      }
+      if (!res.ok) {
+        setVoucherMsg({ text: 'Fehler beim Einlösen. Bitte erneut versuchen.', tone: 'error' });
+        return;
+      }
+      await refreshOwnership();
+      setVoucherCode('');
+      setRefreshTick((v) => v + 1);
+      setVoucherSuccess(true);
+    } catch {
+      setVoucherMsg({ text: 'Verbindungsfehler. Bitte Internetverbindung prüfen.', tone: 'error' });
+    } finally {
+      setVoucherBusy(false);
+    }
   }
 
   function handleDiaryPinReset() {
@@ -606,6 +846,50 @@ export default function AdultSettings() {
     setTimeout(() => setChangePassSuccess(false), 3000);
   }
 
+  if (showIdentityBackup) {
+    return (
+      <BackupPrompt
+        onDone={() => setShowIdentityBackup(false)}
+        onCancel={() => setShowIdentityBackup(false)}
+      />
+    );
+  }
+
+  if (voucherSuccess && showVoucherBackup) {
+    return (
+      <BackupPrompt
+        onDone={() => { setVoucherSuccess(false); setShowVoucherBackup(false); navigate('/stories'); }}
+        onCancel={() => { setVoucherSuccess(false); setShowVoucherBackup(false); navigate('/stories'); }}
+      />
+    );
+  }
+
+  if (voucherSuccess) {
+    return (
+      <div className="min-h-screen bg-gradient-to-br from-teal-50 via-white to-white flex flex-col items-center justify-start px-4 py-10">
+        <div className="w-full max-w-md space-y-5">
+          <div className="text-6xl text-center">🎉</div>
+          <h2 className="text-2xl font-extrabold text-slate-900 text-center">Staffel-Code eingelöst!</h2>
+          <p className="text-sm text-slate-500 text-center">Staffel 1 ist jetztbei  freigeschaltet.</p>
+          <button
+            type="button"
+            onClick={() => {
+              if (needsBackup) {
+                setShowVoucherBackup(true);
+              } else {
+                setVoucherSuccess(false);
+                navigate('/stories');
+              }
+            }}
+            className="w-full py-3 rounded-2xl bg-teal-600 text-white font-extrabold text-sm hover:bg-teal-700 transition-colors"
+          >
+            Weiter →
+          </button>
+        </div>
+      </div>
+    );
+  }
+
   return (
     <Layout backPath={backTo} hideFooter>
       <div className="w-full mx-auto max-w-3xl px-4 py-10">
@@ -621,6 +905,88 @@ export default function AdultSettings() {
             onToggle={() => toggleSection('overview')}
           >
             <div className="space-y-6">
+              {wirkungProfiles.length > 1 && (
+                <div className="flex flex-wrap gap-2 pb-1">
+                  <span className="self-center text-xs font-semibold text-slate-500 mr-1">Kind:</span>
+                  {wirkungProfiles.map((p) => (
+                    <button
+                      key={p.id}
+                      type="button"
+                      onClick={() => setWirkungProfileId(p.id)}
+                      className={`rounded-xl px-3 py-1.5 text-sm font-semibold transition-colors border ${
+                        wirkungProfileId === p.id
+                          ? 'bg-violet-600 text-white border-violet-600'
+                          : 'bg-white text-slate-700 border-slate-200 hover:bg-slate-50'
+                      }`}
+                    >
+                      {p.displayName || 'Kind'}
+                    </button>
+                  ))}
+                </div>
+              )}
+
+              {/* Staffel-Zugang — pro Profil */}
+              <div className="flex items-center justify-between rounded-2xl border border-slate-100 bg-white px-4 py-3 shadow-sm">
+                <div>
+                  <div className="text-sm font-semibold text-slate-900">Staffel 1</div>
+                  <div className="text-xs text-slate-400">5 Episoden · 49 Amics · pro Spieltag eine Freischaltung</div>
+                </div>
+                {isSeasonOwnedLocally(wirkungProfileId, 's1') ? (
+                  <span className="rounded-full border border-teal-200 bg-teal-50 px-3 py-1 text-xs font-bold text-teal-700">
+                    ✓ Freigeschaltet
+                  </span>
+                ) : (
+                  <span className="rounded-full border border-slate-200 bg-slate-50 px-3 py-1 text-xs font-semibold text-slate-400">
+                    Nicht aktiviert
+                  </span>
+                )}
+              </div>
+
+              {/* Identitäts-Status — zeigt Daten des gewählten Profils */}
+              {(() => {
+                const hasPurchase = isSeasonOwnedLocally(wirkungProfileId, 's1');
+                const wirkungIdentityRaw = (() => {
+                  try { return JSON.parse(localStorage.getItem(`aym_p_${wirkungProfileId}__aym_identity`) ?? ''); } catch { return null; }
+                })();
+                const wirkungNeedsBackup = !wirkungIdentityRaw?.backupConfirmedAt;
+                const isActiveProfile = wirkungProfileId === getActiveProfileId();
+                return (
+                  <div className="flex items-center justify-between rounded-2xl border border-slate-100 bg-white px-4 py-3 shadow-sm">
+                    <div>
+                      <div className="text-sm font-semibold text-slate-900">Identität & Sicherung</div>
+                      <div className="text-xs text-slate-400">
+                        {!wirkungNeedsBackup
+                          ? 'Kauf kann auf neuem Gerät wiederhergestellt werden'
+                          : hasPurchase
+                          ? 'Kauf noch nicht gesichert'
+                          : 'Kann in Schutz & Sicherung nachgeholt werden'}
+                      </div>
+                    </div>
+                    {!wirkungIdentityRaw ? (
+                      <span className="rounded-full border border-red-200 bg-red-50 px-3 py-1 text-xs font-bold text-red-600">
+                        Fehlt
+                      </span>
+                    ) : !wirkungNeedsBackup ? (
+                      <span className="rounded-full border border-teal-200 bg-teal-50 px-3 py-1 text-xs font-bold text-teal-700">
+                        ✓ Gesichert
+                      </span>
+                    ) : hasPurchase && isActiveProfile ? (
+                      <button
+                        type="button"
+                        onClick={() => setShowIdentityBackup(true)}
+                        className="rounded-full border border-amber-200 bg-amber-50 px-3 py-1 text-xs font-bold text-amber-700 hover:bg-amber-100 transition-colors"
+                      >
+                        ⚠ Jetzt sichern
+                      </button>
+                    ) : (
+                      <span className="rounded-full border border-slate-200 bg-slate-50 px-3 py-1 text-xs font-semibold text-slate-400">
+                        Noch nicht gesichert
+                      </span>
+                    )}
+                  </div>
+                );
+              })()}
+
               <section className="rounded-2xl border border-slate-200 bg-white p-5">
                 <h3 className="text-lg font-semibold text-slate-900">
                   {t('adult:mediaSkills.title', { defaultValue: 'Lern- und Erfahrungsmomente zur Medienkompetenz' })}
@@ -820,6 +1186,145 @@ export default function AdultSettings() {
             </div>
           </AccordionSection>
 
+          {/* ── Staffel freischalten ──────────────────────────────────────────── */}
+          <AccordionSection
+            title={t('adult:accordions.purchase.title', { defaultValue: 'Staffel 1 freischalten' })}
+            subtitle={t('adult:accordions.purchase.subtitle', { defaultValue: 'Kauf & Kontakt' })}
+            badge={isSeasonOwnedLocally(wirkungProfileId, 's1')
+              ? t('adult:accordions.purchase.badgeOwned', { defaultValue: 'Freigeschaltet ✓' })
+              : t('adult:accordions.purchase.badgeFree', { defaultValue: 'Verfügbar' })}
+            open={openSections.purchase}
+            onToggle={() => toggleSection('purchase')}
+          >
+            <div className="space-y-4">
+
+              {/* Angebot-Karte */}
+              <section className="rounded-2xl border border-teal-200 bg-teal-50 p-5">
+                <div className="flex items-start justify-between gap-3">
+                  <div>
+                    <h3 className="text-base font-semibold text-teal-900">
+                      {t('adult:purchase.seasonTitle', { defaultValue: 'Staffel 1 — Zwischen Klassenchat, Fake News & KI' })}
+                    </h3>
+                    <p className="mt-1 text-sm text-teal-700">
+                      {t('adult:purchase.seasonDesc', { defaultValue: '5 Episoden · Amics, Bonus-Welt, Lernfortschritt' })}
+                    </p>
+                  </div>
+                </div>
+
+                <ul className="mt-3 space-y-1 text-sm text-teal-800">
+                  <li>✓ {t('adult:purchase.feature1', { defaultValue: '5 Episoden · 49 Spieltage à ca. 5 Min.' })}</li>
+                  <li>✓ {t('adult:purchase.feature2', { defaultValue: 'Bonus-Welt: Tagebücher, Schülerzeitung, Lexikon' })}</li>
+                  <li>✓ {t('adult:purchase.feature3', { defaultValue: 'einmaliger Kauf' })}</li>
+                  <li>✓ {t('adult:purchase.feature4', { defaultValue: 'Sicher lokal auf dem Gerät, kein Konto nötig' })}</li>
+                </ul>
+
+                <details className="mt-3 text-sm text-teal-800">
+                  <summary className="cursor-pointer font-semibold text-teal-700 hover:text-teal-900">Was sind Amics und Spieltage?</summary>
+                  <p className="mt-2 leading-relaxed text-teal-800">
+                    Staffel 1 enthält 5 Episoden mit insgesamt 49 Amics — das sind die einzelnen Kapitel der Geschichte.
+                    Nach dem Abschluss eines Amics schaltet sich das nächste am folgenden Tag frei.
+                    Tage können ausgelassen werden — das nächste Amic wartet einfach.
+                    Nach 49 Spieltagen sind alle neuen Inhalte der Staffel durchgespielt.
+                    Bereits abgeschlossene Amics können jederzeit wieder eingesehen werden.
+                  </p>
+                </details>
+
+                <div className="mt-4 flex items-baseline gap-1.5">
+                  <span className="text-2xl font-bold text-teal-900">
+                    {t('adult:purchase.price', { defaultValue: '24 €' })}
+                  </span>
+                  <span className="text-sm text-teal-700">
+                    {t('adult:purchase.priceNote', { defaultValue: 'einmalig · pro Kind' })}
+                  </span>
+                </div>
+
+                {(() => {
+                  const pid = getActiveProfileId();
+                  const owned = pid ? isSeasonOwnedLocally(pid, 's1') : false;
+                  if (owned) {
+                    return (
+                      <div className="mt-4 inline-flex items-center gap-2 rounded-xl bg-emerald-100 px-4 py-2 text-sm font-semibold text-emerald-700">
+                        {t('adult:purchase.alreadyOwned', { defaultValue: 'Bereits freigeschaltet ✓' })}
+                      </div>
+                    );
+                  }
+                  if (!import.meta.env.VITE_ENABLE_STRIPE) {
+                    return (
+                      <div className="mt-4 space-y-2">
+                        <a
+                          href="mailto:hello@amysurfwing.de?subject=Staffel%201%20kaufen"
+                          className="inline-flex items-center gap-1 rounded-xl bg-teal-700 px-5 py-2.5 text-sm font-semibold text-white hover:bg-teal-800 transition-colors"
+                        >
+                          {t('adult:purchase.contactBuyCta', { defaultValue: 'Jetzt per E-Mail anfragen →' })}
+                        </a>
+                        <p className="text-xs text-slate-500">
+                          {t('adult:purchase.contactBuyNote', { defaultValue: 'Automatischer Kaufweg wird in Kürze freigeschaltet.' })}
+                        </p>
+                      </div>
+                    );
+                  }
+                  return (
+                    <button
+                      type="button"
+                      onClick={() => navigate('/checkout/staffel-1')}
+                      className="mt-4 rounded-xl bg-teal-700 px-5 py-2.5 text-sm font-semibold text-white hover:bg-teal-800 transition-colors"
+                    >
+                      {t('adult:purchase.cta', { defaultValue: 'Jetzt kaufen →' })}
+                    </button>
+                  );
+                })()}
+              </section>
+
+              {/* Gutschein einlösen */}
+              <section className="rounded-2xl border border-slate-200 bg-white p-5 space-y-3">
+                <h3 className="text-base font-semibold text-slate-900">
+                  {t('adult:purchase.voucherTitle', { defaultValue: 'Staffel-Code vorhanden?' })}
+                </h3>
+                <div className="flex gap-2">
+                  <input
+                    type="text"
+                    value={voucherCode}
+                    onChange={e => { setVoucherCode(e.target.value); setVoucherMsg(null); }}
+                    placeholder="Staffel-Code eingeben"
+                    className="flex-1 rounded-xl border border-slate-300 px-3 py-2.5 text-sm font-mono focus:outline-none focus:ring-2 focus:ring-teal-300"
+                    autoCapitalize="characters"
+                    onKeyDown={e => { if (e.key === 'Enter') handleVoucherRedeem(); }}
+                  />
+                  <button
+                    type="button"
+                    onClick={handleVoucherRedeem}
+                    disabled={!voucherCode.trim() || voucherBusy}
+                    className="shrink-0 rounded-xl bg-teal-600 px-4 py-2.5 text-sm font-semibold text-white hover:bg-teal-700 disabled:opacity-40 transition-colors"
+                  >
+                    {voucherBusy ? '…' : 'Einlösen'}
+                  </button>
+                </div>
+                {voucherMsg && (
+                  <p className={`text-sm font-medium ${voucherMsg.tone === 'success' ? 'text-teal-700' : 'text-red-600'}`}>
+                    {voucherMsg.text}
+                  </p>
+                )}
+              </section>
+
+              {/* Elternrabatt & Kontakt */}
+              <section className="rounded-2xl border border-slate-200 bg-white p-5">
+                <h3 className="text-base font-semibold text-slate-900">
+                  {t('adult:purchase.discountTitle', { defaultValue: 'Elternrabatt & Sammelbestellungen' })}
+                </h3>
+                <p className="mt-1 text-sm text-slate-600">
+                  {t('adult:purchase.discountBody', { defaultValue: 'Schulklassen, Vereine oder Gruppen? Wir freuen uns über eure Anfrage.' })}
+                </p>
+                <a
+                  href="mailto:hello@amysurfwing.de?subject=Elternrabatt%20%2F%20Sammelbestellung"
+                  className="mt-3 inline-flex items-center gap-1 rounded-xl border border-slate-200 bg-slate-50 px-4 py-2 text-sm font-semibold text-slate-700 hover:bg-slate-100 transition-colors"
+                >
+                  {t('adult:purchase.contactCta', { defaultValue: 'hello@amysurfwing.de →' })}
+                </a>
+              </section>
+
+            </div>
+          </AccordionSection>
+
           <AccordionSection
             title={t('adult:accordions.manage.title', { defaultValue: 'App verwalten' })}
             subtitle={t('adult:accordions.manage.subtitle', { defaultValue: 'Einstellungen und Freigaben' })}
@@ -837,7 +1342,7 @@ export default function AdultSettings() {
                 <div className="flex items-start justify-between gap-4">
                   <div>
                     <h3 className="text-lg font-semibold text-slate-900">
-                      {t('adult:ai.title', { defaultValue: 'AI / Owl Mode' })}
+                      {t('adult:ai.title', { defaultValue: 'Reflexionsfunktionen' })}
                     </h3>
                     <div className="mt-1 text-sm text-slate-600">{t('adult:ai.owlMode.help')}</div>
                     <div className="mt-1 text-xs text-slate-400">{t('adult:ai.owlMode.scope', { defaultValue: 'Gilt nur für Reflexionsfragen — nicht für freie Eingaben oder den Chat.' })}</div>
@@ -1013,6 +1518,92 @@ export default function AdultSettings() {
                 ) : null}
               </section>
 
+              {eduMode && (
+                <section className="rounded-2xl border border-[var(--color-teal-200)] bg-[var(--color-teal-50)] p-5 space-y-4">
+                  <div>
+                    <div className="flex items-center gap-2">
+                      <h3 className="text-base font-semibold text-[var(--color-teal-900)]">
+                        {t('adult:schoolWizard.settings.title')}
+                      </h3>
+                      <span className="rounded-full bg-[var(--color-teal-600)] text-white text-[11px] font-semibold px-2 py-0.5">Aktiv</span>
+                    </div>
+                    <p className="mt-1 text-sm text-[var(--color-teal-700)]">
+                      {t('adult:schoolWizard.settings.subtitle')}
+                    </p>
+                  </div>
+
+                  <div>
+                    <label className="text-xs font-semibold text-slate-600">
+                      {t('adult:schoolWizard.settings.unlockPerWeek')}
+                    </label>
+                    <div className="mt-2 flex flex-wrap gap-2">
+                      {[1, 2, 3, 5, 7, 10].map(n => (
+                        <button
+                          key={n}
+                          type="button"
+                          onClick={() => setUnlockPerWeek(n)}
+                          className={[
+                            'rounded-xl px-3 py-1.5 text-sm font-semibold border transition-colors',
+                            unlockPerWeek === n
+                              ? 'bg-[var(--color-teal-600)] text-white border-[var(--color-teal-600)]'
+                              : 'bg-white text-slate-700 border-slate-200 hover:border-teal-300',
+                          ].join(' ')}
+                        >
+                          {n}
+                        </button>
+                      ))}
+                    </div>
+                  </div>
+
+                  <div className="flex items-start gap-3">
+                    <button
+                      type="button"
+                      role="switch"
+                      aria-checked={dailyLockEnabled}
+                      onClick={() => setDailyLockEnabled(v => !v)}
+                      className={[
+                        'relative shrink-0 mt-0.5 h-6 w-11 rounded-full border-2 transition-colors',
+                        dailyLockEnabled
+                          ? 'bg-[var(--color-teal-600)] border-[var(--color-teal-600)]'
+                          : 'bg-slate-200 border-slate-300',
+                      ].join(' ')}
+                    >
+                      <span
+                        className={[
+                          'block h-4 w-4 rounded-full bg-white shadow transition-transform',
+                          dailyLockEnabled ? 'translate-x-5' : 'translate-x-0.5',
+                        ].join(' ')}
+                      />
+                    </button>
+                    <div>
+                      <div className="text-sm font-semibold text-slate-800">
+                        {t('adult:schoolWizard.settings.dailyLock')}
+                      </div>
+                      <p className="text-xs text-slate-500 mt-0.5">
+                        {t('adult:schoolWizard.settings.dailyLockHint')}
+                      </p>
+                    </div>
+                  </div>
+                </section>
+              )}
+
+              <section className="rounded-2xl border border-dashed border-slate-200 bg-slate-50 p-5">
+                <h3 className="text-base font-semibold text-slate-800">
+                  Staffel-Codes
+                </h3>
+                <p className="mt-1 text-sm text-slate-600">
+                  Codes erstellen und verwalten (nur auf dem Master-Gerät möglich).
+                </p>
+                <div className="mt-3">
+                  <Link
+                    to="/voucher-admin"
+                    className="text-sm font-semibold text-[var(--color-teal-700)] hover:text-[var(--color-teal-900)]"
+                  >
+                    Zur Code-Verwaltung →
+                  </Link>
+                </div>
+              </section>
+
               {canOpenTestSettings() ? (
                 <section className="rounded-2xl border border-dashed border-slate-200 bg-slate-50 p-5">
                   <h3 className="text-base font-semibold text-slate-800">
@@ -1034,6 +1625,173 @@ export default function AdultSettings() {
                   </div>
                 </section>
               ) : null}
+            </div>
+          </AccordionSection>
+
+          {/* ── Sicherheit & Einwilligungen ──────────────────────────────────── */}
+          <AccordionSection
+            title={t('adult:safety.accordionTitle', { defaultValue: 'Sicherheit & Einwilligungen' })}
+            subtitle={t('adult:safety.accordionSubtitle', { defaultValue: 'Belastungsprüfung aktivieren oder widerrufen' })}
+            badge={isSafetyCheckActive()
+              ? t('adult:safety.badgeActive', { defaultValue: 'Aktiv ✓' })
+              : t('adult:safety.badgeMissing', { defaultValue: 'Einwilligung fehlt' })}
+            open={openSections.safety}
+            onToggle={() => toggleSection('safety')}
+          >
+            <div className="space-y-4">
+              {(!guardianConfirmed || !safetyConsentGiven) ? (
+                /* ── Zustand A: Einwilligung fehlt ── */
+                <div className="space-y-4">
+                  <div className="rounded-xl border border-amber-200 bg-amber-50 p-4">
+                    <p className="text-sm font-semibold text-amber-900">
+                      {t('adult:safety.inactiveTitle', { defaultValue: 'Belastungsprüfung noch nicht aktiv' })}
+                    </p>
+                    <p className="mt-1 text-sm text-amber-800 leading-relaxed">
+                      {t('adult:safety.inactiveBody', { defaultValue: 'Die App kann Eingaben deines Kindes auf dem Gerät auf Hinweise auf Belastungen prüfen und bei Bedarf Hilfsangebote anzeigen. Dazu ist deine Einwilligung notwendig.' })}
+                    </p>
+                  </div>
+
+                  <label className="flex items-start gap-3 cursor-pointer rounded-xl border border-slate-200 bg-slate-50 p-4">
+                    <input
+                      type="checkbox"
+                      checked={safetyGuardianCheck}
+                      onChange={e => setSafetyGuardianCheck(e.target.checked)}
+                      className="mt-0.5 h-4 w-4 shrink-0 rounded border-slate-300 accent-teal-600"
+                    />
+                    <span className="text-sm text-slate-700 leading-snug">
+                      {t('adult:safety.guardianLabel', { defaultValue: 'Ich bin für das Kind, das AMY nutzen wird, sorgeberechtigt.' })}
+                    </span>
+                  </label>
+
+                  <label className="flex items-start gap-3 cursor-pointer rounded-xl border border-slate-200 bg-slate-50 p-4">
+                    <input
+                      type="checkbox"
+                      checked={safetyConsentCheck}
+                      onChange={e => setSafetyConsentCheck(e.target.checked)}
+                      className="mt-0.5 h-4 w-4 shrink-0 rounded border-slate-300 accent-teal-600"
+                    />
+                    <span className="text-sm text-slate-700 leading-snug">
+                      {t('adult:safety.consentLabel', { defaultValue: 'Ich willige ein, dass die Anwendung die Antworten meines Kindes auf Amys Fragen auf dem Gerät auf Hinweise auf Selbstverletzung, Suizidgedanken, Essstörungen, Gewalt gegen mein Kind durch Erwachsene aus seinem Umfeld, Gewaltdrohungen oder sexuelle Inhalte prüft, um ihm Hilfsangebote zu zeigen. Dabei kann die Geschichte kurz anhalten oder eine Eingabe nicht übernommen werden. Die Prüfung findet nur auf dem Gerät statt. Ohne Einwilligung lässt sich die Geschichte weiterspielen. Ich kann die Einwilligung im Verwaltungsbereich jederzeit widerrufen.' })}
+                    </span>
+                  </label>
+
+                  <button
+                    type="button"
+                    disabled={!safetyGuardianCheck || !safetyConsentCheck}
+                    onClick={() => {
+                      setGuardianConfirmed(true);
+                      setSafetyConsent(true);
+                      setSafetyToggleActive(true);
+                      setSafetyGuardianCheck(false);
+                      setSafetyConsentCheck(false);
+                      setSafetyRefreshTick(v => v + 1);
+                    }}
+                    className="w-full py-3 rounded-2xl bg-teal-600 text-white font-extrabold text-sm hover:bg-teal-700 disabled:opacity-40 transition-colors"
+                  >
+                    {t('adult:safety.saveButton', { defaultValue: 'Einwilligungen speichern' })}
+                  </button>
+                </div>
+              ) : (
+                /* ── Zustand B/C: Einwilligung vorhanden ── */
+                <div className="space-y-4">
+                  <div className="rounded-xl border border-teal-200 bg-teal-50 p-4">
+                    <p className="text-sm font-semibold text-teal-900">
+                      {safetyToggleActive
+                        ? t('adult:safety.activeTitle', { defaultValue: 'Belastungsprüfung aktiv' })
+                        : t('adult:safety.toggleLabel', { defaultValue: 'Belastungsprüfung' })}
+                    </p>
+                    {safetyConsentDate && (
+                      <p className="mt-0.5 text-xs text-teal-700">
+                        {t('adult:safety.activeDate', { defaultValue: 'Einwilligung erteilt am {{date}}', date: safetyConsentDate })}
+                      </p>
+                    )}
+                  </div>
+
+                  <div className="flex items-center justify-between rounded-xl border border-slate-200 bg-white px-4 py-3">
+                    <span className="text-sm font-semibold text-slate-900">
+                      {t('adult:safety.toggleLabel', { defaultValue: 'Belastungsprüfung' })}
+                    </span>
+                    <button
+                      type="button"
+                      role="switch"
+                      aria-checked={safetyToggleActive}
+                      onClick={() => {
+                        const next = !safetyToggleActive;
+                        setSafetyConsent(next);
+                        setSafetyToggleActive(next);
+                      }}
+                      className={[
+                        'relative shrink-0 h-7 w-12 rounded-full border-2 transition-colors',
+                        safetyToggleActive
+                          ? 'bg-teal-600 border-teal-600'
+                          : 'bg-slate-200 border-slate-300',
+                      ].join(' ')}
+                    >
+                      <span
+                        className={[
+                          'block h-4 w-4 rounded-full bg-white shadow transition-transform',
+                          safetyToggleActive ? 'translate-x-5' : 'translate-x-0.5',
+                        ].join(' ')}
+                      />
+                    </button>
+                  </div>
+
+                  {!safetyToggleActive && (
+                    <p className="text-xs text-amber-700 bg-amber-50 border border-amber-200 rounded-xl px-4 py-2">
+                      {t('adult:safety.disabledHint', { defaultValue: 'Die App zeigt bei belastenden Eingaben keine Hilfsangebote an.' })}
+                    </p>
+                  )}
+
+                  <div className="border-t border-slate-100 pt-4 space-y-3">
+                    <p className="text-sm font-semibold text-slate-900">
+                      {t('adult:safety.revokeTitle', { defaultValue: 'Einwilligung widerrufen' })}
+                    </p>
+                    <p className="text-sm text-slate-600 leading-relaxed">
+                      {t('adult:safety.revokeBody', { defaultValue: 'Wenn du die Einwilligung widerrufst, wird die Belastungsprüfung sofort deaktiviert. Du kannst sie jederzeit neu erteilen.' })}
+                    </p>
+
+                    {!revokeConfirmOpen ? (
+                      <button
+                        type="button"
+                        onClick={() => setRevokeConfirmOpen(true)}
+                        className="rounded-xl border border-red-200 bg-red-50 px-4 py-2 text-sm font-semibold text-red-700 hover:bg-red-100 transition-colors"
+                      >
+                        {t('adult:safety.revokeButton', { defaultValue: 'Einwilligung widerrufen' })}
+                      </button>
+                    ) : (
+                      <div className="rounded-xl border border-red-200 bg-red-50 p-4 space-y-3">
+                        <p className="text-sm font-semibold text-red-900">
+                          {t('adult:safety.revokeConfirmTitle', { defaultValue: 'Wirklich widerrufen?' })}
+                        </p>
+                        <p className="text-sm text-red-700">
+                          {t('adult:safety.revokeConfirmBody', { defaultValue: 'Die Belastungsprüfung wird sofort deaktiviert. Du kannst sie jederzeit neu erteilen.' })}
+                        </p>
+                        <div className="flex gap-2">
+                          <button
+                            type="button"
+                            onClick={() => {
+                              revokeAllConsents();
+                              setSafetyToggleActive(false);
+                              setRevokeConfirmOpen(false);
+                              setSafetyRefreshTick(v => v + 1);
+                            }}
+                            className="rounded-xl bg-red-700 px-4 py-2 text-sm font-semibold text-white hover:bg-red-800 transition-colors"
+                          >
+                            {t('adult:safety.revokeConfirmButton', { defaultValue: 'Ja, widerrufen' })}
+                          </button>
+                          <button
+                            type="button"
+                            onClick={() => setRevokeConfirmOpen(false)}
+                            className="rounded-xl border border-slate-200 bg-white px-4 py-2 text-sm font-semibold text-slate-700 hover:bg-slate-50 transition-colors"
+                          >
+                            {t('adult:safety.revokeCancel', { defaultValue: 'Abbrechen' })}
+                          </button>
+                        </div>
+                      </div>
+                    )}
+                  </div>
+                </div>
+              )}
             </div>
           </AccordionSection>
 
@@ -1206,7 +1964,7 @@ export default function AdultSettings() {
                     }),
                   },
                   {
-                    label: t('adult:privacy.items.passcode', { defaultValue: 'Eltern-Passcode' }),
+                    label: t('adult:privacy.items.passcode', { defaultValue: 'Verwaltungspasswort' }),
                     detail: t('adult:privacy.items.passcodeDetail', {
                       defaultValue: 'Als SHA-256-Hash – nicht lesbar, nur lokal',
                     }),
@@ -1250,7 +2008,7 @@ export default function AdultSettings() {
 
           <AccordionSection
             title={t('adult:accordions.protection.title', { defaultValue: 'Schutz & Sicherung' })}
-            subtitle={t('adult:accordions.protection.subtitle', { defaultValue: 'Passcode, Tagebuchschutz und Backup' })}
+            subtitle={t('adult:accordions.protection.subtitle', { defaultValue: 'Passcode, Tagebuchschutz und Sicherungsdatei' })}
             badge={t('adult:accordions.protection.badge', { defaultValue: '3 Bereiche' })}
             open={openSections.protection}
             onToggle={() => toggleSection('protection')}
@@ -1390,6 +2148,15 @@ export default function AdultSettings() {
                 <div className="mt-5">
                   <TransferExportPanel />
                 </div>
+
+                <div className="mt-5">
+                  <div className="text-sm font-semibold text-slate-700 mb-2">📋 Link einlösen</div>
+                  <p className="text-xs text-slate-500 mb-3 leading-relaxed">
+                    Spielstand-Link aus dem Browser oder einem anderen Gerät hier einfügen:
+                  </p>
+                  <TransferImportPanel />
+                </div>
+
                 <div className="mt-4 rounded-xl border border-slate-100 bg-slate-50 px-4 py-3 text-xs text-slate-600 leading-relaxed">
                   📲{' '}
                   <strong>App noch nicht installiert?</strong>{' '}
@@ -1401,43 +2168,92 @@ export default function AdultSettings() {
               </section>
 
               <section className="rounded-2xl border border-slate-200 bg-white p-5">
+                <h3 className="text-lg font-semibold text-slate-900">24 Sicherungswörter notieren</h3>
+                <p className="mt-1 text-sm text-slate-600">
+                  Die 24 Wörter sind der Schlüssel zu deinem Kauf und zur Sicherungsdatei. Einmalig aufschreiben und sicher aufbewahren — damit du alles auf einem neuen Gerät wiederherstellen kannst.
+                </p>
+                <div className="mt-3 flex items-center gap-2">
+                  {needsBackup ? (
+                    <button
+                      type="button"
+                      onClick={() => setShowIdentityBackup(true)}
+                      className="rounded-xl border border-amber-300 bg-amber-50 px-4 py-2.5 text-sm font-semibold text-amber-800 hover:bg-amber-100"
+                    >
+                      Wörter jetzt sichern →
+                    </button>
+                  ) : (
+                    <>
+                      <span className="text-sm text-teal-700 font-semibold">✓ Bereits gesichert</span>
+                      <button
+                        type="button"
+                        onClick={() => setShowIdentityBackup(true)}
+                        className="rounded-xl border border-slate-200 bg-slate-50 px-4 py-2.5 text-sm font-semibold text-slate-600 hover:bg-slate-100"
+                      >
+                        Wörter nochmals anzeigen
+                      </button>
+                    </>
+                  )}
+                </div>
+              </section>
+
+              <section className="rounded-2xl border border-slate-200 bg-white p-5">
+                <h3 className="text-lg font-semibold text-slate-900">Kauf wiederherstellen</h3>
+                <p className="mt-1 text-sm text-slate-600">
+                  Neues Gerät oder App neu installiert? Gib deine 24 Sicherungswörter ein — dein Kauf ist danach sofort wieder verfügbar.
+                </p>
+                <button
+                  type="button"
+                  onClick={() => setShowRestoreModal(true)}
+                  className="mt-4 rounded-xl border border-slate-300 bg-slate-50 px-4 py-2.5 text-sm font-semibold text-slate-800 hover:bg-slate-100"
+                >
+                  Aus 24 Sicherungswörtern wiederherstellen
+                </button>
+                <p className="mt-3 text-xs text-slate-500">
+                  Danach Spielstand und Chatverläufe über die Sicherungsdatei unten wiederherstellen.
+                </p>
+              </section>
+
+              <section className="rounded-2xl border border-slate-200 bg-white p-5">
                 <h3 className="text-lg font-semibold text-slate-900">
-                  {t('adult:backup.title', { defaultValue: 'Backup & Wiederherstellen' })}
+                  {t('adult:backup.title', { defaultValue: 'Alles sichern' })}
                 </h3>
                 <p className="mt-1 text-sm text-slate-600">
                   {t('adult:backup.body', {
                     defaultValue:
-                      'Speichere den Lernfortschritt als Datei auf deinem Gerät und spiele ihn auf einem anderen Gerät wieder ein. Der Eltern-Passcode wird nicht gesichert.',
+                      'Die Sicherungsdatei enthält alle Profildaten, den Spielfortschritt, Sticker, Tagebuch und Chatverläufe. Sie ist mit den 24 Sicherungswörtern verschlüsselt und kann nur damit wieder geöffnet werden. Das Verwaltungspasswort wird einmalig neu eingerichtet — du kannst dasselbe verwenden.',
                   })}
                 </p>
 
                 <div className="mt-5">
                   <div className="text-sm font-semibold text-slate-800">
-                    {t('adult:backup.exportTitle', { defaultValue: 'Backup exportieren' })}
+                    {t('adult:backup.exportTitle', { defaultValue: 'Sicherungsdatei erstellen' })}
                   </div>
                   <p className="mt-0.5 text-xs text-slate-500">
                     {t('adult:backup.exportHint', {
                       defaultValue:
-                        'Lädt eine JSON-Datei mit allen Profil- und Fortschrittsdaten herunter.',
+                        'Lädt eine verschlüsselte Datei herunter. Zum Wiederherstellen werden die 24 Sicherungswörter benötigt.',
                     })}
                   </p>
                   <button
                     type="button"
-                    onClick={() => exportBackup()}
+                    onClick={() => {
+                      const identity = loadIdentity();
+                      if (identity?.mnemonic) exportBackup(identity.mnemonic);
+                    }}
                     className="mt-3 rounded-xl border border-slate-300 bg-slate-50 px-4 py-2.5 text-sm font-semibold text-slate-800 hover:bg-slate-100"
                   >
-                    {t('adult:backup.exportButton', { defaultValue: 'Backup herunterladen' })}
+                    {t('adult:backup.exportButton', { defaultValue: 'Sicherungsdatei herunterladen' })}
                   </button>
                 </div>
 
                 <div className="mt-5 border-t border-slate-100 pt-5">
                   <div className="text-sm font-semibold text-slate-800">
-                    {t('adult:backup.importTitle', { defaultValue: 'Backup einspielen' })}
+                    {t('adult:backup.importTitle', { defaultValue: 'Sicherungsdatei einspielen' })}
                   </div>
                   <p className="mt-0.5 text-xs text-slate-500">
                     {t('adult:backup.importHint', {
                       defaultValue:
-                        'Wähle eine zuvor gespeicherte Backup-Datei aus. Bestehende Daten werden überschrieben.',
+                        'Zuerst die 24 Sicherungswörter wiederherstellen, dann die Datei auswählen. Bestehende Daten werden überschrieben.',
                     })}
                   </p>
 
@@ -1445,7 +2261,7 @@ export default function AdultSettings() {
                     {importBusy
                       ? t('adult:backup.importing', { defaultValue: 'Wird importiert …' })
                       : t('adult:backup.importButton', {
-                          defaultValue: 'Backup-Datei auswählen …',
+                          defaultValue: 'Sicherungsdatei auswählen …',
                         })}
                     <input
                       type="file"
@@ -1478,6 +2294,9 @@ export default function AdultSettings() {
             </div>
           </AccordionSection>
 
+          {/* Profile Management */}
+          <ProfileManagementSection />
+
           <AccordionSection
             title={t('adult:accordions.danger.title', { defaultValue: 'Zurücksetzen & Löschen' })}
             subtitle={t('adult:accordions.danger.subtitle', { defaultValue: 'Sensible Aktionen mit möglichem Datenverlust' })}
@@ -1494,7 +2313,7 @@ export default function AdultSettings() {
                 <p className="mt-1 text-sm text-slate-600">
                   {t('adult:reset.profileBody', {
                     defaultValue:
-                      'Löscht alle Lernfortschritte, Sticker, Münzen und Entwicklungsbereiche des Kindes. Der Eltern-Passcode und die App-Einstellungen bleiben erhalten.',
+                      'Löscht alle Lernfortschritte, Sticker, Münzen und Entwicklungsbereiche des Kindes. Das Verwaltungspasswort und die App-Einstellungen bleiben erhalten.',
                   })}
                 </p>
 
@@ -1549,7 +2368,7 @@ export default function AdultSettings() {
                 <p className="mt-1 text-sm text-slate-600">
                   {t('adult:reset.allBody', {
                     defaultValue:
-                      'Löscht sämtliche auf diesem Gerät gespeicherten App-Daten – inklusive Kinderprofil, Eltern-Passcode und App-Einstellungen. Entspricht einer vollständigen Datenlöschung gemäß DSGVO.',
+                      'Löscht sämtliche auf diesem Gerät gespeicherten App-Daten – inklusive Kinderprofil, Verwaltungspasswort und App-Einstellungen. Entspricht einer vollständigen Datenlöschung gemäß DSGVO.',
                   })}
                 </p>
 
@@ -1636,6 +2455,12 @@ export default function AdultSettings() {
           </button>
         </div>
       </div>
+      {showRestoreModal && (
+        <RestoreIdentityModal
+          onDone={() => setShowRestoreModal(false)}
+          onCancel={() => setShowRestoreModal(false)}
+        />
+      )}
     </Layout>
   );
 }

@@ -3,7 +3,7 @@
 // Wird nach dem EpisodeSummaryCard von s1e05 aufgerufen.
 
 import { useEffect, useRef, useState } from 'react';
-import { useNavigate } from 'react-router-dom';
+import { Link, useNavigate } from 'react-router-dom';
 import { useTranslation } from 'react-i18next';
 import { assetUrl } from '../common/assetUrl';
 import { useProfile } from '../profile/useProfile';
@@ -158,7 +158,7 @@ export default function SeasonFinale() {
         >
           <div className="inline-flex items-center gap-2 rounded-full border border-violet-500/40 bg-violet-900/50 px-3 py-1 mb-3">
             <span className="text-xs font-extrabold tracking-widest text-violet-300 uppercase">
-              {t('seasonFinale.badge', { defaultValue: 'Staffel 1 · Abschluss' })}
+              {t('seasonFinale.badge', { defaultValue: 'Doppelklick · Abschluss' })}
             </span>
           </div>
           <h1 className="text-3xl sm:text-4xl font-extrabold text-white leading-tight tracking-tight">
@@ -274,6 +274,31 @@ export default function SeasonFinale() {
           <p className="text-xs text-violet-300 mt-1 leading-snug">
             {t('seasonFinale.teaserSub', { defaultValue: 'Ihre Geschichte hat gerade erst begonnen.' })}
           </p>
+        </div>
+
+        {/* Jetzt du! Card */}
+        <div
+          className="w-full rounded-3xl bg-amber-400/15 border border-amber-400/40 px-5 py-5 flex flex-col items-center gap-3"
+          style={{
+            transition: 'opacity 0.6s ease 2.5s',
+            opacity: mounted ? 1 : 0,
+          }}
+        >
+          <span className="text-4xl">✏️</span>
+          <div className="text-center">
+            <p className="text-base font-extrabold text-amber-200">
+              {t('seasonFinale.studioCardTitle', { defaultValue: 'Jetzt du!' })}
+            </p>
+            <p className="text-xs text-amber-300/80 leading-relaxed mt-1">
+              {t('seasonFinale.studioCardText', { defaultValue: 'Du hast fünf Geschichten erlebt — schreib jetzt deine eigene.' })}
+            </p>
+          </div>
+          <Link
+            to="/studio"
+            className="w-full rounded-2xl bg-amber-400 text-amber-900 font-extrabold py-3 text-sm text-center active:scale-95 transition-transform hover:bg-amber-300"
+          >
+            {t('seasonFinale.ctaStudio', { defaultValue: 'Erfinde deinen eigenen Amic-Chat →' })}
+          </Link>
         </div>
 
         {/* CTAs */}

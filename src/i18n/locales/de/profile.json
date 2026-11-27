@@ -5,7 +5,7 @@
   "backAria": "Zurück zur vorherigen Seite",
 
   "name": {
-    "label": "Dein Name",
+    "label": "Dein Chatname",
     "placeholder": "Wie soll ich dich nennen?"
   },
 
@@ -101,7 +101,7 @@
   },
 
   "adult": {
-    "hiddenAria": "Bereich für Eltern öffnen",
+    "hiddenAria": "Verwaltungsbereich öffnen",
     "hiddenVersion": "Version {{version}}",
     "footerHint": "Für Erwachsene: lange drücken"
   },
@@ -138,11 +138,170 @@
     "debugTitle": "Dein Fortschritt (Debug)"
   },
 
+  "profileSelect": {
+    "title": "Hey! Wer bist du?",
+    "subtitle": "Tippe auf dein Profil",
+    "pinPrompt": "Bitte PIN eingeben",
+    "pinError": "Falscher PIN. Nochmal versuchen.",
+    "back": "← Zurück",
+    "newProfile": {
+      "title": "Neues Profil",
+      "subtitle": "Wie lautet dein Chatname?",
+      "placeholder": "Dein Chatname",
+      "cta": "Weiter →"
+    },
+    "addProfile": "+ Neues Profil",
+    "pinProtected": "PIN geschützt"
+  },
+
+  "pinSetup": {
+    "askTitle": "Möchtest du einen PIN?",
+    "askSubtitle": "Damit kommt niemand anderes in dein Profil.",
+    "askHint": "Sorgeberechtigte können deinen PIN jederzeit einsehen und anpassen.",
+    "ctaSet": "PIN setzen",
+    "ctaSkip": "Jetzt nicht",
+    "enterTitle": "Wähle deinen PIN",
+    "enterSubtitle": "4 Ziffern eingeben",
+    "confirmTitle": "PIN bestätigen",
+    "confirmSubtitle": "Noch einmal eingeben",
+    "mismatch": "Die PINs stimmen nicht überein. Nochmal versuchen.",
+    "onboardingHint": "Du kannst in deinem Profil jederzeit einen PIN einrichten.",
+    "profileTitle": "Mein PIN",
+    "profileActive": "PIN aktiv 🔒",
+    "profileNone": "Kein PIN gesetzt",
+    "profileCta": "PIN einrichten",
+    "profileCtaChange": "PIN ändern"
+  },
+
   "rewards": {
     "title": "Besondere Belohnungen",
     "subtitle": "Deine besonderen Erfolge findest du im Album.",
     "newTitle": "Neue Sticker für dich!",
     "open": "Im Album →",
     "empty": "Hier erscheinen bald besondere Sticker und Badges."
+  },
+
+  "shop": {
+    "buy": {
+      "button": "Jetzt kaufen",
+      "owned": "Bereits freigeschaltet ✓",
+      "parentRequired": "Bitte frag eine erwachsene Person. Den Kauf kann im Verwaltungsbereich gestartet werden (lange auf das App-Logo drücken)."
+    },
+    "return": {
+      "processing": "Kauf wird bestätigt …",
+      "successTitle": "Staffel 1 freigeschaltet! 🎉",
+      "successText": "5 Episoden warten auf dich. Jeden Tag ein neues Amic.",
+      "errorUnpaid": "Zahlung nicht abgeschlossen. Bitte versuche es nochmal.",
+      "errorMismatch": "Kaufzuordnung fehlgeschlagen. Bitte wende dich an den Support.",
+      "errorOwned": "Dieser Inhalt gehört dir schon.",
+      "errorGeneral": "Kauf konnte nicht bestätigt werden.",
+      "toProfile": "Zur Profilseite"
+    }
+  },
+
+  "blockchain": {
+    "certCardTitle": "Mein Abschlusszertifikat",
+    "certCardSubtitle": "Dein digitaler Nachweis für Staffel 1.",
+    "certCopy": "Link kopieren",
+    "certCopied": "Kopiert ✓",
+    "anchorPending": "⏳ Verankerung ausstehend — bis zu 48 Stunden",
+    "anchorDone": "✓ Auf der Blockchain gesichert",
+    "viewCert": "Zertifikat anzeigen →"
+  },
+
+  "cert": {
+    "heading": "Abschlusszertifikat",
+    "completedLabel": "hat erfolgreich abgeschlossen",
+    "seasonLabel": "Staffel 1",
+    "seasonSubtitle": "Check was online wirklich abgeht · 5 Episoden",
+    "completedOn": "Abgeschlossen am",
+    "issuedBy": "Ausgestellt von AYM Vision GmbH",
+    "proof": "Dieser Nachweis bestätigt die erfolgreiche Teilnahme.",
+    "printBtn": "Drucken / Als PDF speichern",
+    "backBtn": "← Zurück zum Profil",
+    "noCert": "Noch kein Zertifikat vorhanden.",
+    "nameInputTitle": "Name für die Urkunde",
+    "nameInputBody": "Welcher Name soll auf der Urkunde erscheinen? Er wird ausschließlich lokal auf diesem Gerät gespeichert und nicht übertragen.",
+    "nameInputPlaceholder": "z. B. Vorname oder vollständiger Name",
+    "nameInputSave": "Speichern & Urkunde anzeigen",
+    "nameInputSkip": "Ohne Namen fortfahren",
+    "skillsTitle": "In Staffel 1 geübt:",
+    "skills": [
+      { "name": "Urteilsvermögen", "detail": "Fake News erkennen · KI-Bilder einordnen · Quellen prüfen" },
+      { "name": "Perspektivfähigkeit", "detail": "Konflikte aus verschiedenen Sichten · Vorurteile hinterfragen" },
+      { "name": "Selbststeuerung", "detail": "FOMO & Entscheidungen · Bildschirmzeit · eigene Grenzen setzen" },
+      { "name": "Verantwortungsvolles Handeln", "detail": "Sticker & Privatsphäre · im Chat Verantwortung übernehmen" }
+    ],
+    "themesTitle": "Medienkompetenz-Themen, die du entdeckt hast:",
+    "themes": [
+      { "emoji": "🕵️", "name": "Infos clever checken" },
+      { "emoji": "🤝", "name": "Gemeinsam reden & handeln" },
+      { "emoji": "🎨", "name": "Selbst kreativ werden" },
+      { "emoji": "🛡️", "name": "Sicher im Netz" },
+      { "emoji": "🧩", "name": "Schlau Lösungen finden" },
+      { "emoji": "🔍", "name": "Nachdenken & verstehen" },
+      { "emoji": "⚖️", "name": "Fair sein & Haltung zeigen" }
+    ]
+  },
+
+  "identity": {
+    "voucher": {
+      "title": "Staffel-Code einlösen",
+      "inputLabel": "Code eingeben",
+      "inputPlaceholder": "36-stelliger Code …",
+      "scanButton": "QR-Code scannen",
+      "invalidCode": "Ungültiger Code. Bitte prüfe den 36-stelligen Code.",
+      "confirmTitle": "Staffel-Code einlösen?",
+      "confirmText": "Möchtest du diesen Staffel-Code jetzt einlösen und den Inhalt freischalten?",
+      "confirm": "Ja, einlösen",
+      "cancel": "Abbrechen",
+      "successTitle": "Staffel 1 freigeschaltet! 🎉",
+      "successText": "5 Episoden warten auf dich. Jeden Tag ein neues Amic.",
+      "alreadyOwned": "Dieser Inhalt gehört dir schon.",
+      "notFound": "Staffel-Code nicht gefunden.",
+      "error": "Einlösen fehlgeschlagen. Bitte versuche es nochmal.",
+      "certCardTitle": "Dein Blockchain-Zertifikat",
+      "certCopy": "Link kopieren",
+      "certCopied": "Kopiert ✓",
+      "back": "Zurück",
+      "done": "Fertig",
+      "agbAccept": "Ich habe die <1>Allgemeinen Geschäftsbedingungen</1> gelesen und akzeptiere sie.",
+      "agbRequired": "Bitte bestätige die AGB, um fortzufahren."
+    },
+    "backup": {
+      "headline": "Zugang sichern",
+      "congrats": "Glückwunsch zur Freischaltung!",
+      "whyTitle": "Dein Zugang – gesichert für immer",
+      "whyText": "Dein Zugang ist freigeschaltet. Bitte jetzt sichern, nur so bleibt dein Zugang auch nach einem Gerätewechsel erhalten.",
+      "writeDownTitle": "Dein persönlicher Zugang",
+      "writeDownHint": "Schreib sie auf Papier – nicht als Screenshot.",
+      "quizTitle": "Überprüfe deine Sicherung",
+      "quizPrompt": "Welches Wort steht an Stelle {{number}}?",
+      "quizPlaceholder": "Wort eingeben …",
+      "quizError": "Das Wort stimmt nicht. Bitte nochmal prüfen.",
+      "confirm": "Sicherung bestätigen",
+      "skip": "Später",
+      "skipHint": "Du kannst deinen Zugang jederzeit im Verwaltungsbereich sichern.",
+      "done": "Sicherung abgeschlossen ✓",
+      "juryHeadline": "Zugang sichern",
+      "juryWhyText": "Einmal speichern und dann jederzeit auf jedem Gerät zugänglich. Diese 24 Wörter sind dein persönlicher Jury-Zugang.",
+      "juryCopyAll": "Alle 24 Wörter kopieren",
+      "juryMailSubject": "Amy Surfwing – Jury-Zugang",
+      "juryMailBody": "Meine 24 Sicherungswörter (bitte sicher aufbewahren):",
+      "juryMailRestore": "So stelle ich den Zugang auf einem neuen Gerät wieder her:\n1. Amy Surfwing öffnen\n2. Auf der Startseite auf 'Zugang wiederherstellen' tippen\n3. Die 24 Wörter eingeben\n4. Neues Verwaltungspasswort setzen — Zugang wiederhergestellt ✓",
+      "juryMailLink": "Per E-Mail an mich senden",
+      "juryConfirm": "Gespeichert & weiter",
+      "jurySkip": "Überspringen. Ich bleibe auf diesem Gerät"
+    },
+    "restore": {
+      "title": "Identität wiederherstellen",
+      "subtitle": "Gib deine 24 Sicherheitswörter ein, um deine Freischaltungen wiederherzustellen.",
+      "warning": "Das ersetzt die aktuelle Identität auf diesem Gerät. Stelle sicher, dass du die richtigen 24 Wörter eingibst.",
+      "placeholder": "24 Wörter, durch Leerzeichen getrennt …",
+      "confirm": "Wiederherstellen",
+      "cancel": "Abbrechen",
+      "error": "Ungültige Wörter. Bitte alle 24 Wörter prüfen.",
+      "success": "Identität erfolgreich wiederhergestellt."
+    }
   }
 }

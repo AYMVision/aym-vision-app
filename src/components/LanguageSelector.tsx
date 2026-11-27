@@ -3,15 +3,18 @@ import { useTranslation } from 'react-i18next';
 const languages = [
   { code: 'de', label: 'Deutsch', flag: '🇩🇪' },
   { code: 'en', label: 'English', flag: '🇬🇧' },
+  { code: 'it', label: 'Italiano', flag: '🇮🇹' },
 ];
 
 interface LanguageSelectorProps {
   className?: string;
 }
 
-function normalizeLang(lng: string): 'de' | 'en' {
+function normalizeLang(lng: string): 'de' | 'en' | 'it' {
   const base = (lng || 'de').split('-')[0].toLowerCase();
-  return base === 'en' ? 'en' : 'de';
+  if (base === 'en') return 'en';
+  if (base === 'it') return 'it';
+  return 'de';
 }
 
 export function LanguageSelector({ className }: LanguageSelectorProps) {

@@ -102,7 +102,7 @@
   },
 
   "adult": {
-    "hiddenAria": "Open adult area",
+    "hiddenAria": "Open admin area",
     "hiddenVersion": "Version {{version}}",
     "footerHint": "For adults: press and hold"
   },
@@ -139,11 +139,169 @@
     "debugTitle": "Your progress (Debug)"
   },
 
+  "profileSelect": {
+    "title": "Hey! Who are you?",
+    "subtitle": "Tap your profile",
+    "pinPrompt": "Please enter your PIN",
+    "pinError": "Wrong PIN. Try again.",
+    "back": "← Back",
+    "newProfile": {
+      "title": "New profile",
+      "subtitle": "What's your name?",
+      "placeholder": "Your name",
+      "cta": "Continue →"
+    },
+    "addProfile": "+ New profile",
+    "pinProtected": "PIN protected"
+  },
+
+  "pinSetup": {
+    "askTitle": "Would you like a PIN?",
+    "askSubtitle": "This keeps your profile private.",
+    "askHint": "Your parents can always view and change your PIN.",
+    "ctaSet": "Set PIN",
+    "ctaSkip": "Not now",
+    "enterTitle": "Choose your PIN",
+    "enterSubtitle": "Enter 4 digits",
+    "confirmTitle": "Confirm PIN",
+    "confirmSubtitle": "Enter it again",
+    "mismatch": "The PINs don't match. Please try again.",
+    "onboardingHint": "You can set a PIN for your profile at any time.",
+    "profileTitle": "My PIN",
+    "profileActive": "PIN active 🔒",
+    "profileNone": "No PIN set",
+    "profileCta": "Set PIN",
+    "profileCtaChange": "Change PIN"
+  },
+
   "rewards": {
     "title": "Special rewards",
     "subtitle": "Find your special achievements in the album.",
     "newTitle": "New stickers for you!",
     "open": "In album →",
     "empty": "Special stickers and badges will appear here soon."
+  },
+
+  "shop": {
+    "buy": {
+      "button": "Buy now",
+      "owned": "Already unlocked ✓",
+      "parentRequired": "Please ask an adult. The purchase can be started in the admin area (long-press the app logo)."
+    },
+    "return": {
+      "processing": "Confirming purchase …",
+      "successTitle": "Season 1 unlocked! 🎉",
+      "successText": "5 episodes are waiting for you. A new chapter every day.",
+      "errorUnpaid": "Payment not completed. Please try again.",
+      "errorMismatch": "Purchase assignment failed. Please contact support.",
+      "errorOwned": "You already own this content.",
+      "errorGeneral": "Purchase could not be confirmed.",
+      "toProfile": "Go to profile"
+    }
+  },
+
+  "blockchain": {
+    "certCardTitle": "My Blockchain Certificate",
+    "certCardSubtitle": "Your digital proof — verifiable on the Cardano blockchain.",
+    "certCopy": "Copy link",
+    "certCopied": "Copied ✓",
+    "anchorPending": "⏳ Anchoring pending — up to 48 hours",
+    "anchorDone": "✓ Secured on the blockchain"
+  },
+
+  "cert": {
+    "heading": "Certificate of Completion",
+    "completedLabel": "has successfully completed",
+    "seasonLabel": "Season 1",
+    "seasonSubtitle": "Check what's really going on online · 5 Episodes",
+    "completedOn": "Completed on",
+    "issuedBy": "Issued by AYM Vision GmbH",
+    "proof": "This certificate confirms successful participation.",
+    "printBtn": "Print / Save as PDF",
+    "backBtn": "← Back to profile",
+    "noCert": "No certificate available yet.",
+    "nameInputTitle": "Name for the Certificate",
+    "nameInputBody": "Which name should appear on the certificate? It will be stored exclusively on this device and never transmitted.",
+    "nameInputPlaceholder": "e.g. First name or full name",
+    "nameInputSave": "Save & view certificate",
+    "nameInputSkip": "Continue without name",
+    "skillsTitle": "Practised in Season 1:",
+    "skills": [
+      { "name": "Judgement", "detail": "Spotting fake news · Reading AI images · Checking sources" },
+      { "name": "Perspective", "detail": "Conflicts from different views · Questioning stereotypes" },
+      { "name": "Self-regulation", "detail": "FOMO & decisions · Screen time · Setting own limits" },
+      { "name": "Responsible action", "detail": "Stickers & privacy · Taking responsibility in chats" }
+    ],
+    "themesTitle": "Media literacy themes you explored:",
+    "themes": [
+      { "emoji": "🕵️", "name": "Checking info smartly" },
+      { "emoji": "🤝", "name": "Talking & acting together" },
+      { "emoji": "🎨", "name": "Getting creative" },
+      { "emoji": "🛡️", "name": "Staying safe online" },
+      { "emoji": "🧩", "name": "Finding smart solutions" },
+      { "emoji": "🔍", "name": "Thinking & understanding" },
+      { "emoji": "⚖️", "name": "Being fair & standing up" }
+    ]
+  },
+
+  "identity": {
+    "voucher": {
+      "title": "Redeem Season Code",
+      "inputLabel": "Enter code",
+      "inputPlaceholder": "36-character code …",
+      "scanButton": "Scan QR code",
+      "invalidCode": "Invalid code. Please check the 36-character code.",
+      "confirmTitle": "Redeem Season Code?",
+      "confirmText": "Do you want to redeem this Season Code and unlock the content now?",
+      "confirm": "Yes, redeem",
+      "cancel": "Cancel",
+      "successTitle": "Season 1 unlocked! 🎉",
+      "successText": "5 episodes are waiting for you. A new chapter every day.",
+      "alreadyOwned": "You already own this content.",
+      "notFound": "Season Code not found.",
+      "error": "Redemption failed. Please try again.",
+      "certCardTitle": "Your blockchain certificate",
+      "certCopy": "Copy link",
+      "certCopied": "Copied ✓",
+      "back": "Back",
+      "done": "Done",
+      "agbAccept": "I have read and accept the <1>Terms and Conditions</1>.",
+      "agbRequired": "Please confirm the Terms and Conditions to continue."
+    },
+    "backup": {
+      "headline": "Save your access",
+      "congrats": "Congratulations on your unlock!",
+      "whyTitle": "Your access — secured forever",
+      "whyText": "Your access is unlocked. Please save now — only this way your access is preserved after switching devices.",
+      "writeDownTitle": "Your personal access",
+      "writeDownHint": "Write them on paper — not as a screenshot.",
+      "quizTitle": "Verify your backup",
+      "quizPrompt": "What word is at position {{number}}?",
+      "quizPlaceholder": "Enter word …",
+      "quizError": "That word doesn't match. Please check again.",
+      "confirm": "Confirm backup",
+      "skip": "Later",
+      "skipHint": "You can save your access anytime in the admin area.",
+      "done": "Backup confirmed ✓",
+      "juryHeadline": "Save your access",
+      "juryWhyText": "Save once — access anytime, on any device. These 24 words are your personal jury access.",
+      "juryCopyAll": "Copy all 24 words",
+      "juryMailSubject": "Amy Surfwing – Jury Access",
+      "juryMailBody": "My 24 security words (please keep safe):",
+      "juryMailRestore": "How to restore access on a new device:\n1. Open Amy Surfwing\n2. Tap 'Restore access' on the start screen\n3. Enter the 24 words\n4. Set a new admin password — access restored ✓",
+      "juryMailLink": "Send to myself by email",
+      "juryConfirm": "Saved — continue",
+      "jurySkip": "Skip — I'll stay on this device"
+    },
+    "restore": {
+      "title": "Restore identity",
+      "subtitle": "Enter your 24 security words to access your progress.",
+      "warning": "This replaces the current identity on this device. Make sure you enter the correct 24 words.",
+      "placeholder": "24 words, separated by spaces …",
+      "confirm": "Restore",
+      "cancel": "Cancel",
+      "error": "Invalid words. Please check all 24 words.",
+      "success": "Identity successfully restored."
+    }
   }
 }

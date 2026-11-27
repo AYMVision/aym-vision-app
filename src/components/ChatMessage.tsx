@@ -1,4 +1,5 @@
-import React from 'react';
+import React, { useState } from 'react';
+import { createPortal } from 'react-dom';
 import type { Message, Reaction, BubbleTheme } from '../common/types';
 import { useProfile } from '../profile/useProfile';
 import { useTranslation } from 'react-i18next';
@@ -61,16 +62,67 @@ function buildMsgCandidates(rawSrc: string) {
   return { avif, webp, fallback };
 }
 
-function MessageImage({ src }: { src?: string }) {
+function PollCard({ poll }: { poll: NonNullable<Message['poll']> }) {
+  const total = poll.options.reduce((s, o) => s + o.votes, 0);
+  const maxVotes = Math.max(...poll.options.map((o) => o.votes));
+  const sorted = [...poll.options].sort((a, b) => b.votes - a.votes);
+
+  return (
+    <div className="min-w-[200px] w-full">
+      <div className="flex items-center gap-1.5 mb-2 text-[11px] font-semibold text-slate-400 uppercase tracking-wide">
+        <span aria-hidden>📊</span>
+        <span>Umfrage · Abgeschlossen</span>
+      </div>
+      {poll.question && (
+        <p className="text-sm font-semibold text-slate-800 mb-3 leading-snug">{poll.question}</p>
+      )}
+      <div className="flex flex-col gap-2.5">
+        {sorted.map((opt, i) => {
+          const pct = total > 0 ? Math.round((opt.votes / total) * 100) : 0;
+          const isWinner = opt.votes === maxVotes;
+          return (
+            <div key={i}>
+              <div className="flex justify-between items-baseline mb-0.5">
+                <span className={`text-sm font-medium ${isWinner ? 'text-emerald-700' : 'text-slate-600'}`}>
+                  {isWinner && <span className="mr-1">✓</span>}{opt.text}
+                </span>
+                <span className="text-xs text-slate-400 ml-2">
+                  {opt.votes} {opt.votes === 1 ? 'Stimme' : 'Stimmen'}
+                </span>
+              </div>
+              <div className="h-2 rounded-full bg-slate-100 overflow-hidden">
+                <div
+                  className={`h-full rounded-full ${isWinner ? 'bg-emerald-400' : 'bg-slate-300'}`}
+                  style={{ width: `${pct}%` }}
+                />
+              </div>
+            </div>
+          );
+        })}
+      </div>
+      <div className="mt-2.5 text-[11px] text-slate-400">{total} Stimmen insgesamt</div>
+    </div>
+  );
+}
+
+function MessageImage({ src, bleed }: { src?: string; bleed?: boolean }) {
+  const [lightboxOpen, setLightboxOpen] = useState(false);
+
   if (!src) return null;
 
   const cand = buildMsgCandidates(src);
+  const isExternal = /^(https?:\/\/|data:)/.test(src ?? '');
+  const fullSrc = isExternal ? (src ?? '') : assetUrl(src ?? '');
 
-  if (cand) {
-    return (
+  const imgClass = bleed
+    ? 'w-full max-h-80 object-cover cursor-zoom-in block'
+    : 'w-full rounded-lg mb-1 max-h-96 object-contain cursor-zoom-in';
+
+  const imageEl = cand ? (
+    <div className={bleed ? 'cursor-zoom-in' : 'cursor-zoom-in'} onClick={() => setLightboxOpen(true)}>
       <SmartImage
         alt=""
-        className="w-full rounded-lg mb-1 max-h-96 object-contain"
+        className={imgClass}
         sizes="(min-width: 768px) 420px, 80vw"
         avif={cand.avif}
         webp={cand.webp}
@@ -79,21 +131,52 @@ function MessageImage({ src }: { src?: string }) {
         loading="lazy"
         decoding="async"
       />
-    );
-  }
-
-
-  // Fallback: no candidates (e.g. png or not resized)
-  const isExternal = /^(https?:\/\/|data:)/.test(src ?? '');
-  const resolved = isExternal ? (src ?? '') : assetUrl(src ?? '');
-  return (
+    </div>
+  ) : (
     <img
       alt=""
-      src={resolved}
-      className="w-full rounded-lg mb-1 max-h-96 object-contain"
+      src={fullSrc}
+      className={imgClass}
       loading="lazy"
       decoding="async"
+      onClick={() => setLightboxOpen(true)}
     />
+  );
+
+  return (
+    <>
+      <div className="relative leading-none block overflow-hidden">
+        {imageEl}
+        <img
+          src={assetUrl('media/ui/LABEL_AI_black_transparent.png')}
+          alt=""
+          aria-hidden
+          className="absolute bottom-1.5 right-1.5 w-8 opacity-35 pointer-events-none select-none" style={{ filter: 'drop-shadow(0 0 3px white)' }}
+        />
+      </div>
+      {lightboxOpen && createPortal(
+        <div
+          className="fixed inset-0 z-[300] flex items-center justify-center bg-black/85"
+          onClick={() => setLightboxOpen(false)}
+        >
+          <img
+            alt=""
+            src={fullSrc}
+            className="max-w-[95vw] max-h-[90vh] rounded-xl object-contain shadow-2xl"
+            onClick={(e) => e.stopPropagation()}
+          />
+          <button
+            type="button"
+            aria-label="Schließen"
+            className="absolute top-4 right-4 text-white/80 hover:text-white bg-black/40 rounded-full w-9 h-9 flex items-center justify-center text-xl"
+            onClick={() => setLightboxOpen(false)}
+          >
+            ✕
+          </button>
+        </div>,
+        document.body
+      )}
+    </>
   );
 }
 
@@ -107,19 +190,24 @@ function BubbleMeta({ msg, isMain }: { msg: Message; isMain: boolean }) {
   return (
     <div className="mb-2 space-y-2">
       {fwd ? (
-        <div
-  className={[
-    'text-[11px] font-bold leading-tight',
-    isMain ? 'text-white/90' : 'text-slate-700',
-  ].join(' ')}
->
-
-          Weitergeleitet
-          {fwd.fromName ? (
-            <span className="font-bold text-slate-600"> · von {fwd.fromName}</span>
-          ) : null}
-          {fwd.fromChatLabel ? (
-            <span className="font-normal text-slate-500"> ({fwd.fromChatLabel})</span>
+        <div>
+          <div className={[
+            'flex items-center gap-1 text-[11px] font-semibold leading-tight',
+            isMain ? 'text-white/75' : 'text-slate-500',
+          ].join(' ')}>
+            <span aria-hidden>↪</span>
+            <span>Weitergeleitet</span>
+          </div>
+          {(fwd.fromName || fwd.fromChatLabel) ? (
+            <div className={[
+              'text-[11px] leading-tight mt-0.5 pl-3.5',
+              isMain ? 'text-white/60' : 'text-slate-400',
+            ].join(' ')}>
+              {[
+                fwd.fromName ? `von ${fwd.fromName}` : null,
+                fwd.fromChatLabel ?? null,
+              ].filter(Boolean).join(' · ')}
+            </div>
           ) : null}
         </div>
       ) : null}
@@ -368,6 +456,43 @@ function MessageBody({
 
 
 
+function GhostLinkButton({ label }: { label: string }) {
+  const [state, setState] = useState<'idle' | 'loading' | 'done'>('idle');
+
+  function handleClick() {
+    if (state !== 'idle') return;
+    setState('loading');
+    setTimeout(() => setState('done'), 1800);
+  }
+
+  return (
+    <div className="flex justify-center my-2">
+      <div className="max-w-[92%] rounded-2xl px-3 py-3 bg-zinc-900 border border-zinc-700 text-center">
+        <div className="text-[10px] font-bold text-zinc-500 uppercase tracking-widest mb-2">Link</div>
+        <button
+          type="button"
+          onClick={handleClick}
+          disabled={state === 'loading'}
+          className="inline-flex items-center justify-center gap-2 rounded-xl px-5 py-2 text-xs font-extrabold tracking-wide transition-all
+            bg-orange-500 text-white hover:bg-orange-400 active:scale-95 disabled:opacity-60
+            shadow-[0_0_14px_rgba(249,115,22,0.5)]"
+        >
+          {state === 'loading' ? (
+            <>
+              <span className="animate-spin">👁️</span>
+              <span>Verbinde …</span>
+            </>
+          ) : state === 'done' ? (
+            <>👁️ Verbunden</>
+          ) : (
+            <>👁️ {label}</>
+          )}
+        </button>
+      </div>
+    </div>
+  );
+}
+
 export default function ChatMessage({ message, onOpenBonusLink, onOpenLexikonTerm }: ChatMessageProps) {
   const { profile } = useProfile();
   const { t, i18n } = useTranslation('stories');
@@ -403,12 +528,18 @@ export default function ChatMessage({ message, onOpenBonusLink, onOpenLexikonTer
 
     if (message.type === 'system' && message.image) {
   return (
-    <div className="my-3 w-full">
+    <div className="my-3 w-full relative overflow-hidden leading-none">
       <img
         src={assetUrl(message.image)}
         alt=""
         className="block w-full h-auto object-contain"
         loading="lazy"
+      />
+      <img
+        src={assetUrl('media/ui/LABEL_AI_black_transparent.png')}
+        alt=""
+        aria-hidden
+        className="absolute bottom-1.5 right-1.5 w-8 opacity-35 pointer-events-none select-none" style={{ filter: 'drop-shadow(0 0 3px white)' }}
       />
     </div>
   );
@@ -431,6 +562,10 @@ if (message.kind === 'chapter-divider') {
     </div>
   );
 }
+
+    if (message.kind === 'ghost-link') {
+      return <GhostLinkButton label={message.content ?? 'DAS AUGE ÖFFNEN'} />;
+    }
 
     // ✅ NEU: bonus-link (klickbar)
     if (message.kind === 'bonus-link') {
@@ -629,6 +764,7 @@ onClick={() => {
   // -----------------------------
   // Main (left) + Other (left)
   // -----------------------------
+  const imageOnly = !!imgSrc && !message.content && !message.poll;
   return (
     <div className="w-full flex items-end gap-2 justify-start my-2.5">
       <CharacterAvatar
@@ -639,29 +775,35 @@ onClick={() => {
 
       <div
         className={[
-          'relative min-w-0 max-w-[82%] break-words rounded-2xl rounded-bl-md p-2 shadow-sm border',
+          'relative min-w-0 max-w-[86%] break-words rounded-2xl rounded-bl-md shadow-sm border',
+          imageOnly ? 'p-0 overflow-hidden' : 'p-2',
           bubbleBottomPad,
           isMain ? `${mainTheme.bg} ${mainTheme.border}` : 'bg-white border-gray-200',
         ].join(' ')}
       >
         {message.speaker?.name && (
-          <p className="text-sm font-semibold text-anthracite-600 mb-0.5 text-left">
+          <p className={`text-sm font-semibold text-anthracite-600 mb-0.5 text-left ${imageOnly ? 'px-2 pt-2' : ''}`}>
             {message.speaker.name}
           </p>
         )}
 
         <BubbleMeta msg={message} isMain={isMain} />
-        <MessageImage src={imgSrc} />
-        <MessageBody
-          message={message}
-          isMain={isMain}
-          mainTextClass={mainTheme.text}
-          chatName={profile.chatName}
-          onOpenLexikonTerm={onOpenLexikonTerm}
-          lang={lang}
-        />
+        <MessageImage src={imgSrc} bleed={imageOnly} />
+        {message.poll
+          ? <PollCard poll={message.poll} />
+          : <MessageBody
+              message={message}
+              isMain={isMain}
+              mainTextClass={mainTheme.text}
+              chatName={profile.chatName}
+              onOpenLexikonTerm={onOpenLexikonTerm}
+              lang={lang}
+            />
+        }
 
-        <TimeStamp value={message.timestamp} align="start" />
+        <div className={imageOnly ? 'px-2 pb-1' : ''}>
+          <TimeStamp value={message.timestamp} align="start" />
+        </div>
         <ReactionPills reactions={message.reactions} />
       </div>
     </div>

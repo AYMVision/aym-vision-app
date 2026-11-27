@@ -36,6 +36,7 @@ const c01 = C('s1e05c01', 0, 'Amic 1', 'Nur ein Sticker', [
     m(ch.lisa, 'Lass Yasmin da raus, ich krieg nur noch mehr Ärger.', '15:21'),
     m(ch.dominik, 'Och menno. Langweilig.', '15:21'),
     m(ch.dominik, 'Na gut, dann Noah mit einer, die sich immer so richtig schön aufregt. 😈', '15:21'),
+    m(ch.markus, '😂 Dann unbedingt Emma.', '15:21'),
     m(ch.dominik, '@Markus: Erstell mal irgendwas... du weißt schon.', '15:21'),
     m(ch.markus, 'Ich?', '15:21'),
     m(ch.dominik, 'Natürlich du. Mach schon!', '15:21'),
@@ -112,6 +113,16 @@ const c01 = C('s1e05c01', 0, 'Amic 1', 'Nur ein Sticker', [
       'Artikel öffnen →',
     ),
   ], ['safe-online']),
+
+
+            S('s1e05c01_story_amy_challenge_intro', [
+    privateChat('Amy'),
+    m(ch.amy, 'Hast du Lust auf eine kleine Challenge?'),
+  ], ['problem-solving']),
+
+  CH('s1e05c01_challenge_info_check',
+    '👉 Gehe draußen eine Runde umher und versuche 10 verschiedene Geräusche zu entdecken.',
+  ),
 
 ]);
 
@@ -257,7 +268,7 @@ const c03 = C('s1e05c03', 2, 'Amic 3', 'Nur an einen', [
   ]),
 
   CH('s1e05c03_challenge_weiterleiten',
-    '👉 Bevor du etwas weiterleitest: Warte einen Moment und frage dich: Ist es für alle fair, wenn ich das weiterleite?\nNimmst du die Herausforderung an?',
+    '👉 Bevor du etwas weiterleitest: Warte einen Moment und frage dich: Ist es für alle fair, wenn ich das weiterleite?',
   ),
 
   S('s1e05c03_story_jonas_lukas', [
@@ -580,6 +591,17 @@ const c06 = C('s1e05c06', 5, 'Amic 6', 'Jetzt sind sie schon hier', [
     m(ch.lisa, 'Ist gut, ich schick\'s.', '7:59'),
   ], ['info-check']),
 
+
+
+            S('s1e05c06_story_amy_challenge_intro', [
+    privateChat('Amy'),
+    m(ch.amy, 'Hast du Lust auf eine kleine Challenge?'),
+  ], ['problem-solving']),
+
+  CH('s1e05c06_challenge_info_check',
+    '👉 Geh eine Runde und versuche, unterwegs drei richtig gute Verstecke zu entdecken.',
+  ),
+
 ]);
 
 // ── Kapitel 7 — Amic 7 · Donnerstag Mittag ───────────────────────────────────
@@ -816,7 +838,7 @@ const c09 = C('s1e05c09', 8, 'Amic 9', 'Chioma', [
   ]),
 
   CH('s1e05c09_challenge_quellen',
-    '👉 Wenn dir jemand etwas erzählt, das unglaublich klingt, stelle eine zusätzliche Frage, bevor du es glaubst.\nZum Beispiel:\nWoher weißt du das?\nWer hat das gesehen?\nGibt es noch eine andere Erklärung?\nNimmst du die Herausforderung an?',
+    '👉 Wenn dir jemand etwas erzählt, das unglaublich klingt, stelle eine zusätzliche Frage, bevor du es glaubst.\nZum Beispiel:\nWoher weißt du das?\nWer hat das gesehen?\nGibt es noch eine andere Erklärung?',
   ),
 
   S('s1e05c09_story_chioma_jonas_alvarez', [
@@ -898,7 +920,7 @@ const c09 = C('s1e05c09', 8, 'Amic 9', 'Chioma', [
 
 // ── Kapitel 10 — Amic 10 · Freitag Nachmittag ────────────────────────────────
 
-const c10 = C('s1e05c10', 9, 'Amic 10', 'Das war gar kein Wolf', [
+const c10 = C('s1e05c10', 9, 'Amic 10', 'Hast du den Wolf inzwischen eingefangen?', [
 
   S('s1e05c10_story_yasmin_lisa_wolf', [
     privateChat('Yasmin', 'Lisa'),
@@ -949,7 +971,7 @@ const c10 = C('s1e05c10', 9, 'Amic 10', 'Das war gar kein Wolf', [
   ]),
 
   CH('s1e05c10_challenge_mitfreuen',
-    '👉 Freu dich einmal bewusst für jemanden.\nSag dann auch:\n„Super." oder „Da freue ich mich für dich."\nDas macht den anderen glücklicher.\nUnd meistens sogar dich selbst. 😊\nNimmst du die Challenge an?',
+    '👉 Freu dich einmal bewusst für jemanden.\nSag dann auch:\n„Super." oder „Da freue ich mich für dich."\nDas macht den anderen glücklicher.\nUnd meistens sogar dich selbst. 😊',
   ),
 
   S('s1e05c10_story_lisa_schluss', [
@@ -1009,6 +1031,7 @@ const c11 = C('s1e05c11', 10, 'Amic 11', 'Das Schaf im Wolfspelz', [
 
   S('s1e05c11_story_schuelerzeitung_korrektur', [
     classChat(),
+    sysImg('/media/story/episodes/s1e05/s1e05c11-1-512.webp', 's1e05c11-img-00'),
     sysMsg('Die Schülerzeitung hat einen neuen Beitrag veröffentlicht.', '15:52'),
     amyTip('Korrektur: Kein Wolf im Hain vor der Schule\n\nIn unserem Artikel stand, dass ein Wolf hinter der Schule gesehen wurde. Das stimmt nach aktuellem Stand nicht. Das Tier war sehr wahrscheinlich ein Husky.\n\nDas Foto zeigte zwar einen echten Wolf, wurde aber nicht vor unserer Schule aufgenommen.\n\nUnser Fehler: Wir hatten zwei Quellen, aber beide gingen auf dieselbe ursprüngliche Annahme zurück. Deshalb waren es keine zwei unabhängigen Belege, sondern nur einer – den wir nicht ordentlich überprüft haben.\n\nWir hätten gründlicher prüfen müssen.\n\nEs tut uns leid.\n— Die Redaktion'),
   ], ['info-check', 'reflect-understand']),
@@ -1018,7 +1041,7 @@ const c11 = C('s1e05c11', 10, 'Amic 11', 'Das Schaf im Wolfspelz', [
   ]),
 
   CH('s1e05c11_challenge_wolf_moment',
-    '👉 Es gibt immer irgendwo einen „Wolf".\nEtwas, das erst völlig eindeutig wahr aussieht ...\n... und sich später als etwas ganz anderes herausstellt.\nWenn dir so ein Wolf-Moment begegnet, schreibe ihn in dein Tagebuch.\nDas kann eine Nachricht, ein Streit, ein Foto, ein Gerücht oder auch nur ein Missverständnis sein.\nNimmst du die Herausforderung an?',
+    '👉 Es gibt immer irgendwo einen „Wolf".\nEtwas, das erst völlig eindeutig wahr aussieht ...\n... und sich später als etwas ganz anderes herausstellt.\nWenn dir so ein Wolf-Moment begegnet, schreibe ihn in dein Tagebuch.\nDas kann eine Nachricht, ein Streit, ein Foto, ein Gerücht oder auch nur ein Missverständnis sein.',
   ),
 
   S('s1e05c11_story_klassenchat_epilog', [

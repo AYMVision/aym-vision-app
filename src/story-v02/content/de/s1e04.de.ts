@@ -205,7 +205,7 @@ const c02 = C('s1e04c02', 1, 'Amic 2', 'Kommt Finn noch?', [
   ], ['reflect-understand']),
 
   CH('s1e04c02_challenge_comparison',
-    '👉 Wenn du dich mit jemandem vergleichst: Sage eine Sache, die du an dir magst. Nimmst du die Herausforderung an?',
+    '👉 Wenn du dich mit jemandem vergleichst: Sage eine Sache, die du an dir magst.',
   ),
 
   S('s1e04c02_story_bonus_article', [
@@ -389,7 +389,7 @@ const c03 = C('s1e04c03', 2, 'Amic 3', 'Gut gemeint', [
     amyChat(),
     m(ch.amy, 'Nachdem einige aus der Klasse auf dem Skatepark waren, hat sich Chioma mit Lukas getroffen. Hör doch mal rein.'),
     bonusLink('chioma-news-denkst-du-kennst-jemanden',
-      'Chiomas Weekly: „Du denkst, du kennst jemanden?" (Audio)',
+      'Du denkst, du kennst jemanden? (Audio)',
       '/newspaper/chioma-news-denkst-du-kennst-jemanden',
       'Anhören →',
     ),
@@ -509,6 +509,15 @@ const c04 = C('s1e04c04', 3, 'Amic 4', 'Für die Schülerzeitung', [
     divider('…'),
     m(ch.jonas, 'Hat heute eigentlich jemand Amir gesehen?', '16:35'),
   ], ['fairness']),
+
+         S('s1e04c04_story_amy_challenge_intro', [
+    privateChat('Amy'),
+    m(ch.amy, 'Hast du Lust auf eine kleine Challenge?'),
+  ], ['problem-solving']),
+
+  CH('s1e04c04_challenge_info_check',
+    '👉 Mache so ein Foto von einem Gegenstand, dass man den Gegenstand nicht erkennen kann.',
+  ),
 
 ]);
 
@@ -723,11 +732,11 @@ const c06 = C('s1e04c06', 5, 'Amic 6', 'Der Sportbeutel', [
     'manipulation_recognize',
     [
       optSegs('a', 'Wenn Amir den Beutel hatte, muss er ihn ja geklaut haben.', 0,
-        'Ein einzelner Hinweis zeigt selten alles. Was ist sicher – und was vermutest du nur?',
+        'Ein einzelner Hinweis zeigt selten alles. Was ist sicher und was vermutest du nur?',
         '💡 Solange du nicht sicher sein kannst, halte dich mit Anschuldigungen zurück.',
       ),
       optSegs('b', 'Er wirkt schon verdächtig. Ich würde erst mal davon ausgehen, dass etwas dran ist.', 0,
-        'Du lässt dich vom ersten Eindruck leiten. Das kann aber schnell in die falsche Richtung gehen. Was ist sicher – und was vermutest du nur?',
+        'Du lässt dich vom ersten Eindruck leiten. Das kann aber schnell in die falsche Richtung gehen. Was ist sicher und was vermutest du nur?',
         '💡 Solange du nicht sicher sein kannst, halte dich mit Anschuldigungen zurück.',
       ),
       optSegs('c', 'Ich finde es schwierig. Man weiß nicht genug, um sich sicher zu sein.', 2,
@@ -754,6 +763,15 @@ const c06 = C('s1e04c06', 5, 'Amic 6', 'Der Sportbeutel', [
       'Karte ansehen →',
     ),
   ], ['reflect-understand']),
+
+          S('s1e04c06_story_amy_challenge_intro', [
+    privateChat('Amy'),
+    m(ch.amy, 'Hast du Lust auf eine kleine Challenge?'),
+  ], ['problem-solving']),
+
+  CH('s1e04c06_challenge_info_check',
+    '👉 Nimm unterwegs einfach mal einen anderen Weg als sonst.',
+  ),
 
 ]);
 
@@ -932,6 +950,15 @@ const c08 = C('s1e04c08', 7, 'Amic 8', 'Im Probenraum', [
     privateChat('Jonas', 'Amir'),
     m(ch.jonas, 'Also morgen im Probenraum?', '16:32'),
   ], ['talk-act']),
+
+            S('s1e04c08_story_amy_challenge_intro', [
+    privateChat('Amy'),
+    m(ch.amy, 'Hast du Lust auf eine kleine Challenge?'),
+  ], ['problem-solving']),
+
+  CH('s1e01c07_challenge_info_check',
+    '👉 Mach einfach mal selbst Musik. Mit deiner Stimme, einem Instrument oder irgendetwas anderem.',
+  ),
 
 ]);
 
@@ -1126,7 +1153,6 @@ const c10 = C('s1e04c10', 9, 'Amic 10', 'Das Interview', [
     sysMsg('1 Woche später'),
     m(ch.amir, 'Du meintest es echt ernst. Jetzt muss ich auch nicht mehr ständig in der Schule fehlen. 😊', '20:06'),
     m(ch.amir, 'Danke.', '20:06'),
-    img(ch.amir, 'media/story/episodes/s1e04/s1e04c10_2-512.webp', '20:05'),
   ], ['fairness', 'reflect-understand']),
 
   S('s1e04c10_story_switch_amy', [

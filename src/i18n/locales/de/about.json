@@ -35,7 +35,8 @@
   "motivation": {
     "kicker": "Unsere Motivation",
     "title": "Wie alles begann",
-    "copy": "Amy Surfwing ist aus vielen Gesprächen zwischen uns entstanden – über unsere Kinder, das Internet und die Frage, wie sie lernen, damit umzugehen. Uns wurde schnell klar: Es reicht nicht, digitale Risiken nur zu benennen. Unsere Kinder brauchen etwas, das sie wirklich erreicht – ein Format, das neugierig macht und sie Schritt für Schritt stärkt. So entstand die Idee, Situationen im Netz nicht abstrakt zu erklären, sondern erlebbar zu machen."
+    "copy1": "Amy Surfwing ist aus vielen Gesprächen zwischen uns entstanden – über unsere Kinder, das Internet und die Frage, wie sie lernen, damit umzugehen. Uns wurde schnell klar: Es reicht nicht, digitale Risiken nur zu benennen. Unsere Kinder brauchen etwas, das sie wirklich erreicht – ein Format, das neugierig macht und sie Schritt für Schritt stärkt.",
+    "copy2": "Gespräche bleiben der wichtigste Teil. Deshalb richtet sich dieser Blog an die Eltern, die ihren Kindern beim Navigieren durch die digitale Welt zur Seite stehen."
   },
 
   "positioning": {
@@ -57,7 +58,7 @@
     "items": {
       "0": "Kinder ernst zu nehmen heißt, Zukunft verantwortungsvoll zu gestalten.",
       "1": "Selbstreflexion und kleine Impulse können große Wirkung entfalten.",
-      "2": "Jede Frage ist erlaubt – und jede Antwort ist ein Ausgangspunkt zum Weiterdenken.",
+      "2": "Jede Frage ist erlaubt und jede Antwort ist ein Ausgangspunkt zum Weiterdenken.",
       "3": "Wir verbinden Empathie, Innovation und Freude am Lernen."
     }
   },
@@ -173,61 +174,62 @@
       "label": "Allgemein",
       "age": {
         "question": "Für welches Alter ist Amy Surfwing geeignet?",
-        "answer": "Amy Surfwing richtet sich an Kinder ab 9 Jahren. Die Themen und Sprache sind auf diesen Altersbereich abgestimmt — anspruchsvoll genug, um zu fordern, aber nicht überwältigend.",
+        "answer": "Amy Surfwing richtet sich an Kinder ab 9 Jahren. Die Themen und Sprache sind auf diesen Altersbereich abgestimmt.",
         "link": "Mehr für Eltern →"
       },
       "topics": {
         "question": "Welche Themen behandelt Amy Surfwing?",
-        "answer": "Die Themen stammen direkt aus dem digitalen Alltag von Kindern: Cybermobbing, Gruppendruck, Fake News, Künstliche Intelligenz, Datenschutz und manipulierte Bilder — eingebettet in eine fortlaufende Chat-Story.",
+        "answer": "Die Themen stammen direkt aus dem digitalen Alltag von Kindern: Cybermobbing, Gruppendruck, Fake News, Künstliche Intelligenz, Datenschutz und manipulierte Bilder. Diese Themen sind eingebettet in eine fortlaufende Chat-Story.",
         "link": "Alle Themen auf der Eltern-Seite →"
       },
       "social": {
         "question": "Kann mein Kind mit anderen Kindern interagieren?",
-        "answer": "Nein. Amy Surfwing ist bewusst kein soziales Netzwerk. Kinder lesen und erleben die Story-Welt für sich. Inhalte werden nicht öffentlich geteilt, es gibt keine Chats mit anderen Nutzern und keine Profile die sichtbar sind."
+        "answer": "Nein. Amy Surfwing ist bewusst kein soziales Netzwerk. Kinder lesen und erleben die Story-Welt für sich in einem geschützten Denkraum. Inhalte werden nicht öffentlich geteilt, es gibt keine Chats mit anderen Nutzern und keine für andere sichtbare Profile."
       },
       "costs": {
         "question": "Was kostet Amy Surfwing?",
-        "answer": "Die erste Woche ist vollständig kostenlos zugänglich — ohne Anmeldung, ohne Kreditkarte. Weitere Informationen zu Preisen folgen in Kürze."
+        "answer": "Die ersten drei Kapitel sind kostenlos und unverbindlich spielbar. Staffel 1 ist für 24 Euro (inkl. MwSt.) erhältlich. Bis zur Freischaltung des automatischen Kaufwegs einfach an hello@amysurfwing.de schreiben. Für Geschwister, Schulklassen oder Gruppen sind Pakete auf Anfrage verfügbar.",
+        "contact": "Einfach schreiben an"
       },
       "install": {
         "question": "Wie speichere ich Amy Surfwing auf dem Homescreen?",
-        "answer": "Amy Surfwing kann wie eine echte App auf dem Homescreen gespeichert werden — ganz ohne App Store. Auf dem iPhone in Safari: Teilen-Symbol antippen → \"Zum Home-Bildschirm\". Auf Android in Chrome: Menü → \"App installieren\".",
+        "answer": "Amy Surfwing kann wie eine echte App auf dem Homescreen gespeichert werden. Auf dem iPhone in Safari: Teilen-Symbol antippen → \"Zum Home-Bildschirm\". Auf Android in Chrome: Menü → \"App installieren\".",
         "link": "Schritt-für-Schritt-Anleitung →"
       }
     },
     "parents": {
-      "label": "Elternbereich & Einstellungen",
+      "label": "Verwaltungsbereich & Einstellungen",
       "code": {
-        "question": "Wo kann ich meinen Code eingeben, falls ich einen habe?",
-        "answer1": "Freischaltcodes kannst du im",
-        "answer2": "Elternbereich unter Einstellungen",
+        "question": "Wo kann ich meinen Staffel-Code eingeben?",
+        "answer1": "Staffel-Codes kannst du im",
+        "answer2": "Verwaltungsbereich",
         "answer3": "eingeben. Öffne den Bereich, scrolle zum Abschnitt",
-        "answer4": "Freischaltcode",
-        "answer5": "und gib deinen Code dort ein."
+        "answer4": "Staffel 1 freischalten",
+        "answer5": "und gib deinen Staffel-Code unter Staffel-Code vorhanden? ein."
       },
       "changePasscode": {
-        "question": "Wie ändere ich meinen Eltern-Passcode?",
+        "question": "Wie ändere ich mein Verwaltungspasswort?",
         "answer1": "Im",
-        "answer2": "Elternbereich",
+        "answer2": "Verwaltungsbereich",
         "answer3": "findest du den Abschnitt",
-        "answer4": "Passcode ändern",
-        "answer5": ". Gib dort deinen aktuellen Passcode sowie zweimal den neuen ein (mindestens 6 Zeichen)."
+        "answer4": "Verwaltungspasswort ändern",
+        "answer5": ". Gib dort dein aktuelles Verwaltungspasswort sowie zweimal das neue ein (mindestens 6 Zeichen)."
       },
       "duration": {
-        "question": "Wie lange bleibt der Elternbereich entsperrt?",
-        "answer1": "Nach der Eingabe des richtigen Passcodes bleibt der",
-        "answer2": "Elternbereich",
+        "question": "Wie lange bleibt der Verwaltungsbereich entsperrt?",
+        "answer1": "Nach der Eingabe des richtigen Verwaltungspassworts bleibt der",
+        "answer2": "Verwaltungsbereich",
         "answer3": "10 Minuten geöffnet. Danach wird er automatisch gesperrt. Du kannst ihn auch manuell über",
-        "answer4": "Elternbereich sperren",
+        "answer4": "Verwaltungsbereich sperren",
         "answer5": "schließen."
       },
       "forgot": {
-        "question": "Ich habe meinen Eltern-Passcode vergessen.",
+        "question": "Ich habe mein Verwaltungspasswort vergessen.",
         "answer1": "Schreibe uns an",
-        "answer2": "— wir schicken dir einen Reset-Code. Den gibst du dann im",
-        "answer3": "Elternbereich",
+        "answer2": "Wir schicken dir einen Reset-Code. Den gibst du dann im",
+        "answer3": "Verwaltungsbereich",
         "answer4": "unter",
-        "answer5": "Passcode vergessen?",
+        "answer5": "Verwaltungspasswort vergessen?",
         "answer6": "ein. Alle Lernfortschritte und Profileinstellungen des Kindes bleiben erhalten."
       }
     },
@@ -235,14 +237,62 @@
       "label": "Daten & Datenschutz",
       "storage": {
         "question": "Was passiert mit den Daten meines Kindes?",
-        "answer": "Alle Daten — Fortschritt, Sticker, Profileinstellungen — werden ausschließlich lokal auf diesem Gerät gespeichert. Es wird kein Konto benötigt, keine Daten werden in eine Cloud übertragen oder mit Dritten geteilt."
+        "answer": "Spielprofile werden lokal auf dem Gerät angelegt, keine Registrierung mit E-Mail oder Passwort notwendig. Spielfortschritt, Sticker, Tagebucheinträge und Einstellungen bleiben ausschließlich auf diesem Gerät. Beim Kauf oder beim Einlösen eines Staffel-Codes wird ein anonymer Identifikator an unseren Server übermittelt, um den Kaufstatus zu prüfen. Dieser Identifikator enthält keine persönlichen Daten und ist nicht auf dein Kind zurückführbar. Daten werden nicht mit Dritten geteilt."
       },
       "deviceSwitch": {
         "question": "Was passiert, wenn ich das Gerät wechsle oder den Speicher lösche?",
-        "answer1": "Da alles lokal gespeichert ist, gehen Fortschritt und Einstellungen beim Gerätewechsel oder beim Löschen des Browser-Speichers verloren. Eine Exportfunktion findest du im",
-        "answer2": "Elternbereich",
-        "answer3": "."
+        "answer1": "Alles ist lokal gespeichert und geht ohne Sicherung beim Gerätewechsel dauerhaft verloren. Im",
+        "answer2": "Verwaltungsbereich → Schutz & Sicherung",
+        "answer3": "erstellst du einen Spielstand-Link (überträgt Fortschritt, Sticker und Münzen — ohne Chatverläufe) oder lädst eine vollständige Sicherungsdatei herunter, die auch Chatverläufe enthält. Käufe werden unabhängig davon über die 24 Sicherungswörter wiederhergestellt."
+      },
+      "iosStorage": {
+        "question": "Was passiert, wenn ich die App längere Zeit nicht nutze?",
+        "answer": "Auf iPhone und iPad löscht iOS die Daten installierter Web-Apps nach ca. 7 Tagen ohne Nutzung automatisch. Erstelle regelmäßig einen Spielstand-Link oder eine Sicherungsdatei im Verwaltungsbereich, um deinen Spielstand zu schützen."
+      },
+      "purchaseRestore": {
+        "question": "Wie stelle ich meinen Zugang auf einem neuen Gerät wieder her?",
+        "intro": "Beim Einrichten erhältst du 24 persönliche Wörter; das ist dein persönlicher Zugang. Du kannst sie kopieren oder per 'Per E-Mail an mich senden' direkt zusenden. So stellst du ihn auf einem neuen Gerät wieder her:",
+        "step1": "Amy Surfwing öffnen",
+        "step2": "Auf der Startseite auf 'Zugang wiederherstellen' tippen",
+        "step3": "Die 24 Wörter eingeben",
+        "step4": "Neues Verwaltungspasswort setzen — Zugang wiederhergestellt ✓"
+      },
+      "multiProfile": {
+        "question": "Was passiert, wenn ich als Familie mehrere Profile anlege?",
+        "answer": "Jedes Kind hat ein eigenes Profil mit eigenen Sicherungswörtern, eigenem Lernfortschritt und einem eigenen Kauf. Ein gekaufter Zugang gilt pro Profil. Für Familien mit mehreren Kindern sind Pakete auf Anfrage verfügbar."
+      },
+      "progressTransfer": {
+        "question": "Wie übertrage ich den Spielfortschritt auf ein anderes Gerät?",
+        "answer1": "Im",
+        "answer2": "Verwaltungsbereich → Schutz & Sicherung",
+        "answer3": "gibt es zwei Möglichkeiten: einen Spielstand-Link für Fortschritt, Sticker und Münzen (ohne Chatverläufe) oder eine vollständige Sicherungsdatei inkl. Chatverläufe. Auf dem neuen Gerät zuerst die 24 Sicherungswörter eingeben, dann Link oder Sicherungsdatei einspielen."
       }
+    }
+  },
+
+  "supporters": {
+    "kicker": "Kooperationen & Förderung",
+    "title": "Unterstützt von",
+    "hafven": {
+      "text": "Amy Surfwing wird vom <bold>Hafven Impact Accelerator</bold> unterstützt, einem Programm für soziale Innovationen und gesellschaftlich wirksame Projekte in Hannover.",
+      "ariaLabel": "Hafven Impact Accelerator",
+      "imgAlt": "Hafven Impact Accelerator"
+    },
+    "nbank": {
+      "text": "Amy Surfwing ist Trägerin des <bold>Gründungsstipendiums der NBank</bold> (2025/2026), der Investitions- und Förderbank des Landes Niedersachsen. Das Stipendium fördert innovative Gründungsvorhaben mit besonderem gesellschaftlichem Mehrwert.",
+      "ariaLabel": "NBank Gründungsstipendium",
+      "imgAlt": "Gründungsstipendium Start-up 2025/2026 – NBank"
+    },
+    "win": {
+      "text": "Amy Surfwing wird von der <bold>WIN Startup Academy Braunschweig</bold> unterstützt — einem Programm von Zukunft Braunschweig zur Förderung innovativer Gründungsvorhaben in der Region.",
+      "ariaLabel": "WIN Startup Academy Braunschweig",
+      "imgAlt": "Unterstützt von WIN Startup Academy Braunschweig"
+    },
+    "tommi": {
+      "text": "Amy Surfwing ist in der Kategorie <bold>App und Bildung</bold> für den TOMMI Games Award 2026 nominiert – Deutschlands größten Kinder-Medienpreis, vergeben von einer Kinderjury in rund 40 Bibliotheken bundesweit.",
+      "quote": "„Vermittelt Medienkompetenz in einer interaktiven Chat-Story, die sich an der Lebensrealität von Kindern orientiert – kombiniert ansprechendes Spieldesign und sensibilisiert Kinder spielerisch für einen reflektierten Umgang mit digitalen Medien.”",
+      "ariaLabel": "TOMMI Games Award 2026 – nominiert in Kategorie App und Bildung",
+      "imgAlt": "TOMMI Games Award 2026 – nominiert"
     }
   },
 

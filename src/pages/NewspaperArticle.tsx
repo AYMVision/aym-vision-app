@@ -80,11 +80,8 @@ export default function NewspaperArticle() {
     return BONUS_INDEX.find((x) => x.bonusId === id && x.category === 'newspaper') ?? null;
   }, [id]);
 
-  // currentNews articles (chioma-news-*, current-news-*, weekly-news-*) are always free
-  const isCurrentNewsItem = (bonusId: string) =>
-    bonusId.includes('current-news') || bonusId.includes('chioma-news') || bonusId.includes('weekly-news');
   const unlocked = item
-    ? isCurrentNewsItem(item.bonusId) || item.freeForAll || isBonusUnlocked(item, progress)
+    ? item.freeForAll || isBonusUnlocked(item, progress)
     : false;
 
   useEffect(() => {
@@ -172,26 +169,31 @@ export default function NewspaperArticle() {
     <img
       src={assetUrl(item.coverImage)}
       alt=""
-      className="w-full h-auto max-h-[280px] object-cover"
+      className="w-full h-auto max-h-[280px] object-cover object-top"
       loading="lazy"
       decoding="async"
     />
   </div>
 ) : null}
 {/* AUDIO PLAYER */}
-{unlocked && item.audioSrc ? (
-  <div className="mb-5 rounded-[28px] border border-slate-200 bg-white shadow-sm p-4">
-    <div className="flex items-center justify-between mb-3">
-      <div className="text-xs font-extrabold text-slate-500">🎧 {t('newspaper.audioListen')}</div>
-      {lang === 'en' && (
-        <div className="inline-flex items-center gap-1 text-xs text-slate-400 bg-slate-100 rounded-full px-2.5 py-0.5">
-          🇩🇪 {t('newspaper.audioDeOnly', { defaultValue: 'Audio in German only' })}
-        </div>
-      )}
+{unlocked && item.audioSrc ? (() => {
+  const audioHref = (lang === 'en' && item.audioSrcEn)
+    ? assetUrl(item.audioSrcEn)
+    : assetUrl(item.audioSrc!);
+  return (
+    <div className="mb-5 rounded-[28px] border border-slate-200 bg-white shadow-sm p-4">
+      <div className="flex items-center justify-between mb-3">
+        <div className="text-xs font-extrabold text-slate-500">🎧 {t('newspaper.audioListen')}</div>
+        {lang === 'en' && !item.audioSrcEn && (
+          <div className="inline-flex items-center gap-1 text-xs text-slate-400 bg-slate-100 rounded-full px-2.5 py-0.5">
+            🇩🇪 {t('newspaper.audioDeOnly', { defaultValue: 'Audio in German only' })}
+          </div>
+        )}
+      </div>
+      <MiniAudioPlayer key={audioHref} src={audioHref} />
     </div>
-    <MiniAudioPlayer src={assetUrl(item.audioSrc)} />
-  </div>
-) : null}
+  );
+})() : null}
 
 {/* ARTICLE BODY — nur wenn bodySrc vorhanden und kein Ladefehler */}
 {unlocked && item.bodySrc && !bodyError && (

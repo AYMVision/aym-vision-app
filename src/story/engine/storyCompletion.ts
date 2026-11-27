@@ -3,6 +3,12 @@ import { recordNewChapterCompletion } from '../../gating/gateEngine';
 import { unlockDiaryEntriesForChapter } from '../../bonus/unlockDiaryEntriesForChapter';
 import { autoCollectCharacterCardsForChapter } from '../../bonus/bonusAutoCollect';
 import { applyChapterReward } from '../../progress/progressEngine';
+import { aymFetch } from '../../identity/handshake';
+import { getActiveProfileId } from '../../profile/profileStorage';
+import { loadProfile } from '../../profile/storage';
+import { loadIdentity } from '../../identity/storage';
+import { deriveBackendProfileId } from '../../identity/keys';
+import { syncChapterProgress } from '../../progress/backendProgressSync';
 
 type EpisodeMetaLike = {
   seasonId: string;
@@ -37,6 +43,7 @@ export function completeStoryChapter<TProfile>(args: {
   updateProfile: ProfileUpdater<TProfile>;
   wasAlreadyCompletedBeforeAnswer: boolean;
   skipCoin?: boolean;
+  skipDailyRecord?: boolean;
   getProfileResult?: (nextProfile: TProfile) => void;
   enableDebug?: boolean;
 }): ChapterCompletionResult {
@@ -48,6 +55,7 @@ export function completeStoryChapter<TProfile>(args: {
     updateProfile,
     wasAlreadyCompletedBeforeAnswer,
     skipCoin = false,
+    skipDailyRecord = false,
     getProfileResult,
     enableDebug = false,
   } = args;
@@ -56,11 +64,14 @@ export function completeStoryChapter<TProfile>(args: {
 
   markChapterCompleted(courseId, chapterIndex0, isLast);
 
-  if (!wasAlreadyCompletedBeforeAnswer) {
+  if (!wasAlreadyCompletedBeforeAnswer && !skipDailyRecord) {
     recordNewChapterCompletion({
       episodeId: courseId,
       chapterIndex0,
     });
+    void syncChapterProgress(courseId, chapterIndex0);
+  } else if (!wasAlreadyCompletedBeforeAnswer && skipDailyRecord) {
+    void syncChapterProgress(courseId, chapterIndex0);
   }
 
   const chapterId = `${courseId}c${String(chapterIndex0 + 1).padStart(2, '0')}`;
@@ -107,6 +118,34 @@ export function completeStoryChapter<TProfile>(args: {
 
     return result.profile;
   });
+
+  if (episodeBonusAwarded) {
+    const profileId = getActiveProfileId();
+    const identity = loadIdentity();
+    if (profileId && identity) {
+      const backendProfileId = deriveBackendProfileId(identity.mnemonic);
+      const profile = loadProfile();
+      void aymFetch('/api/v1/extension/aym-vision/course-state', {
+        method: 'POST',
+        body: JSON.stringify({ courseId, status: 'FINISHED', profileId: backendProfileId }),
+      }).then(async (res) => {
+        if (!res.ok) return;
+        const data = await res.json().catch(() => null) as { completionCertificate?: { hash: string; verifyUrl: string } } | null;
+        if (data?.completionCertificate) {
+          localStorage.setItem(
+            `aym_p_${profileId}__aym_completion_cert`,
+            JSON.stringify({
+              ...data.completionCertificate,
+              courseId,
+              completionDate: new Date().toISOString(),
+              chatName: profile.chatName ?? '',
+              avatarBaseId: profile.avatarBaseId ?? 'kid_01',
+            }),
+          );
+        }
+      }).catch(() => {});
+    }
+  }
 
   let progressDebug: string | undefined;
   if (enableDebug) {

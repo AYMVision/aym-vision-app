@@ -7,13 +7,17 @@ import { Link, useNavigate } from 'react-router-dom';
 import { useTranslation } from 'react-i18next';
 import { cn } from '../common/utils';
 import { getProgress, getCompletedChapterCount } from '../progress/storyProgress';
+import { shouldSkipOnboarding } from '../common/firstRun';
 import { assetUrl } from '../common/assetUrl';
 import SmartImage from '../components/SmartImage';
 
-import { getStoryCards, CONTENT_INDEX } from '../content/contentIndex';
+import { getStoryCards, CONTENT_INDEX, getAllSpecials } from '../content/contentIndex';
+import { isAdventUnlocked, formatAdventUnlockDate, formatAvailableUntil } from '../common/adventDates';
 import { isEpisodeAvailable } from '../story-v02/content/getPlayableEpisodeV02';
 import { useProfile } from '../profile/useProfile'; // ✅ NEW
 import { shouldBypassAll } from '../gating/entitlements';
+import { isSeasonOwnedLocally } from '../shop/ownership';
+import { getActiveProfileId } from '../profile/profileStorage';
 import NewAmicBanner from '../components/NewAmicBanner';
 import { loadNextAmicInfo } from '../notifications/amicNotif';
 import { loadSettings } from '../settings/appSettings';
@@ -217,8 +221,6 @@ function InfoBottomSheet({ onClose, children }: { onClose: () => void; children:
   );
 }
 
-const SURVEY_URL =
-  'https://forms.cloud.microsoft/Pages/ResponsePage.aspx?id=DQSIkWdsW0yxEjajBLZtrQAAAAAAAAAAAAN__tVBf5hUQlM2V0k0OFdWMEQzNVhaUVhSNzU2STdBSC4u';
 
 export default function Stories() {
   const CardTile = ({
@@ -260,7 +262,8 @@ export default function Stories() {
 );
   const navigate = useNavigate();
   const { t: tStories, i18n } = useTranslation('stories');
-    const { t: tCommon } = useTranslation('common'); // ✅ swipeHint stabil
+    const { t: tCommon } = useTranslation('common');
+    const { t: tWelcome } = useTranslation('welcome');
     const lang = (i18n.resolvedLanguage ?? i18n.language).startsWith('en') ? 'en' : 'de';
   const { profile } = useProfile(); // ✅ NEW
 
@@ -270,36 +273,6 @@ export default function Stories() {
   });
   const [amicBannerVisible, setAmicBannerVisible] = useState(Boolean(amicBannerInfo));
   const [infoOpen, setInfoOpen] = useState(false);
-
-  // Survey-Banner: erscheint nach ≥3 Kapiteln + ≥3 Tagen, einmal wegklickbar / snooze 7 Tage
-  const [surveyBannerVisible, setSurveyBannerVisible] = useState(() => {
-    if (typeof window === 'undefined') return false;
-    if (localStorage.getItem('surveyDismissed')) return false;
-    const snoozeUntil = localStorage.getItem('surveySnoozeUntil');
-    if (snoozeUntil && new Date(snoozeUntil) > new Date()) return false;
-    // Kapitelzahl über alle Courses
-    const totalCompleted = getStoryCards().reduce(
-      (sum, c) => sum + getCompletedChapterCount(c.id), 0
-    );
-    if (totalCompleted < 3) return false;
-    // Tage seit erstem Start
-    const firstSeenStr = loadStore().meta?.firstSeen ?? '';
-    if (!firstSeenStr) return false;
-    const daysSince = (Date.now() - new Date(firstSeenStr).getTime()) / (1000 * 60 * 60 * 24);
-    return daysSince >= 3;
-  });
-
-  function dismissSurvey() {
-    localStorage.setItem('surveyDismissed', '1');
-    setSurveyBannerVisible(false);
-  }
-
-  function snoozeSurvey() {
-    const until = new Date();
-    until.setDate(until.getDate() + 7);
-    localStorage.setItem('surveySnoozeUntil', until.toISOString().slice(0, 10));
-    setSurveyBannerVisible(false);
-  }
 
   // Beta: Partial-Data Banner nach 7 Tagen für Nicht-Abschließer
   const [betaPartialVisible, setBetaPartialVisible] = useState(() => {
@@ -420,8 +393,6 @@ function isUnlockedByChain(
   );
 }
 
-  
-
   return (
     <Layout>
       <BetaBanner />
@@ -465,6 +436,10 @@ function isUnlockedByChain(
               <button
                 type="button"
                 onClick={() => {
+                  if (!shouldSkipOnboarding()) {
+                    navigate('/start');
+                    return;
+                  }
                   if (currentCard) {
                     navigate(currentCard.storyEngine === 'v2' ? `/stories-v02/${currentCard.id}` : `/stories/${currentCard.id}`);
                   } else {
@@ -473,7 +448,9 @@ function isUnlockedByChain(
                 }}
                 className="inline-flex items-center justify-center rounded-2xl px-5 py-3 font-semibold bg-[var(--color-teal-600)] text-white hover:bg-[var(--color-teal-700)] transition-colors"
               >
-                {hasStarted
+                {!shouldSkipOnboarding()
+                  ? tStories('hero.ctaPrimary', { defaultValue: 'Jetzt starten →' })
+                  : hasStarted
                   ? tStories('hero.ctaContinue', { defaultValue: 'Weiterlesen →' })
                   : tStories('hero.ctaPrimary', { defaultValue: 'Jetzt starten →' })}
               </button>
@@ -509,16 +486,115 @@ function isUnlockedByChain(
         </div>
       </section>
 
+      {/* SPECIALS */}
+      {getAllSpecials().filter(ep => ep.released).length > 0 && (() => {
+        const specials = getAllSpecials().filter(ep => ep.released);
+        return (
+          <div className="rounded-2xl overflow-hidden relative shadow-lg" style={{ background: 'linear-gradient(135deg, #166534 0%, #16a34a 40%, #15803d 70%, #047857 100%)' }}>
+            <div className="absolute inset-0 overflow-hidden pointer-events-none select-none" aria-hidden>
+              <span className="absolute top-1 left-4 text-2xl opacity-[0.18]">❄️</span>
+              <span className="absolute top-0 left-[18%] text-xl opacity-[0.14]">⭐</span>
+              <span className="absolute top-2 left-[32%] text-2xl opacity-[0.16]">❄️</span>
+              <span className="absolute top-0 left-[46%] text-lg opacity-[0.14]">⭐</span>
+              <span className="absolute top-1 left-[60%] text-2xl opacity-[0.16]">❄️</span>
+              <span className="absolute top-0 left-[74%] text-xl opacity-[0.14]">⭐</span>
+              <span className="absolute top-2 right-4 text-2xl opacity-[0.16]">❄️</span>
+              <span className="absolute bottom-5 right-10 text-2xl opacity-[0.10]">🎄</span>
+              <span className="absolute bottom-3 left-[55%] text-lg opacity-[0.09]">❄️</span>
+            </div>
+            <div className="relative z-10 pt-4 pb-2 px-4">
+              <div className="text-sm font-bold text-white uppercase tracking-widest drop-shadow">{tWelcome('specials.title')}</div>
+              <div className="text-xs text-green-200/90 mt-0.5">{tWelcome('specials.subtitle')}</div>
+              <div className="text-xs text-yellow-200/90 mt-1 font-medium">{tWelcome('specials.advent')}</div>
+            </div>
+            <div
+              className="relative z-10 px-4 flex gap-3 overflow-x-auto snap-x snap-mandatory pb-4 pt-2 items-stretch [&::-webkit-scrollbar]:hidden"
+              style={{ scrollbarWidth: 'none' } as React.CSSProperties}
+            >
+              {[...specials]
+                .sort((a, b) => (a.adventUnlock ?? 99) - (b.adventUnlock ?? 99))
+                .map(ep => {
+                  const locked = ep.adventUnlock != null && !isAdventUnlocked(ep.adventUnlock);
+                  const unlockDate = ep.adventUnlock != null ? formatAdventUnlockDate(ep.adventUnlock) : '';
+                  const kicker = tStories(`episodes.${ep.courseId}.kicker`, { defaultValue: '' });
+                  const tag = kicker.split('·')[0]?.trim();
+                  const description = tStories(`episodes.${ep.courseId}.description`, { defaultValue: '' });
+                  const isAdvent = ep.adventUnlock != null;
+
+                  const card = (
+                    <div className={`flex flex-col gap-2.5 p-3 rounded-2xl border shadow-sm transition-all h-full ${
+                      locked
+                        ? 'border-green-200/60 bg-white/80'
+                        : isAdvent
+                          ? 'border-green-100 bg-white hover:shadow-md'
+                          : 'border-orange-200 bg-white hover:shadow-md'
+                    }`}>
+                      <div className="flex items-start gap-2.5">
+                        <div className="relative w-20 h-20 rounded-xl overflow-hidden bg-slate-100 shrink-0 shadow-sm">
+                          <img
+                            src={assetUrl(ep.coverImage)}
+                            alt={tStories(`episodes.${ep.courseId}.title`, { defaultValue: ep.episodeId })}
+                            className={`w-full h-full object-cover ${locked ? 'opacity-60' : ''}`}
+                            loading="lazy"
+                          />
+                          <img
+                            src={assetUrl('media/ui/LABEL_AI_black_transparent.png')}
+                            alt=""
+                            aria-hidden
+                            className="absolute bottom-1 right-1 w-6 opacity-35 pointer-events-none select-none"
+                            style={{ filter: 'drop-shadow(0 0 3px white)' }}
+                          />
+                        </div>
+                        <div className="flex-1 min-w-0 pt-0.5">
+                          {tag && (
+                            <div className={`text-[10px] font-bold leading-tight truncate ${locked ? 'text-slate-400' : isAdvent ? 'text-green-700' : 'text-orange-500'}`}>
+                              {tag}
+                            </div>
+                          )}
+                          <p className={`text-sm font-bold leading-snug line-clamp-2 mt-0.5 ${locked ? 'text-slate-500' : 'text-slate-800'}`}>
+                            {tStories(`episodes.${ep.courseId}.title`, { defaultValue: ep.episodeId })}
+                          </p>
+                          {locked ? (
+                            <div className="mt-1 text-xs font-semibold text-slate-400">🔒 {unlockDate}</div>
+                          ) : (
+                            <div className={`mt-1 text-xs font-semibold ${isAdvent ? 'text-green-700' : 'text-orange-600'}`}>{tWelcome('specials.playCta')}</div>
+                          )}
+                          {!locked && ep.availableUntil && (
+                            <div className="mt-0.5 text-[10px] text-slate-400">Bis {formatAvailableUntil(ep.availableUntil)}</div>
+                          )}
+                        </div>
+                      </div>
+                      {description && (
+                        <p className={`text-xs leading-relaxed line-clamp-2 ${locked ? 'text-slate-400' : 'text-slate-500'}`}>
+                          {description}
+                        </p>
+                      )}
+                    </div>
+                  );
+
+                  return locked ? (
+                    <div key={ep.courseId} className="shrink-0 w-52 sm:w-56">{card}</div>
+                  ) : (
+                    <Link key={ep.courseId} to={`/stories-v02/${ep.courseId}`} className="shrink-0 w-52 sm:w-56 block">
+                      {card}
+                    </Link>
+                  );
+                })}
+              <div className="shrink-0 w-1" aria-hidden />
+            </div>
+          </div>
+        );
+      })()}
+
       {/* STORY CARDS – direkt unter Hero */}
       {(() => {
         const seasons = CONTENT_INDEX;
         const firstSeason = seasons[0];
-        const seasonLabel = firstSeason?.seasonTitle ?? 'Staffel 1';
         const totalEpisodes = cardsForUI.length;
 
         return (
           <Panel
-            kicker={tStories('list.kicker', { defaultValue: 'Staffel 1' })}
+            kicker={tStories('list.kicker', { defaultValue: '' })}
             title={tStories('list.title', { defaultValue: 'Doppelklick' })}
             right={
               <button
@@ -537,6 +613,14 @@ function isUnlockedByChain(
             <p className="text-xs text-slate-500 -mt-1">
               📱 Chat-Serie&nbsp;&nbsp;·&nbsp;&nbsp;{totalEpisodes} Folgen
             </p>
+
+            {/* Ownership-Badge */}
+            {isSeasonOwnedLocally(getActiveProfileId() ?? '', 's1') && (
+              <div className="inline-flex items-center gap-1.5 text-xs font-semibold text-teal-800 bg-teal-50 border border-teal-200 rounded-full px-3 py-1 mt-2">
+                <span>✓</span>
+                <span>{tStories('list.owned', { defaultValue: 'Staffel 1 aktiviert · Jeden Tag ein neues Amic' })}</span>
+              </div>
+            )}
 
             {/* Staffel-Beschreibung */}
             <div className="mt-2">
@@ -655,6 +739,19 @@ function isUnlockedByChain(
                     })}
                   </SwipeRow>
                 </div>
+                {cardsForUI.some((card) => {
+                  const playable = playableById[card.id] ?? false;
+                  return !card.released || !playable;
+                }) && (
+                  <div className="mt-4 flex justify-center">
+                    <Link
+                      to="/redeem-voucher"
+                      className="inline-flex items-center gap-2 px-4 py-2.5 rounded-full bg-amber-50 border border-amber-200 text-sm font-semibold text-amber-800 hover:bg-amber-100 transition-colors shadow-sm"
+                    >
+                      🎟️ {tStories('list.voucherHint', { defaultValue: 'Gutschein-Code? Jetzt freischalten' })}
+                    </Link>
+                  </div>
+                )}
               </>
             )}
           </Panel>
@@ -826,43 +923,6 @@ function isUnlockedByChain(
 
 
 
-        {/* AMY SURVEY BANNER – erscheint nach ≥3 Kapiteln + ≥3 Tagen */}
-        {surveyBannerVisible && (
-          <div className="rounded-2xl border border-violet-100 bg-gradient-to-r from-violet-50 to-white p-4 sm:p-5 flex items-start gap-3">
-            <img
-              src={assetUrl('media/story/characters/amy-256.webp')}
-              alt="Amy"
-              className="w-12 h-12 rounded-full object-cover object-top flex-shrink-0 border-2 border-violet-200"
-            />
-            <div className="flex-1 min-w-0">
-              <div className="text-xs font-semibold text-violet-700 uppercase tracking-wide">{tStories('survey.amyAsks')}</div>
-              <div className="mt-0.5 font-semibold text-slate-900 text-sm">
-                {tStories('survey.question')}
-              </div>
-              <p className="mt-1 text-xs text-slate-500">
-                {tStories('survey.body')}
-              </p>
-              <div className="mt-3 flex items-center gap-3">
-                <a
-                  href={SURVEY_URL}
-                  target="_blank"
-                  rel="noopener noreferrer"
-                  onClick={dismissSurvey}
-                  className="inline-flex items-center justify-center rounded-2xl px-4 py-2 font-semibold bg-[var(--color-teal-600)] text-white hover:bg-[var(--color-teal-700)] transition-colors text-xs"
-                >
-                  {tStories('survey.cta')}
-                </a>
-                <button
-                  type="button"
-                  onClick={snoozeSurvey}
-                  className="text-xs text-slate-400 hover:text-slate-600 transition-colors"
-                >
-                  {tStories('survey.snooze')}
-                </button>
-              </div>
-            </div>
-          </div>
-        )}
 
         {/* BETA – Partial-Data Banner (7 days, not finished s1e01) */}
         {betaPartialVisible && (
@@ -904,29 +964,6 @@ function isUnlockedByChain(
           </div>
         )}
 
-        {/* SURVEY – Beta-Feedback Banner */}
-        <div className="rounded-2xl border border-teal-100 bg-gradient-to-r from-teal-50 to-white p-4 sm:p-5 flex flex-col sm:flex-row sm:items-center gap-4">
-          <div className="flex-1 min-w-0">
-            <div className="text-xs font-semibold text-teal-700 uppercase tracking-wide">{tStories('survey.betaKicker')}</div>
-            <div className="mt-0.5 font-semibold text-slate-900 text-sm sm:text-base">
-              {tStories('survey.betaQuestion')}
-            </div>
-            <p className="mt-1 text-xs sm:text-sm text-slate-600 leading-snug">
-              {tStories('survey.betaBody')}{' '}
-              <span className="text-slate-400">
-                {tStories('survey.betaDisclaimer')}
-              </span>
-            </p>
-          </div>
-          <a
-            href={SURVEY_URL}
-            target="_blank"
-            rel="noopener noreferrer"
-            className="shrink-0 inline-flex items-center justify-center rounded-2xl px-4 py-2.5 font-semibold bg-[var(--color-teal-600)] text-white hover:bg-[var(--color-teal-700)] transition-colors text-sm"
-          >
-            {tStories('survey.cta')}
-          </a>
-        </div>
 
 
       </div>
@@ -988,7 +1025,7 @@ function isUnlockedByChain(
                 <div className="snap-start shrink-0 w-[78%] sm:w-[44%]">
                   <InfoTile colorIdx={2}
                     title={tStories('howto.info.tiles.retryLock.title', { defaultValue: 'Wenn es nicht passt 🔁' })}
-                    text={tStories('howto.info.tiles.retryLock.text', { defaultValue: 'Wenn deine Antwort zu kurz ist oder nicht zur Frage passt, fragt Amy nochmal. Nach 3 Versuchen ist kurz Pause – dann am besten mit Eltern anschauen.' })}
+                    text={tStories('howto.info.tiles.retryLock.text', { defaultValue: 'Wenn deine Antwort zu kurz ist oder nicht zur Frage passt, fragt Amy nochmal. Nach 3 Versuchen ist kurz Pause – dann am besten mit einer sorgeberechtigten Person anschauen.' })}
                   />
                 </div>
                 <div className="snap-start shrink-0 w-[78%] sm:w-[44%]">
@@ -1009,6 +1046,12 @@ function isUnlockedByChain(
                     text={tStories('howto.info.tiles.coins.text', { defaultValue: 'Kapitel spielen → 1 Coin. Episode fertig → +5 Bonus-Coins. 7 Tage am Stück → +2 Extra-Coins ⭐. Mit deinen Coins kannst du im Shop neue Avatar-Looks freischalten.' })}
                   />
                 </div>
+                <div className="snap-start shrink-0 w-[78%] sm:w-[44%]">
+                  <InfoTile colorIdx={3}
+                    title={tStories('howto.info.tiles.profile.title', { defaultValue: 'Dein Profil 👤' })}
+                    text={tStories('howto.info.tiles.profile.text', { defaultValue: 'Jedes Kind hat sein eigenes Profil. Dein Fortschritt, deine Sticker und deine Coins gehören nur dir.' })}
+                  />
+                </div>
               </SwipeRow>
             </div>
           </Panel>
@@ -1021,7 +1064,7 @@ function isUnlockedByChain(
             <p className="text-sm text-slate-700 leading-relaxed">
               {tStories('trust.body', {
                 defaultValue:
-                  'In Amy Surfwing liest du nicht nur – du denkst mit. Niemand sieht, was du schreibst. Es gibt keine Likes, kein Ranking und keinen Vergleich. Dein Fortschritt bleibt auf deinem Gerät. Hier kannst du in Ruhe überlegen, was du richtig findest – und Schritt für Schritt lernen, selbst gute Entscheidungen zu treffen.',
+                  'In Amy Surfwing liest du nicht nur – du denkst mit. Niemand sieht, was du schreibst. Es gibt keine Likes, kein Ranking und keinen Vergleich. Dein Fortschritt bleibt auf deinem Gerät. Hier kannst du in Ruhe überlegen, was du richtig findest und Schritt für Schritt lernen, selbst gute Entscheidungen zu treffen.',
               })}
             </p>
             <div className="mt-4 flex flex-wrap gap-2">

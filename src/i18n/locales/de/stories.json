@@ -54,10 +54,20 @@
       }
     }
   },
+  "challenge": {
+    "label": "Challenge",
+    "question": "Nimmst du die Challenge an?",
+    "skip": "Vielleicht später",
+    "accept": "🌱 Ich probiere es!",
+    "reactionAccept": "🌱 Super! Du findest sie jederzeit in deinem Profil.",
+    "reactionSkip": "😊 Kein Problem! Du findest sie in deinem Profil, wenn du Lust bekommst."
+  },
   "multiSelect": {
     "completed": {
       "selectedTitle": "Deine Auswahl",
       "missedCorrectTitle": "Das passt auch 👍",
+      "missedCorrectNone": "Das hätte gepasst 👆",
+      "missedCorrectSome": "Hätte auch noch gepasst 👍",
       "incorrectLabel": "Das passt hier nicht so gut 🤔"
     }
   },
@@ -66,7 +76,7 @@
     "kicker": "Amy Surfwing",
     "ctaParents": "Für Eltern →",
     "title": "Check was online wirklich abgeht ✨",
-    "lead": "Entdecke die Geheimnisse von Yasmin, Carlos & Co. Mit Amy Surfwing meisterst du Challenges. Die Online Abenteuer warten auf dich.",
+    "lead": "Entdecke die Geheimnisse von Yasmin, Carlos & Co. Mit Amy Surfwing meisterst du Challenges. Die Online-Abenteuer warten auf dich.",
     "imageAlt": "Story-Welt: Mia, Finn und Freunde",
     "badges": {
       "0": "🎓 ab 9 Jahre",
@@ -125,7 +135,7 @@
   },
   "start": {
     "kicker": "Jetzt starten",
-    "title": "Eine Woche kostenfrei",
+    "title": "Staffel 1 - Schritt für Schritt Medienreife entwickeln",
     "label": "Neu für dich",
     "hint": "Keine Anmeldung nötig – einfach loslegen.",
     "cta": "Jetzt starten →"
@@ -181,23 +191,29 @@
         "backup": {
           "title": "Speichern & Backup 💾",
           "text": "Dein Fortschritt wird auf deinem Gerät gespeichert. Wenn du möchtest, kannst du ihn zusätzlich sichern, damit nichts verloren geht."
+        },
+        "profile": {
+          "title": "Dein Profil 👤",
+          "text": "Jedes Kind hat sein eigenes Profil. Dein Fortschritt, deine Sticker und deine Coins gehören nur dir."
         }
       }
     },
     "cta": "Viel Spaß mit Amy Surfwing! 💬🦉"
   },
   "list": {
-    "kicker": "Staffel 1",
-    "title": "Doppelklick",
+    "kicker": "",
+    "title": "Staffel 1",
     "description": "Yasmin tippt. Dominik klopft Sprüche. Tom ist mal wieder nicht online - Finn dafür immer. Und ein Sticker, den niemand hätte weiterschicken sollen, hat gerade die halbe Schule erreicht. Was als kleiner Spaß begann, wird für die ganze Klasse zum echten Test — für Freundschaften, für Vertrauen, für das, was wirklich zählt. Du bist mittendrin.",
     "lead": "Ein Klick und du bist mitten im Abenteuer.",
     "searchPlaceholder": "Story suchen…",
-    "seasonBadge": "Staffel 1 · Doppelklick"
+    "seasonBadge": "Staffel 1",
+    "voucherHint": "Staffel-Code? Jetzt freischalten",
+    "owned": "Staffel 1 aktiviert · Jeden Tag ein neues Amic"
   },
   "trust": {
     "kicker": "Denkraum",
     "title": "Ein sicherer Raum für deine Gedanken",
-    "body": "In Amy Surfwing liest du nicht nur – du denkst mit. Es gibt keine Likes, kein Ranking und keinen Vergleich mit anderen. Dein Fortschritt bleibt auf deinem Gerät. Hier kannst du in Ruhe überlegen, was du richtig findest – und Schritt für Schritt lernen, selbst gute Entscheidungen zu treffen.",
+    "body": "In Amy Surfwing liest du nicht nur – du denkst mit. Es gibt keine Likes, kein Ranking und keinen Vergleich mit anderen. Dein Fortschritt bleibt auf deinem Gerät. Hier kannst du in Ruhe überlegen, was du richtig findest und Schritt für Schritt lernen, selbst gute Entscheidungen zu treffen.",
     "chips": {
       "0": "Privat 🔒",
       "1": "Ohne Ranking 🚫",
@@ -209,7 +225,7 @@
   },
   "aym": {
     "kicker": "Amy Surfwing",
-    "title": "So sieht’s aus – und das kannst du damit machen",
+    "title": "So sieht’s aus und das kannst du damit machen",
     "tags": {
       "experience": "Amic",
       "bonus": "Bonus"
@@ -273,17 +289,25 @@
     "title_optionA": "📝 Kurze Umfrage",
     "description_optionA": "Sag uns, wie dir die Story gefallen hat – anonym und in wenigen Minuten.",
     "noticeTitle": "Hinweis",
-    "noticeBody": "Du wirst zu einem externen Formular (Microsoft Forms) weitergeleitet. Es gelten die Datenschutzbestimmungen des Anbieters.",
+    "noticeBody": "Du wirst zu einem externen Formular weitergeleitet. Es gelten die Datenschutzbestimmungen des Anbieters.",
     "cta": "Zur Umfrage →",
     "title_optionB": "📝 Umfrage: Deine Meinung zählt!",
     "description_optionB": "Sag uns, wie dir die Story gefallen hat – die Umfrage ist anonym und dauert nur wenige Minuten.",
     "title": "📝 Kurze Umfrage",
-    "description": "Sag uns, wie dir die Story gefallen hat – anonym und in wenigen Minuten."
+    "description": "Sag uns, wie dir die Story gefallen hat – anonym und in wenigen Minuten.",
+    "amyAsks": "Amy fragt",
+    "question": "Ich habe eine Frage an dich — was denkst du bisher?",
+    "body": "3 Minuten, anonym. Deine Meinung hilft uns, Amy Surfwing besser zu machen.",
+    "snooze": "Nicht jetzt",
+    "betaKicker": "Beta-Feedback",
+    "betaQuestion": "📝 Was denkst du über Amy Surfwing?",
+    "betaBody": "3 Minuten, anonym.",
+    "betaDisclaimer": "Du wirst zu einem externen Formular weitergeleitet – deine Antworten werden anonym gespeichert, wir erhalten keine persönlichen Daten. Teilnahme freiwillig."
   },
   "episodes": {
     "s1e01": {
       "title": "Wirbel am Wasserfall",
-      "description": "Ein ruhiger Ferien-Samstag eskaliert: Likes, FOMO, KI, ein Wasserfall - und plötzlich zählt jede Entscheidung."
+      "description": "Ein ruhiger Ferien-Samstag eskaliert: Likes, FOMO, KI, ein Wasserfall und plötzlich zählt jede Entscheidung."
     },
     "s1e02": {
       "title": "Alarm im Klassenchat",
@@ -300,7 +324,89 @@
     "s1e05": {
       "title": "Wolf im Chat",
       "description": "Aus einem kleinen Spaß wird großes Durcheinander. Freundschaften werden auf die Probe gestellt – haben sie noch eine Chance?"
+    },
+    "sp0e01": {
+      "title": "Stimmen im Netz",
+      "description": "Eine fremde Nummer, eine vertraute Stimme und Geheimnisse, die niemand kennen dürfte. Als es Lisa, Carlos und Aylin zu viel wird, beginnt die Jagd nach dem digitalen Geist.",
+      "kicker": "🎃 Halloween-Spezial · Kostenlos · 5 Amics · je ~5 Min."
+    },
+    "sp0e02": {
+      "title": "Anstoß im Weihnachtslicht",
+      "description": "Markus hat seiner Klasse einen Weihnachtskick versprochen. Doch ausgerechnet an diesem Nachmittag braucht ihn sein Team beim Onlineturnier. Schafft er es rechtzeitig zum Anpfiff?",
+      "kicker": "🎄 Weihnachts-Spezial · Kostenlos · 5 Amics · je ~5 Min.",
+      "adventLocked": "Ab 1. Advent"
+    },
+    "sp0e03": {
+      "title": "Freundschaft auf Probe",
+      "description": "Yasmin fühlt sich in der Advents-Challenge ausgeschlossen. Kann sie trotzdem dazugehören?",
+      "kicker": "🎄 Weihnachts-Spezial · Kostenlos · 5 Amics · je ~5 Min.",
+      "adventLocked": "Ab 2. Advent"
+    },
+    "sp0e04": {
+      "title": "Weihnachten kann man nicht planen",
+      "description": "Die 7b steckt mitten in der Vorbereitung für die Klassenfeier. Kann KI die Feier retten?",
+      "kicker": "🎄 Weihnachts-Spezial · Kostenlos · 5 Amics · je ~5 Min.",
+      "adventLocked": "Ab 3. Advent"
+    },
+    "sp0e05": {
+      "title": "KI, Küsse & Kevin",
+      "description": "Emma vertraut sich einem KI-Chatbot an — und fragt sich, ob er sie wirklich besser versteht als ihre Freunde.",
+      "kicker": "🎄 Weihnachts-Spezial · Kostenlos · 5 Amics · je ~5 Min.",
+      "adventLocked": "Ab 4. Advent"
     }
+  },
+  "sp0e01": {
+    "c01": {
+      "input": {
+        "halloween": "Wie ist das bei dir?"
+      }
+    }
+  },
+  "sp0e02": {
+    "c01": {
+      "input": {
+        "spiel": "Was macht für dich ein richtig gutes Spiel aus – egal ob online oder draußen?"
+      }
+    },
+    "c02": {
+      "input": {
+        "bock": "Du bist auch dabei, oder? Du kannst spielen, anfeuern oder beim Punsch helfen. Worauf hättest du Bock?"
+      }
+    },
+    "c03": {
+      "input": {
+        "nachricht": "Du kannst Markus eine kurze Nachricht schreiben."
+      },
+      "reflection": {
+        "markusRatenPlaceholder": "Was möchtest du schreiben?"
+      }
+    }
+  },
+  "sp0e03": {
+    "c01": {
+      "input": {
+        "quiz": "Kennst du solche Freundschaftsquizze?",
+        "quiz2": "Ist das dumm?",
+        "figur": "Was wärst du gern auf einem fiktiven Weihnachts-Gruppenbild?"
+      }
+    },
+    "c04": {
+      "input": {
+        "ausgeschlossen": "Kennst du solche Situationen auch, in denen du dich ausgeschlossen fühlst?"
+      }
+    },
+    "c05": {
+      "input": {
+        "wunsch": "Welchen Wunsch würdest du mit deinem Stern verbinden?"
+      }
+    }
+  },
+  "special": {
+    "kicker": "🎃 Halloween-Spezial · Kostenlos · 5 Amics · je ~5 Min.",
+    "moreBtn": "Mehr lesen ↓",
+    "lessBtn": "Weniger ↑",
+    "cta": "Jetzt spielen →",
+    "adventLockedCta": "Ab {date} verfügbar"
   },
   "chatSwitch": {
     "participants": "Teilnehmer:",
@@ -328,7 +434,7 @@
     "newUnlockedSub": "Tippe, um sie anzusehen."
   },
   "adultHint": {
-    "title": "Sprich kurz mit einer erwachsenen Person",
+    "title": "Sprich kurz mit einer erwachsenen Person, der du vertraust.",
     "body": "Manche Dinge besprichst du am besten offline mit einer erwachsenen Person, der du vertraust (z. B. Eltern, Lehrkraft, Schulsozialarbeit)."
   },
   "safety": {
@@ -337,14 +443,30 @@
   "gate": {
     "nextTomorrowTitle": "Für heute bist du fertig ✨",
     "nextTomorrowBody": "Der nächste Amic wartet morgen auf dich. Bis dahin kannst du in der Schülerzeitung stöbern.",
-    "toNewspaper": "Zur Schülerzeitung →"
+    "toNewspaper": "Zur Schülerzeitung →",
+    "paywallCardTitle": "Kapitel 4 wartet auf dich! 🦉",
+    "paywallBody": "Eine sorgeberechtigte Person kann die nächsten Kapitel für dich freischalten.",
+    "paywallCtaParent": "Verwaltungsbereich öffnen →",
+    "paywallCtaBack": "Zur Übersicht"
+  },
+  "item": {
+    "singleHint": "Wähle eine Antwort aus.",
+    "multiHint": "Du kannst mehrere Antwortoptionen auswählen.",
+    "submit": "Abschicken",
+    "selectionCount": "{{count}} von max. {{max}} ausgewählt"
+  },
+  "input": {
+    "placeholder": "Möchtest du etwas schreiben…",
+    "placeholderChatName": "Dein Chatname",
+    "crisisRead": "Ich hab's gelesen →"
   },
   "common": {
     "gotIt": "Verstanden",
     "continue": "Weiter",
     "send": "Senden",
     "amyThinking": "Amy denkt nach…",
-    "replyVague": "Schreib einfach, was dir gerade durch den Kopf geht. 🦉"
+    "replyVague": "Schreib einfach, was dir gerade durch den Kopf geht. 🦉",
+    "replyPlaceholder": "Möchtest du etwas schreiben…"
   },
   "measurement": {
     "dimensions": {
@@ -450,16 +572,20 @@
   },
   "overview": {
     "back": "Alle Storys",
-    "season": "Staffel 1 · Doppelklick",
+    "season": "Staffel 1",
+    "seasonSpecial": "🎃 Halloween-Spezial",
     "aiTranslated": "Story mit KI übersetzt · Kann Fehler enthalten",
     "timeLocked": {
-      "daily": "Morgen wieder verfügbar"
+      "daily": "Morgen wieder verfügbar",
+      "weekly": "Diese Woche fertig ✨"
     },
     "progress": "{{completed}} von {{total}} Amics",
     "allDone": "Alle Amics abgeschlossen ✓",
     "ctaContinue": "Weiterlesen →",
     "ctaStart": "Starten →",
     "listTitle": "Deine Amics",
+    "amicHint": "Die Amics bauen aufeinander auf. Schließe jedes ab, um das nächste freizuschalten.",
+    "amicHintSpecial": "Ein Amic ist ein interaktives Kapitel. Lies mit, denk mit, triff Entscheidungen. Schließe einen Amic ab, um den nächsten freizuschalten.",
     "loading": "Lade Amics…",
     "noChapters": "Keine Amics gefunden.",
     "currentLabel": "Aktuell",
@@ -468,18 +594,10 @@
   "amicDone": {
     "title": "Amic abgeschlossen ✓",
     "ctaNext": "Nächster Amic →",
-    "ctaOverview": "Zur Übersicht"
-  },
-  "survey": {
-    "amyAsks": "Amy fragt",
-    "question": "Ich habe eine Frage an dich — was denkst du bisher?",
-    "body": "3 Minuten, anonym. Deine Meinung hilft uns, Amy Surfwing besser zu machen.",
-    "cta": "Zur Umfrage →",
-    "snooze": "Nicht jetzt",
-    "betaKicker": "Beta-Feedback",
-    "betaQuestion": "📝 Was denkst du über Amy Surfwing?",
-    "betaBody": "3 Minuten, anonym.",
-    "betaDisclaimer": "Du wirst zu Microsoft Forms weitergeleitet – deine Antworten werden anonym gespeichert, wir erhalten keine persönlichen Daten. Teilnahme freiwillig."
+    "ctaOverview": "Zur Übersicht",
+    "installHint": "Du kannst Amy Surfwing als App auf deinem Handy speichern, dann findest du sie morgen direkt auf dem Startbildschirm. Das ist freiwillig, im Browser läuft alles genauso.",
+    "installHintLink": "Wie das geht →",
+    "installHintDismiss": "Hinweis schließen"
   },
   "beta": {
     "welcome": {

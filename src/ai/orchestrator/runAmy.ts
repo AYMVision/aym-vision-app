@@ -19,6 +19,7 @@ import { detectQuestionType } from '../core/amyQuestionType';
 import { getAnswerQuestionRelation } from '../core/answerRelation';
 import { extractKeyIdea } from '../core/extractKeyIdea';
 import { detectContentFlags, isCriticalSafety, isNormViolation } from '../core/contentFlags';
+import { isSafetyCheckActive } from '../../settings/safetyConsent';
 
 import type { AmyRunInput, AmyRunOutput } from './types';
 import { buildAmyReplyV2 } from '../reply/amyReplyV2';
@@ -70,8 +71,9 @@ export async function runAmy(input: AmyRunInput): Promise<AmyRunOutput> {
   const attemptCount = clampAttempt(input.attemptCount);
 
   // (0b) Sprache setzen (damit i18n / Phrases stimmen)
-  const lang: 'de' | 'en' =
-    String(input.language ?? 'de').toLowerCase().startsWith('en') ? 'en' : 'de';
+  const rawLang = String(input.language ?? 'de').toLowerCase();
+  const lang: 'de' | 'en' | 'it' =
+    rawLang.startsWith('en') ? 'en' : rawLang.startsWith('it') ? 'it' : 'de';
 
   if (i18n.language !== lang) {
     await i18n.changeLanguage(lang);
@@ -80,8 +82,22 @@ export async function runAmy(input: AmyRunInput): Promise<AmyRunOutput> {
   // (1) Safety + Norm Flags aus UserAnswer
   const contentFlags = detectContentFlags(userAnswer);
   const mlDisabled = isMlDisabledForSession();
-  const critical = isCriticalSafety(contentFlags);
+  const safetyActive = isSafetyCheckActive();
+  const critical = isCriticalSafety(contentFlags) && safetyActive;
   const norm = isNormViolation(contentFlags);
+
+  // Critical-Flags neutralisieren wenn keine Einwilligung — verhindert dass
+  // decideAmyFlowV2 / buildAmyReplyV2 Belastungs-Reaktionen auslösen
+  const effectiveFlags = safetyActive
+    ? contentFlags
+    : {
+        ...contentFlags,
+        selfHarm: false,
+        abuseByAdult: false,
+        eatingDisorder: false,
+        sexualContent: false,
+        violenceThreat: false,
+      };
 
   // (2) Globales Local-ML Gate (entscheidet nur: dürfen wir ML versuchen?)
   const settings = getSettingsSync();
@@ -145,7 +161,7 @@ export async function runAmy(input: AmyRunInput): Promise<AmyRunOutput> {
     label,
     attemptCount,
     questionType,
-    flags: contentFlags,
+    flags: effectiveFlags,
   });
 
   // i18n phrases einmal laden (inkl. Banks)
@@ -243,7 +259,7 @@ debugNotes.push(`tipTextHead=${tipText.slice(0,80)}`);
     tipRelation,
     keyIdea,
     questionText,
-    contentFlags,
+    contentFlags: effectiveFlags,
 
     rewrite: mirror ? { mirror } : undefined,
 

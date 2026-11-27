@@ -56,7 +56,7 @@ export default defineConfig(({ command }) => {
         },
         injectManifest: {
           maximumFileSizeToCacheInBytes: 4 * 1024 * 1024,
-          globPatterns: ['**/*.{js,css,html,ico,png,svg,woff2,pdf,md}'],
+          globPatterns: ['**/*.{js,css,html,ico,png,svg,woff2,md}'],
         },
       }),
     ],
@@ -74,6 +74,22 @@ export default defineConfig(({ command }) => {
           },
         },
       },
+    },
+
+    define: {
+      global: 'globalThis',
+    },
+    resolve: {
+      alias: {
+        buffer: 'buffer',
+        process: 'process/browser',
+        events: 'events',
+        util: 'util',
+        stream: 'stream-browserify',
+      },
+    },
+    optimizeDeps: {
+      include: ['buffer', 'process', 'events', 'util'],
     },
 
     // gut für wasm assets (lassen wir drin)

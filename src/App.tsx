@@ -1,4 +1,5 @@
-import { createContext, lazy, Suspense, useEffect, useRef } from 'react';
+import './polyfills';
+import { createContext, lazy, Suspense, useEffect, useRef, useState } from 'react';
 import { QueryClient, QueryClientProvider } from '@tanstack/react-query';
 import { HashRouter as Router, Routes, Route, useLocation, useParams } from 'react-router-dom';
 import type { Location } from 'react-router-dom';
@@ -10,6 +11,8 @@ export const BackgroundLocationContext = createContext<Location | null | undefin
 import { registerSW } from 'virtual:pwa-register';
 import { ProfileProvider } from './profile/useProfile';
 import { initSoundPlayer } from './common/soundPlayer';
+import { needsMigration, migrateToMultiProfile } from './profile/profileIndex';
+import { initIdentity } from './identity/useIdentity';
 
 initSoundPlayer();
 import { RewardFxProvider } from './progress/rewardFx';
@@ -18,6 +21,7 @@ import RouteI18nLoader from './i18n/RouteI18nLoader';
 import ScrollToHash from './common/utils.ts';
 import ModalShell from './components/ModalShell';
 import LandscapeOverlay from './components/LandscapeOverlay';
+import PwaUpdateBanner from './components/PwaUpdateBanner';
 import { clearAmicBadge } from './notifications/reminderService';
 
 // Eager — always needed immediately
@@ -37,6 +41,7 @@ const ForParents     = lazy(() => import('./pages/ForParents'));
 const Concept        = lazy(() => import('./pages/Concept'));
 const Privacy        = lazy(() => import('./pages/Privacy'));
 const Impressum      = lazy(() => import('./pages/Impressum'));
+const Lizenzen       = lazy(() => import('./pages/Lizenzen'));
 const FAQ            = lazy(() => import('./pages/FAQ'));
 const Cards          = lazy(() => import('./pages/Cards'));
 const CardDetail     = lazy(() => import('./pages/CardDetail'));
@@ -54,6 +59,23 @@ const StudioViewPage      = lazy(() => import('./pages/StudioViewPage'));
 const StudioStoriesPage   = lazy(() => import('./pages/StudioStoriesPage'));
 const StudioEducatorsPage = lazy(() => import('./pages/StudioEducatorsPage'));
 const SeasonFinale        = lazy(() => import('./pages/SeasonFinale'));
+const Zertifikat          = lazy(() => import('./pages/Zertifikat'));
+const ParentSetupWizard     = lazy(() => import('./pages/ParentSetupWizard'));
+const RedeemVoucher         = lazy(() => import('./shop/RedeemVoucher'));
+const StripePurchaseReturn  = lazy(() => import('./shop/StripePurchaseReturn'));
+const VoucherAdmin          = lazy(() => import('./pages/VoucherAdmin'));
+const TommiAward            = lazy(() => import('./pages/TommiAward'));
+const Weihnachten           = lazy(() => import('./pages/Weihnachten'));
+const Presse                = lazy(() => import('./pages/Presse'));
+const Agb                   = lazy(() => import('./pages/Agb'));
+const Widerruf              = lazy(() => import('./pages/Widerruf'));
+const Systemvoraussetzungen = lazy(() => import('./pages/Systemvoraussetzungen'));
+const Hilfe                 = lazy(() => import('./pages/Hilfe'));
+const CheckoutStaffel1      = lazy(() => import('./pages/CheckoutStaffel1'));
+const FuerSchulen           = lazy(() => import('./pages/FuerSchulen'));
+const SchoolSetupWizard     = lazy(() => import('./pages/SchoolSetupWizard'));
+const FuerOrganisationen    = lazy(() => import('./pages/FuerOrganisationen'));
+const Anfrage               = lazy(() => import('./pages/Anfrage'));
 const TestSettings   = import.meta.env.DEV ? lazy(() => import('./pages/TestSettings')) : null;
 const DevLab         = import.meta.env.DEV ? lazy(() => import('./pages/DevLab')) : null;
 
@@ -73,16 +95,101 @@ function StoryV02ChapterRoute() {
   return <StoryV02Page key={`${courseId}/${chapterId}`} />;
 }
 
+const COURSE_NAMES: Record<string, string> = {
+  's1e01': 'Episode 1',
+  's1e02': 'Episode 2',
+  's1e03': 'Episode 3',
+  's1e04': 'Episode 4',
+  's1e05': 'Episode 5',
+  'sp0e01': 'Halloween Story',
+};
+
+function getMatomoPageInfo(pathname: string): { title: string; url: string } {
+  const base = 'Amy Surfwing';
+  const origin = window.location.origin;
+
+  if (pathname === '/' || pathname === '/jury') return { title: `${base} – Start`, url: `${origin}/` };
+  if (pathname === '/stories') return { title: `${base} – Story-Übersicht`, url: `${origin}/stories` };
+  if (pathname === '/about') return { title: `${base} – Über uns`, url: `${origin}/about` };
+  if (pathname === '/profile') return { title: `${base} – Profil`, url: `${origin}/profile` };
+  if (pathname === '/avatar') return { title: `${base} – Avatar`, url: `${origin}/avatar` };
+  if (pathname === '/album') return { title: `${base} – Sticker-Album`, url: `${origin}/album` };
+  if (pathname === '/parents') return { title: `${base} – Für Eltern`, url: `${origin}/parents` };
+  if (pathname === '/parent-setup') return { title: `${base} – Verwaltungsbereich einrichten`, url: `${origin}/parent-setup` };
+  if (pathname === '/schule-einrichten') return { title: `${base} – Einrichtung für Schulen`, url: `${origin}/schule-einrichten` };
+  if (pathname === '/privacy') return { title: `${base} – Datenschutz`, url: `${origin}/privacy` };
+  if (pathname === '/impressum') return { title: `${base} – Impressum`, url: `${origin}/impressum` };
+  if (pathname === '/quellen') return { title: `${base} – Quellen & Lizenzen`, url: `${origin}/quellen` };
+  if (pathname === '/faq') return { title: `${base} – FAQ`, url: `${origin}/faq` };
+  if (pathname === '/concept') return { title: `${base} – Konzept`, url: `${origin}/concept` };
+  if (pathname === '/cards') return { title: `${base} – Freundebuch`, url: `${origin}/cards` };
+  if (pathname === '/lexikon') return { title: `${base} – Lexikon`, url: `${origin}/lexikon` };
+  if (pathname === '/newspaper') return { title: `${base} – Zeitung`, url: `${origin}/newspaper` };
+  if (pathname === '/season-finale/s1') return { title: `${base} – Staffel-Finale`, url: `${origin}/season-finale/s1` };
+  if (pathname === '/tommi-award') return { title: `${base} – Tommi Award`, url: `${origin}/tommi-award` };
+  if (pathname === '/presse') return { title: `${base} – Presse`, url: `${origin}/presse` };
+  if (pathname === '/agb') return { title: `${base} – Nutzungsbedingungen`, url: `${origin}/agb` };
+  if (pathname === '/widerruf') return { title: `${base} – Widerruf`, url: `${origin}/widerruf` };
+  if (pathname === '/systemvoraussetzungen') return { title: `${base} – Systemvoraussetzungen`, url: `${origin}/systemvoraussetzungen` };
+  if (pathname === '/hilfe') return { title: `${base} – Hilfe & Notfallkontakte`, url: `${origin}/hilfe` };
+  if (pathname === '/checkout/staffel-1') return { title: `${base} – Checkout Staffel 1`, url: `${origin}/checkout/staffel-1` };
+  if (pathname === '/fuer-schulen') return { title: `${base} – Für Schulen`, url: `${origin}/fuer-schulen` };
+  if (pathname === '/fuer-organisationen') return { title: `${base} – Für Organisationen`, url: `${origin}/fuer-organisationen` };
+  if (pathname === '/anfrage') return { title: `${base} – Anfrage`, url: `${origin}/anfrage` };
+  if (pathname === '/start') return { title: `${base} – Onboarding`, url: `${origin}/start` };
+
+  if (pathname.startsWith('/stories-v02/')) {
+    const parts = pathname.replace('/stories-v02/', '').split('/');
+    const courseId = parts[0] ?? '';
+    const chapterId = parts[1] ?? '';
+    const specialMatch = courseId.match(/^sp\d+e(\d+)/);
+    const episodeMatch = courseId.match(/^s\d+e(\d+)/);
+    const episodeLabel = specialMatch
+      ? `Special ${parseInt(specialMatch[1], 10)}`
+      : episodeMatch
+      ? `Episode ${parseInt(episodeMatch[1], 10)}`
+      : 'Episode';
+    const chapterMatch = chapterId.match(/^c(\d+)/);
+    const chapterLabel = chapterMatch ? `Kapitel ${parseInt(chapterMatch[1], 10)}` : null;
+    const urlEpisode = episodeLabel.toLowerCase().replace(' ', '-');
+    if (chapterLabel) {
+      return { title: `${base} – ${episodeLabel} / ${chapterLabel}`, url: `${origin}/stories-v02/${urlEpisode}/${chapterLabel.toLowerCase().replace(' ', '-')}` };
+    }
+    return { title: `${base} – ${episodeLabel}`, url: `${origin}/stories-v02/${urlEpisode}` };
+  }
+  if (pathname.startsWith('/newspaper/')) return { title: `${base} – Artikel`, url: `${origin}/newspaper/[artikel]` };
+  if (pathname.startsWith('/cards/')) return { title: `${base} – Freundebucheintrag`, url: `${origin}/cards/[eintrag]` };
+  if (pathname.startsWith('/diaries/')) return { title: `${base} – Tagebuch`, url: `${origin}/diaries/[eintrag]` };
+  if (pathname.startsWith('/studio/view/')) return { title: `${base} – Studio Vorschau`, url: `${origin}/studio/view/[geteilt]` };
+  if (pathname.startsWith('/studio')) return { title: `${base} – Studio`, url: `${origin}/studio` };
+  if (pathname.startsWith('/beta/')) return { title: `${base} – Beta-Zugang`, url: `${origin}/beta/[code]` };
+  if (pathname.startsWith('/transfer/')) return { title: `${base} – Spielstand übertragen`, url: `${origin}/transfer/[daten]` };
+  if (pathname.startsWith('/shop/')) return { title: `${base} – Shop`, url: `${origin}/shop` };
+
+  return { title: base, url: `${origin}/` };
+}
+
 function AppRoutes() {
   const location = useLocation();
   const state = location.state as { backgroundLocation?: Location } | null;
   const backgroundLocation = state?.backgroundLocation;
+
+  useEffect(() => {
+    const _paq = (window as any)._paq;
+    if (!_paq) return;
+    const { title, url } = getMatomoPageInfo(location.pathname);
+    document.title = title;
+    _paq.push(['setCustomUrl', url]);
+    _paq.push(['setDocumentTitle', title]);
+    _paq.push(['trackPageView']);
+  }, [location.pathname]);
 
   return (
     <BackgroundLocationContext.Provider value={backgroundLocation ?? null}>
     <Suspense fallback={null}>
       <Routes location={backgroundLocation || location}>
         <Route path="/" element={<Welcome />} />
+        <Route path="/jury" element={<Welcome />} />
         <Route path="/stories" element={<Stories />} />
         <Route path="/stories-v02/:courseId" element={<StoryEpisodeOverview />} />
         <Route path="/stories-v02/:courseId/:chapterId" element={<StoryV02ChapterRoute />} />
@@ -94,9 +201,11 @@ function AppRoutes() {
         <Route path="/adult-settings" element={<AdultSettings />} />
 
         <Route path="/parents" element={<ForParents />} />
+        <Route path="/parent-setup" element={<ParentSetupWizard />} />
         <Route path="/concept" element={<Concept />} />
         <Route path="/privacy" element={<Privacy />} />
         <Route path="/impressum" element={<Impressum />} />
+        <Route path="/quellen" element={<Lizenzen />} />
         <Route path="/faq" element={<FAQ />} />
 
         <Route path="/cards" element={<Cards />} />
@@ -120,6 +229,22 @@ function AppRoutes() {
         <Route path="/studio/stories" element={<StudioStoriesPage />} />
 
         <Route path="/season-finale/s1" element={<SeasonFinale />} />
+        <Route path="/zertifikat" element={<Zertifikat />} />
+        <Route path="/redeem-voucher" element={<RedeemVoucher />} />
+        <Route path="/shop/return" element={<StripePurchaseReturn />} />
+        <Route path="/voucher-admin" element={<VoucherAdmin />} />
+        <Route path="/tommi-award" element={<TommiAward />} />
+        <Route path="/weihnachten" element={<Weihnachten />} />
+        <Route path="/presse" element={<Presse />} />
+        <Route path="/agb" element={<Agb />} />
+        <Route path="/widerruf" element={<Widerruf />} />
+        <Route path="/systemvoraussetzungen" element={<Systemvoraussetzungen />} />
+        <Route path="/hilfe" element={<Hilfe />} />
+        <Route path="/checkout/staffel-1" element={<CheckoutStaffel1 />} />
+        <Route path="/fuer-schulen" element={<FuerSchulen />} />
+        <Route path="/schule-einrichten" element={<SchoolSetupWizard />} />
+        <Route path="/fuer-organisationen" element={<FuerOrganisationen />} />
+        <Route path="/anfrage" element={<Anfrage />} />
 
         {import.meta.env.DEV && TestSettings && (
           <Route path="/test-settings" element={<TestSettings />} />
@@ -181,8 +306,17 @@ function AppRoutes() {
 }
 
 
+// Einmalige Migration + Multi-Profil-Start: läuft synchron vor dem ersten Render.
+if (needsMigration()) {
+  migrateToMultiProfile();
+}
+
+// Keypair erzeugen oder laden — fire-and-forget, kein Render-Block.
+initIdentity();
+
 function App() {
   const updateSWRef = useRef<((reloadPage?: boolean) => Promise<void>) | null>(null);
+  const [needRefresh, setNeedRefresh] = useState(false);
 
   // Badge beim App-Öffnen löschen
   useEffect(() => { clearAmicBadge() }, [])
@@ -190,9 +324,7 @@ function App() {
   useEffect(() => {
     updateSWRef.current = registerSW({
       onNeedRefresh() {
-        // Neue Version sofort anwenden — kein Banner, kein User-Klick nötig.
-        // Stellt sicher dass Fixes (z.B. Challenge-Bug) alle Nutzer sofort erreichen.
-        updateSWRef.current?.(true);
+        setNeedRefresh(true);
       },
       onOfflineReady() {
         console.info('[PWA] App ist jetzt offline verfügbar.');
@@ -203,6 +335,12 @@ function App() {
   return (
     <QueryClientProvider client={queryClient}>
       <LandscapeOverlay />
+      {needRefresh && (
+        <PwaUpdateBanner
+          onUpdate={() => { updateSWRef.current?.(true); setNeedRefresh(false); }}
+          onDismiss={() => setNeedRefresh(false)}
+        />
+      )}
       <ProfileProvider>
         <RewardFxProvider>
           <Router>

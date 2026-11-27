@@ -9,6 +9,9 @@ export type Entitlements = {
   paywallOnlyEpisodes?: string[];   // bypasses paywall only for specific episodes, daily pacing stays
 };
 
+// Specials that bypass all gates for every user — no purchase needed.
+const FREE_COURSES = new Set<string>();
+
 const ENTITLEMENTS_KEY = 'aym-entitlements';
 
 function todayKeyLocal(): string {
@@ -87,6 +90,7 @@ export function setUnlockAllEpisodes(active: boolean) {
 /** Full bypass — paywall AND daily gate */
 export function shouldBypassAll(courseId?: string): boolean {
   return (
+    FREE_COURSES.has(courseId ?? '') ||
     isBypassAllActive() ||
     isBypassUntilActive() ||
     isEpisodeUnlockedByEntitlement(courseId) ||
@@ -100,6 +104,15 @@ export function isEpisodePaywallOnlyUnlocked(courseId?: string): boolean {
   return (e.paywallOnlyEpisodes ?? []).includes(courseId);
 }
 
+/** Returns true if the season containing this episode is owned (e.g. 's1' unlocks 's1e01'). */
+export function isParentSeasonUnlocked(courseId?: string): boolean {
+  if (!courseId) return false;
+  const season = courseId.match(/^(s\d+)/)?.[1];
+  if (!season) return false;
+  const e = getEntitlements();
+  return (e.paywallOnlyEpisodes ?? []).includes(season);
+}
+
 export function unlockEpisodePaywallOnly(courseId: string) {
   const normalized = courseId.trim();
   if (!normalized) return;
@@ -111,7 +124,12 @@ export function unlockEpisodePaywallOnly(courseId: string) {
 
 /** Paywall bypass only — daily pacing stays intact */
 export function shouldBypassPaywall(courseId?: string): boolean {
-  return shouldBypassAll(courseId) || isAllEpisodesUnlocked() || isEpisodePaywallOnlyUnlocked(courseId);
+  return (
+    shouldBypassAll(courseId) ||
+    isAllEpisodesUnlocked() ||
+    isEpisodePaywallOnlyUnlocked(courseId) ||
+    isParentSeasonUnlocked(courseId)
+  );
 }
 
 export function setBypassAll(active: boolean) {

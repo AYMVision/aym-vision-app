@@ -3,7 +3,7 @@ import { useCallback, useEffect, useMemo, useState } from 'react';
 import type { TFunction } from 'i18next';
 import Layout from '../components/Layout';
 import { useProfile } from '../profile/useProfile';
-import { CONTENT_INDEX } from '../content/contentIndex';
+import { CONTENT_INDEX, SPECIALS_INDEX } from '../content/contentIndex';
 import { loadSeenStickers, markStickerSeen } from '../progress/stickerSeen';
 import { assetUrl } from '../common/assetUrl';
 import { useTranslation } from 'react-i18next';
@@ -168,19 +168,20 @@ function ThemeRow({
             </div>
             <div className="text-xs text-slate-500">
               {tStickers('album.collected', {
-                defaultValue: '{{count}} von 3 Stickern gesammelt',
+                defaultValue: '{{count}} von {{total}} Stickern gesammelt',
                 count: earnedCount,
+                total: sorted.length,
               })}
             </div>
           </div>
         </div>
 
         <div className="px-2.5 py-1 rounded-full bg-white border border-slate-100 text-[11px] font-bold text-slate-500 shrink-0">
-          {earnedCount}/3
+          {earnedCount}/{sorted.length}
         </div>
       </div>
 
-      <div className="flex items-center justify-between gap-3 sm:gap-4 mb-4">
+      <div className="grid grid-cols-3 gap-3 sm:gap-4 mb-4">
         {sorted.map((s) => {
           const earned = themePoints >= (s.themeThreshold ?? Number.POSITIVE_INFINITY);
           const isNew = earned && !seen[s.id];
@@ -254,10 +255,10 @@ function ThemeStickerCircle({
   const title = stickerTitle(t, sticker);
 
   return (
-    <div className="relative flex-1 max-w-[150px]" title={title}>
+    <div className="relative w-full" title={title}>
       <div
         className={[
-          'relative aspect-square rounded-3xl border overflow-hidden flex items-center justify-center shadow-sm transition-all duration-300',
+          'relative h-24 sm:h-28 rounded-3xl border overflow-hidden flex items-center justify-center shadow-sm transition-all duration-300',
           earned
             ? 'border-teal-200 bg-white'
             : 'border-slate-200 bg-slate-100',
@@ -267,9 +268,9 @@ function ThemeStickerCircle({
           <SmartImage
             alt={title}
             className={[
-              'w-full h-full object-contain p-0 sm:p-0.5 transition duration-700',
-              earned ? 'opacity-100' : 'opacity-[0.16] grayscale',
-              isNew && !reveal ? 'scale-75 opacity-60' : '',
+              'w-full h-full object-contain transition duration-700',
+              earned ? 'opacity-100 scale-[1.4]' : 'opacity-[0.16] grayscale scale-[1.4]',
+              isNew && !reveal ? '!scale-75 opacity-60' : '',
               isNew && reveal ? 'animate-[pop_700ms_cubic-bezier(0.2,1,0.2,1)]' : '',
             ].join(' ')}
             avif={candidates.avif}
@@ -366,14 +367,14 @@ export default function StickerAlbum() {
   }, []);
 
   const seasons = useMemo(() =>
-    CONTENT_INDEX.map((s) => ({
+    [...CONTENT_INDEX, ...SPECIALS_INDEX].map((s) => ({
       seasonId: s.seasonId,
       title: s.seasonTitle,
       img: s.badgeImage ?? '',
     })), []);
 
   const allEpisodes = useMemo(() => {
-    return CONTENT_INDEX.flatMap((s) =>
+    return [...CONTENT_INDEX, ...SPECIALS_INDEX].flatMap((s) =>
       s.episodes.map((e) => ({
         seasonId: e.seasonId,
         episodeId: e.episodeId,
@@ -389,7 +390,7 @@ export default function StickerAlbum() {
   }, [seasonId, seasons]);
 
   const seasonEpisodes = useMemo(() => {
-    const season = CONTENT_INDEX.find((s) => s.seasonId === seasonId);
+    const season = [...CONTENT_INDEX, ...SPECIALS_INDEX].find((s) => s.seasonId === seasonId);
     if (!season) return [];
     return season.episodes.map((e) => ({
       seasonId: e.seasonId,
@@ -423,6 +424,15 @@ export default function StickerAlbum() {
           / seasonEpisodes.length) * 100
       )
     : 0;
+
+  const unseenSeasonIds = useMemo(() => {
+    const ids = new Set<string>();
+    for (const e of allEpisodes) {
+      const k = episodeKey(e.seasonId, e.episodeId);
+      if (earnedStickers[k] && !seen[k]) ids.add(e.seasonId);
+    }
+    return ids;
+  }, [allEpisodes, earnedStickers, seen]);
 
   return (
     <Layout hideFooter backPath={backTo}>
@@ -475,13 +485,16 @@ export default function StickerAlbum() {
                 type="button"
                 onClick={() => setSeasonId(s.seasonId)}
                 className={[
-                  'px-3 py-1.5 rounded-xl text-xs font-semibold border transition',
+                  'relative px-3 py-1.5 rounded-xl text-xs font-semibold border transition',
                   s.seasonId === seasonId
                     ? 'bg-slate-900 text-white border-slate-900'
                     : 'bg-white text-slate-700 border-slate-200 hover:border-slate-300',
                 ].join(' ')}
               >
                 {s.title}
+                {unseenSeasonIds.has(s.seasonId) && (
+                  <span className="absolute -top-1 -right-1 w-2.5 h-2.5 rounded-full bg-emerald-400 border-2 border-white" />
+                )}
               </button>
             ))}
           </div>

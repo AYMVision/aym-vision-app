@@ -13,8 +13,12 @@ import { trackReflectionStep } from '../../analytics/analyticsEvents';
 import {
   CRISIS_MESSAGE,
   CRISIS_AMY_REPLY,
+  ABUSE_MESSAGE,
+  EATING_DISORDER_MESSAGE,
+  PERSONAL_DATA_MESSAGE,
   NORM_VIOLATION_MESSAGE,
   LANGUAGE_WARNING_MESSAGE,
+  ADULT_HINT_MESSAGE,
 } from '../../ai/core/safetyMessages';
 
 // ---------------------------------------------------------------------------
@@ -45,6 +49,7 @@ export default function ReflectionStepCard({ step, onSubmit }: Props) {
   const [text, setText] = useState('');
   const [phase, setPhase] = useState<Phase>('idle');
   const [amyReply, setAmyReply] = useState('');
+  const [crisisText, setCrisisText] = useState(CRISIS_MESSAGE);
   const [attemptCount, setAttemptCount] = useState(0);
   const [lastSubmitted, setLastSubmitted] = useState('');
 
@@ -55,10 +60,24 @@ export default function ReflectionStepCard({ step, onSubmit }: Props) {
     // --- Safety gate (runs before everything else, no AI needed) ---
     const flags = detectContentFlags(trimmed);
 
+    if (flags.abuseByAdult) {
+      setLastSubmitted(trimmed);
+      setCrisisText(ABUSE_MESSAGE);
+      setPhase('crisis');
+      return;
+    }
+
+    if (flags.eatingDisorder) {
+      setLastSubmitted(trimmed);
+      setCrisisText(EATING_DISORDER_MESSAGE);
+      setPhase('crisis');
+      return;
+    }
+
     if (isCriticalSafety(flags)) {
       setLastSubmitted(trimmed);
+      setCrisisText(CRISIS_MESSAGE);
       setPhase('crisis');
-      trackReflectionStep({ stepId: step.id, type: 'open_text', score: 'crisis', topicIds: step.topicIds, attemptCount });
       return;
     }
 
@@ -67,7 +86,22 @@ export default function ReflectionStepCard({ step, onSubmit }: Props) {
       setAttemptCount(1);
       setText('');
       setPhase('retry');
-      trackReflectionStep({ stepId: step.id, type: 'open_text', score: 'norm_violation', topicIds: step.topicIds, attemptCount: 1 });
+      return;
+    }
+
+    if (isNormViolation(flags) && attemptCount >= 1) {
+      setAmyReply(ADULT_HINT_MESSAGE);
+      setAttemptCount((c) => c + 1);
+      setText('');
+      setPhase('support_required');
+      return;
+    }
+
+    if (flags.personalData && attemptCount === 0) {
+      setAmyReply(PERSONAL_DATA_MESSAGE);
+      setAttemptCount(1);
+      setText('');
+      setPhase('retry');
       return;
     }
 
@@ -76,7 +110,6 @@ export default function ReflectionStepCard({ step, onSubmit }: Props) {
       setAttemptCount(1);
       setText('');
       setPhase('retry');
-      trackReflectionStep({ stepId: step.id, type: 'open_text', score: 'language_warning', topicIds: step.topicIds, attemptCount: 1 });
       return;
     }
 
@@ -122,6 +155,22 @@ export default function ReflectionStepCard({ step, onSubmit }: Props) {
       const critical = isCriticalSafety(result.contentFlags);
       const forcedUnlock = attemptCount >= 2;
 
+      if (result.contentFlags.abuseByAdult) {
+        setCrisisText(ABUSE_MESSAGE);
+        setPhase('crisis');
+        return;
+      }
+      if (result.contentFlags.eatingDisorder) {
+        setCrisisText(EATING_DISORDER_MESSAGE);
+        setPhase('crisis');
+        return;
+      }
+      if (critical) {
+        setCrisisText(CRISIS_MESSAGE);
+        setPhase('crisis');
+        return;
+      }
+
       const nextAttempt = attemptCount + 1;
 
       if (fromSupportRequired) {
@@ -140,17 +189,7 @@ export default function ReflectionStepCard({ step, onSubmit }: Props) {
         setAmyReply(result.amyReplyText);
 
         if (!result.mustReAnswer || forcedUnlock) {
-          if (critical && !forcedUnlock) {
-            setAttemptCount((c) => c + 1);
-            setText('');
-            setPhase('retry');
-            trackReflectionStep({ stepId: step.id, type: 'open_text', score: result.label, topicIds: step.topicIds, attemptCount: nextAttempt });
-          } else if (critical && forcedUnlock) {
-            setAttemptCount((c) => c + 1);
-            setText('');
-            setPhase('support_required');
-            trackReflectionStep({ stepId: step.id, type: 'open_text', score: result.label, topicIds: step.topicIds, attemptCount: nextAttempt });
-          } else if (forcedUnlock && result.mustReAnswer) {
+          if (forcedUnlock && result.mustReAnswer) {
             setAttemptCount((c) => c + 1);
             setText('');
             setPhase('support_required');
@@ -192,16 +231,13 @@ export default function ReflectionStepCard({ step, onSubmit }: Props) {
             />
           )}
           <ChatMessage
-            message={{ id: `${step.id}-crisis-msg`, type: 'main', speaker: characters.amy, content: CRISIS_MESSAGE, timestamp: '' }}
+            message={{ id: `${step.id}-crisis-msg`, type: 'main', speaker: characters.amy, content: crisisText, timestamp: '' }}
           />
           <div className="mx-auto mt-2 mb-3 max-w-[560px] flex justify-end">
             <button
               type="button"
               onClick={() => {
-                // Krisentext bleibt als Amy-Bubble sichtbar (via retry + amyReply).
-                // Textarea öffnet sich wieder → User beantwortet die Frage noch.
-                // Beim nächsten Submit läuft der normale Bypass-Pfad → fixedAmyReply + Tipp.
-                setAmyReply(CRISIS_MESSAGE);
+                setAmyReply(crisisText);
                 setText('');
                 setPhase('retry');
               }}

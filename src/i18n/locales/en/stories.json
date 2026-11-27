@@ -25,12 +25,33 @@
       }
     }
   },
+  "challenge": {
+    "label": "Challenge",
+    "question": "Are you up for the challenge?",
+    "skip": "Maybe later",
+    "accept": "🌱 I'll give it a try!",
+    "reactionAccept": "🌱 Great! You'll find it in your profile anytime.",
+    "reactionSkip": "😊 No problem! You'll find it in your profile when you feel like it."
+  },
   "multiSelect": {
     "completed": {
       "selectedTitle": "Your selection",
       "missedCorrectTitle": "This also fits 👍",
+      "missedCorrectNone": "This would have worked 👆",
+      "missedCorrectSome": "These would also have worked 👍",
       "incorrectLabel": "This doesn’t fit so well here 🤔"
     }
+  },
+  "item": {
+    "singleHint": "Select one answer.",
+    "multiHint": "Multiple answers can be correct.",
+    "submit": "Submit",
+    "selectionCount": "{{count}} of {{max}} selected"
+  },
+  "input": {
+    "placeholder": "What would you like to write…",
+    "placeholderChatName": "Your chat name",
+    "crisisRead": "I've read it →"
   },
   "common": {
     "gotIt": "Got it",
@@ -103,7 +124,7 @@
   },
   "start": {
     "kicker": "Start now",
-    "title": "One week free",
+    "title": "Try it for free",
     "label": "New for you",
     "hint": "No sign-up needed – just get started.",
     "cta": "Start now →"
@@ -165,12 +186,14 @@
     "cta": "Have fun with Amy Surfwing! 💬🦉"
   },
   "list": {
-    "kicker": "Season 1",
-    "title": "Doppelklick",
+    "kicker": "",
+    "title": "Season 1",
     "description": "Yasmin types. Carlos forwards it. Finn is offline — again, not really. And a sticker nobody should have sent is now all over school. What started as a joke becomes a real test for the whole class — friendships, trust, and what actually matters. You’re right in the middle of it.",
     "lead": "One tap and you’re right in the adventure.",
     "searchPlaceholder": "Search story…",
-    "seasonBadge": "Season 1 · Doppelklick"
+    "seasonBadge": "Season 1",
+    "voucherHint": "Got a Season Code? Unlock now",
+    "owned": "Season 1 activated · A new chapter every day"
   },
   "trust": {
     "kicker": "Thinking space",
@@ -251,7 +274,7 @@
     "title_optionA": "📝 Short survey",
     "description_optionA": "Tell us how you liked the story – anonymously and in just a few minutes.",
     "noticeTitle": "Note",
-    "noticeBody": "You will be redirected to an external form (Microsoft Forms). The provider’s privacy policy applies.",
+    "noticeBody": "You will be redirected to an external form. The provider’s privacy policy applies.",
     "cta": "Go to survey →",
     "title_optionB": "📝 Survey: Your opinion matters!",
     "description_optionB": "Tell us how you liked the story – the survey is anonymous and only takes a few minutes.",
@@ -272,29 +295,46 @@
       "description": "The chat never sleeps. One person can’t keep up anymore. Who decides when it stops – the phone or us?"
     },
     "s1e04": {
-      "title": "S1 E04",
-      "description": "..."
+      "title": "Trouble at the Skatepark",
+      "description": "A missing sports bag stirs up rumours. Between quick judgements and misunderstandings, the whole class is put to the test."
     },
     "s1e05": {
       "title": "Wolf in the Chat",
       "description": "A small prank turns into big chaos. Friendships are put to the test – can they survive?"
     },
     "s1e07": {
-      "title": "S1 E07",
+      "title": "E07",
       "description": "..."
     },
     "s1e08": {
-      "title": "S1 E08",
+      "title": "E08",
       "description": "..."
     },
     "s1e09": {
-      "title": "S1 E09",
+      "title": "E09",
       "description": "..."
     },
     "s1e10": {
-      "title": "S1 E10",
+      "title": "E10",
       "description": "..."
+    },
+    "sp0e01": {
+      "title": "Voices in the Net",
+      "description": "An unknown number, a familiar voice and secrets nobody should know. When it becomes too much for Lisa, Carlos and Aylin, the hunt for the digital ghost begins."
     }
+  },
+  "sp0e01": {
+    "c01": {
+      "input": {
+        "halloween": "How about you?"
+      }
+    }
+  },
+  "special": {
+    "kicker": "🎃 Halloween Special · Free · 5 Amics · ~5 min each",
+    "moreBtn": "Read more ↓",
+    "lessBtn": "Show less ↑",
+    "cta": "Play now →"
   },
   "chatSwitch": {
     "participants": "Participants:",
@@ -331,7 +371,11 @@
   "gate": {
     "nextTomorrowTitle": "You’re done for today ✨",
     "nextTomorrowBody": "The next Amic is waiting for you tomorrow. Until then, you can browse the school newspaper.",
-    "toNewspaper": "Go to the school newspaper →"
+    "toNewspaper": "Go to the school newspaper →",
+    "paywallCardTitle": "Chapter 4 is waiting for you! 🦉",
+    "paywallBody": "Your parents can unlock the next chapters for you.",
+    "paywallCtaParent": "Open admin area →",
+    "paywallCtaBack": "Back to overview"
   },
   "measurement": {
     "dimensions": {
@@ -437,7 +481,8 @@
   },
   "overview": {
     "back": "All Stories",
-    "season": "Season 1 · Doppelklick",
+    "season": "Season 1",
+    "seasonSpecial": "🎃 Halloween Special",
     "aiTranslated": "Story translated with AI · May contain errors",
     "timeLocked": {
       "daily": "Available again tomorrow"
@@ -447,6 +492,8 @@
     "ctaContinue": "Continue →",
     "ctaStart": "Start →",
     "listTitle": "Your Amics",
+    "amicHint": "The Amics build on each other – complete each one to unlock the next.",
+    "amicHintSpecial": "🎃 An Amic is an interactive chapter of the Halloween chat story — read along, think along, make decisions. Complete each Amic to unlock the next chapter.",
     "loading": "Loading Amics…",
     "noChapters": "No Amics found.",
     "currentLabel": "Current",
@@ -455,7 +502,10 @@
   "amicDone": {
     "title": "Amic completed ✓",
     "ctaNext": "Next Amic →",
-    "ctaOverview": "Overview"
+    "ctaOverview": "Overview",
+    "installHint": "You can save Amy Surfwing as an app on your phone — then you'll find it right on your home screen tomorrow. This is optional; everything works the same in the browser.",
+    "installHintLink": "How to do it →",
+    "installHintDismiss": "Dismiss hint"
   },
   "survey": {
     "amyAsks": "Amy asks",
@@ -466,7 +516,7 @@
     "betaKicker": "Beta Feedback",
     "betaQuestion": "📝 What do you think of Amy Surfwing?",
     "betaBody": "3 minutes, anonymous.",
-    "betaDisclaimer": "You'll be redirected to Microsoft Forms – your answers are stored anonymously, we receive no personal data. Participation is voluntary."
+    "betaDisclaimer": "You'll be redirected to an external form – your answers are stored anonymously, we receive no personal data. Participation is voluntary."
   },
   "beta": {
     "welcome": {

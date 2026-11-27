@@ -6,13 +6,20 @@ import { useParams, useNavigate, Link } from 'react-router-dom';
 import { useTranslation } from 'react-i18next';
 import Layout from '../components/Layout';
 import { getEpisodeMetaByCourseId } from '../content/contentIndex';
+import { formatAvailableUntil } from '../common/adventDates';
 import { getPlayableEpisodeV02 } from '../story-v02/content/getPlayableEpisodeV02';
 import { hasCompletedChapter, getCompletedChapterCount } from '../progress/storyProgress';
 import { getHighestPlayableChapterIndex0 } from '../gating/storyGateHelpers';
 import { shouldBypassAll } from '../gating/entitlements';
+import { shouldSkipOnboarding } from '../common/firstRun';
 import { canStartNextNewChapterToday } from '../gating/gateEngine';
 import type { StoryChapterV02 } from '../story-v02/types/storyTypes';
 import { assetUrl } from '../common/assetUrl';
+import { useProfile } from '../profile/useProfile';
+import { loadProfilesIndex } from '../profile/profileIndex';
+import { getActiveProfileId } from '../profile/profileStorage';
+import AvatarLookCircle from '../components/AvatarLookCircle';
+import ProfileSwitcherModal from '../components/ProfileSwitcherModal';
 
 type Lang = 'de' | 'en';
 
@@ -22,7 +29,8 @@ function chapterStatus(
   chapter: StoryChapterV02,
   courseId: string,
   highestPlayable: number,
-  timeGateAllowed: boolean
+  timeGateAllowed: boolean,
+  bypass = false,
 ): ChapterStatus {
   const done = hasCompletedChapter(courseId, chapter.chapterIndex0);
   if (done) return 'completed';
@@ -32,7 +40,7 @@ function chapterStatus(
     }
     return 'available';
   }
-  return 'locked';
+  return bypass ? 'available' : 'locked';
 }
 
 function StatusIcon({ status }: { status: ChapterStatus }) {
@@ -90,6 +98,25 @@ export default function StoryEpisodeOverview() {
   const { t, i18n } = useTranslation('stories');
   const lang: Lang = (i18n.resolvedLanguage ?? i18n.language).startsWith('en') ? 'en' : 'de';
 
+  // "Wer spielt?" — einmal pro Session bei Mehrfachprofilen
+  const { profile } = useProfile();
+  const [showWhoPlays, setShowWhoPlays] = useState(() => {
+    if (loadProfilesIndex().length <= 1) return false;
+    return !sessionStorage.getItem('aym_who_plays_confirmed');
+  });
+  const [showSwitcher, setShowSwitcher] = useState(false);
+
+  // Aktuelles aktives Profil — wird bei jedem Re-render (nach reloadProfile) neu gelesen
+  const activeProfileId = getActiveProfileId();
+  const activeProfileMeta = loadProfilesIndex().find((p) => p.id === activeProfileId) ?? null;
+  const overlayAvatarId = activeProfileMeta?.avatarBaseId ?? profile.avatarBaseId ?? 'kid_01';
+  const overlayName = activeProfileMeta?.displayName ?? profile.chatName ?? 'du';
+
+  function handleConfirmProfile() {
+    sessionStorage.setItem('aym_who_plays_confirmed', '1');
+    setShowWhoPlays(false);
+  }
+
   const episodeMeta = courseId ? getEpisodeMetaByCourseId(courseId) : null;
   const [chapters, setChapters] = useState<StoryChapterV02[] | null>(null);
 
@@ -99,6 +126,11 @@ export default function StoryEpisodeOverview() {
 setChapters(ep?.chapters ?? []);
     });
   }, [courseId, lang]);
+
+  if (!shouldSkipOnboarding() && !episodeMeta?.isFreeSpecial) {
+    navigate('/start', { replace: true });
+    return null;
+  }
 
   if (!courseId || !episodeMeta) {
     return (
@@ -110,10 +142,11 @@ setChapters(ep?.chapters ?? []);
 
   const bypass = shouldBypassAll(courseId);
   const highestPlayable = bypass
-    ? (chapters?.length ?? 0) - 1
+    ? getCompletedChapterCount(courseId)
     : getHighestPlayableChapterIndex0(courseId);
 
-  const timeGate = bypass
+  const freeSpecial = episodeMeta?.isFreeSpecial ?? false;
+  const timeGate = (bypass || freeSpecial)
     ? { allowed: true as const, reason: 'ok' as const, mode: 'bypass' as const }
     : canStartNextNewChapterToday();
   const timeGateAllowed = timeGate.allowed;
@@ -123,14 +156,15 @@ setChapters(ep?.chapters ?? []);
 
   // Aktueller / nächster Amic für den Haupt-CTA
   const currentChapter = chapters?.find(
-    (c) => chapterStatus(c, courseId, highestPlayable, timeGateAllowed) === 'current'
+    (c) => chapterStatus(c, courseId, highestPlayable, timeGateAllowed, bypass) === 'current'
   ) ?? null;
 
   const allDone = completedCount >= totalCount;
 
   function handleAmicClick(chapter: StoryChapterV02) {
-    const s = chapterStatus(chapter, courseId!, highestPlayable, timeGateAllowed);
+    const s = chapterStatus(chapter, courseId!, highestPlayable, timeGateAllowed, bypass);
     if (s === 'locked' || s === 'time-locked') return;
+    if (!shouldSkipOnboarding() && !episodeMeta?.isFreeSpecial) { navigate('/start'); return; }
     navigate(`/stories-v02/${courseId}/${chapter.id}`);
   }
 
@@ -158,16 +192,31 @@ setChapters(ep?.chapters ?? []);
               src={assetUrl(episodeMeta.coverImage)}
               alt={t(episodeMeta.titleKey)}
               className="w-full h-full object-cover"
+              style={episodeMeta.coverObjectPosition ? { objectPosition: episodeMeta.coverObjectPosition } : undefined}
               loading="eager"
             />
             <div className="absolute inset-0 bg-gradient-to-t from-black/20 to-transparent" />
+            <img
+              src={assetUrl('media/ui/LABEL_AI_black_transparent.png')}
+              alt=""
+              aria-hidden
+              className="absolute bottom-2 right-2 w-8 opacity-35 pointer-events-none select-none"
+              style={{ filter: 'drop-shadow(0 0 3px white)' }}
+            />
             <div className="absolute bottom-0 left-0 p-4">
               <div className="text-xs font-semibold text-white/80 mb-0.5">
-                {t('overview.season', { defaultValue: 'Staffel 1' })}
+                {freeSpecial
+                  ? t(`episodes.${episodeMeta?.courseId}.kicker`, { defaultValue: t('overview.seasonSpecial', { defaultValue: '🎃 Halloween-Spezial' }) })
+                  : t('overview.season', { defaultValue: 'Doppelklick' })}
               </div>
               <h1 className="text-lg sm:text-xl font-extrabold text-white leading-snug">
                 {t(episodeMeta.titleKey)}
               </h1>
+              {episodeMeta.availableUntil && (
+                <div className="mt-1 inline-block text-[10px] font-semibold text-white/80 bg-black/30 rounded-full px-2 py-0.5">
+                  Verfügbar bis {formatAvailableUntil(episodeMeta.availableUntil)}
+                </div>
+              )}
             </div>
           </div>
 
@@ -188,17 +237,25 @@ setChapters(ep?.chapters ?? []);
                   style={{ width: `${Math.round((completedCount / Math.max(1, totalCount)) * 100)}%` }}
                 />
               </div>
+              {episodeMeta.minAge && (
+                <div className="mt-1 text-[13px] text-slate-400">ab {episodeMeta.minAge} Jahren</div>
+              )}
             </div>
 
             {!allDone && !timeGateAllowed && !currentChapter && (
-              <div className="shrink-0 text-xs font-semibold text-amber-700 bg-amber-50 border border-amber-200 rounded-2xl px-3 py-2 text-right leading-snug">
-                {t('overview.timeLocked.daily', { defaultValue: 'Morgen wieder verfügbar' })}
+              <div className="shrink-0 text-[11px] font-semibold text-amber-700 bg-amber-50 border border-amber-200 rounded-xl px-2 py-1 text-right leading-snug">
+                {timeGate.allowed === false && timeGate.reason === 'weekly_limit'
+                  ? t('overview.timeLocked.weekly', { defaultValue: 'Diese Woche fertig ✨' })
+                  : t('overview.timeLocked.daily', { defaultValue: 'Morgen wieder verfügbar' })}
               </div>
             )}
             {currentChapter && !allDone && (
               <button
                 type="button"
-                onClick={() => navigate(`/stories-v02/${courseId}/${currentChapter.id}`)}
+                onClick={() => {
+                  if (!shouldSkipOnboarding() && !episodeMeta?.isFreeSpecial) { navigate('/start'); return; }
+                  navigate(`/stories-v02/${courseId}/${currentChapter.id}`);
+                }}
                 className="shrink-0 inline-flex items-center gap-1.5 rounded-2xl px-4 py-2.5 font-semibold bg-[var(--color-teal-600)] text-white hover:bg-[var(--color-teal-700)] transition-colors text-sm"
               >
                 {completedCount > 0
@@ -206,6 +263,9 @@ setChapters(ep?.chapters ?? []);
                   : t('overview.ctaStart', { defaultValue: 'Starten →' })}
               </button>
             )}
+          </div>
+          <div className="px-4 pb-3">
+            <p className="text-[11px] text-slate-400 italic">{t('fictional', { ns: 'common' })}</p>
           </div>
         </section>
 
@@ -215,6 +275,13 @@ setChapters(ep?.chapters ?? []);
             <h2 className="text-sm font-semibold text-[var(--color-teal-900)]">
               {t('overview.listTitle', { defaultValue: 'Deine Amics' })}
             </h2>
+            {completedCount === 0 && !bypass && (
+              <p className="mt-1 text-xs text-slate-400 leading-snug">
+                {freeSpecial
+                  ? t('overview.amicHintSpecial', { defaultValue: '🎃 Ein Amic ist ein interaktives Kapitel. Lies mit, denk mit, triff Entscheidungen. Schließe jeden Amic ab, um das nächste Kapitel freizuschalten.' })
+                  : t('overview.amicHint', { defaultValue: 'Die Amics bauen aufeinander auf – schließe jedes ab, um das nächste freizuschalten.' })}
+              </p>
+            )}
           </div>
 
           {chapters === null ? (
@@ -228,7 +295,7 @@ setChapters(ep?.chapters ?? []);
             </div>
           ) : (
             chapters.map((chapter) => {
-              const status = chapterStatus(chapter, courseId, highestPlayable, timeGateAllowed);
+              const status = chapterStatus(chapter, courseId, highestPlayable, timeGateAllowed, bypass);
               const isClickable = status !== 'locked' && status !== 'time-locked';
               const isCurrent = status === 'current';
               const isTimeLocked = status === 'time-locked';
@@ -267,7 +334,9 @@ setChapters(ep?.chapters ?? []);
                     )}
                     {isTimeLocked && (
                       <div className="text-xs text-amber-600 font-medium mt-0.5">
-                        {t('overview.timeLocked.daily', { defaultValue: 'Morgen wieder verfügbar' })}
+                        {timeGate.allowed === false && timeGate.reason === 'weekly_limit'
+                          ? t('overview.timeLocked.weekly', { defaultValue: 'Diese Woche fertig ✨' })
+                          : t('overview.timeLocked.daily', { defaultValue: 'Morgen wieder verfügbar' })}
                       </div>
                     )}
                   </div>
@@ -281,6 +350,54 @@ setChapters(ep?.chapters ?? []);
         </section>
 
       </div>
+
+      {/* "Wer spielt?" — Bottom-Sheet bei Mehrfachprofilen, einmal pro Session */}
+      {showWhoPlays && (
+        <>
+          <div className="fixed inset-0 z-40 bg-black/40" />
+          <div className="fixed inset-x-0 bottom-0 z-50 flex justify-center">
+            <div className="w-full max-w-md bg-white rounded-t-3xl px-5 pt-5 pb-10 shadow-2xl">
+              <div className="w-10 h-1 bg-slate-200 rounded-full mx-auto mb-5" />
+              <div className="text-center space-y-4">
+                <AvatarLookCircle
+                  avatarBaseId={overlayAvatarId}
+                  size={72}
+                  alt={overlayName}
+                  className="mx-auto"
+                />
+                <div>
+                  <div className="text-lg font-bold text-slate-900">
+                    Spielst du als {overlayName}?
+                  </div>
+                  <div className="text-sm text-slate-500 mt-1">
+                    Tippe auf "Ja" oder wechsle dein Profil.
+                  </div>
+                </div>
+                <button
+                  type="button"
+                  onClick={handleConfirmProfile}
+                  className="w-full rounded-2xl bg-[var(--color-teal-600)] px-4 py-3 text-sm font-semibold text-white hover:bg-[var(--color-teal-700)] transition-colors"
+                >
+                  Ja, los! →
+                </button>
+                <button
+                  type="button"
+                  onClick={() => setShowSwitcher(true)}
+                  className="w-full rounded-2xl border border-slate-200 bg-white px-4 py-3 text-sm font-semibold text-slate-600 hover:bg-slate-50 transition-colors"
+                >
+                  Jemand anderes
+                </button>
+              </div>
+            </div>
+          </div>
+          {showSwitcher && (
+            <ProfileSwitcherModal
+              onClose={() => setShowSwitcher(false)}
+              onSwitched={() => setShowSwitcher(false)}
+            />
+          )}
+        </>
+      )}
     </Layout>
   );
 }

@@ -3,6 +3,10 @@ import i18n, { type Resource } from 'i18next';
 import { initReactI18next } from 'react-i18next';
 import LanguageDetector from 'i18next-browser-languagedetector';
 
+// Synchron gebündelt — wird vor dem Router benötigt (ProfileSelect)
+import profileDE from './i18n/locales/de/profile.json';
+import profileEN from './i18n/locales/en/profile.json';
+
 // ✅ Alle Namespaces, die es gibt (nur Liste, noch nicht laden)
 export const I18N_NAMESPACES = [
   'common',
@@ -25,6 +29,7 @@ export const I18N_NAMESPACES = [
   'themes',
   'lexikon',
   'studio',
+  'marketing',
 ] as const;
 
 export type I18nNamespace = (typeof I18N_NAMESPACES)[number];
@@ -40,6 +45,8 @@ async function importNamespace(lng: string, ns: I18nNamespace): Promise<Resource
       return (await import(`./i18n/locales/de/${ns}.json`)).default as Resource;
     case 'en':
       return (await import(`./i18n/locales/en/${ns}.json`)).default as Resource;
+    case 'it':
+      return (await import(`./i18n/locales/it/${ns}.json`)).default as Resource;
     default:
       // fallback auf de, falls mal was Exotisches kommt
       return (await import(`./i18n/locales/de/${ns}.json`)).default as Resource;
@@ -66,7 +73,7 @@ i18n
   .use(initReactI18next)
   .init({
     fallbackLng: 'de',
-    supportedLngs: ['de', 'en'],
+    supportedLngs: ['de', 'en', 'it'],
     nonExplicitSupportedLngs: true,
     load: 'languageOnly',
     cleanCode: true,
@@ -74,6 +81,12 @@ i18n
     debug: true,
 
     defaultNS: 'common',
+
+    // profile ist synchron gebündelt, damit ProfileSelect (vor dem Router) sofort übersetzen kann
+    resources: {
+      de: { profile: profileDE },
+      en: { profile: profileEN },
+    },
 
     // ✅ Wichtig: keine Http-Backend Namespaces-Liste hier “hart laden”.
     // Wir laden per ensureNamespace()

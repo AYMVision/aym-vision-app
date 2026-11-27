@@ -59,7 +59,7 @@ const c01 = C('s1e03c01', 0, 'Amic 1', 'Finn on Fire', [
   ], ['talk-act', 'self-regulation' as any]),
 
   S('s1e03c01_story_challenge_intro', [
-    m(ch.amy, 'Hast du Lust auf eine kleine Challange 💪'),
+    m(ch.amy, 'Hast du Lust auf eine kleine Challenge 💪'),
   ], ['problem-solving']),
 
   CH('s1e03c01_challenge_wait_massage',
@@ -166,7 +166,7 @@ const c01 = C('s1e03c01', 0, 'Amic 1', 'Finn on Fire', [
       optSegs('d', 'Wenn mir die Verabredung wichtig ist, fange ich gar nicht erst ein neues Spiel an.', 3,
         'Du denkst einen Schritt voraus und vermeidest die Situation von Anfang an.',
         '👉 So bleibst du verlässlich bei deinem Plan.',
-        '💡 Das ist oft leichter gesagt als getan – aber genau so behältst du die Kontrolle über deine Zeit.',
+        '💡 Das ist oft leichter gesagt als getan, aber genau so behältst du die Kontrolle über deine Zeit.',
       ),
     ],
     ['reflect-understand'],
@@ -194,7 +194,7 @@ const c02 = C('s1e03c02', 1, 'Amic 2', 'Immer noch online', [
       ], ['talk-act', 'reflect-understand']),
 
       S('s1e03c02_story_challenge_intro', [
-    m(ch.amy, 'Hast du Lust auf eine kleine Challange 💪'),
+    m(ch.amy, 'Hast du Lust auf eine kleine Challenge 💪'),
   ], ['problem-solving']),
 
   CH('s1e03c02_challenge_wait_massage',
@@ -321,7 +321,7 @@ const c03 = C('s1e03c03', 2, 'Amic 3', 'Algorithmus', [
     m(ch.yasmin, 'Ich finde nur andere Videos… 😩', '15:31'),
     m(ch.yasmin, 'und dann wieder nur Mode und Make-up.', '15:31'),
     m(ch.yasmin, 'Nicht, dass ich was dagegen hätte 😉', '15:31'),
-    m(ch.yasmin, "Jetzt hab ich's. Ist nur heute viel weiter unten.", '15:32'),
+    m(ch.yasmin, "Jetzt hab ich's.", '15:32'),
     m(emma, 'Yasmin Mode - Noah Basketball.', '15:32'),
     m(emma, 'Ich wette, das ist kein Zufall 🕵️', '15:32'),
     m(ch.mia, '@ Emma: Du immer mit deinen Verschwörungstheorien.', '15:33'),
@@ -364,11 +364,10 @@ const c03 = C('s1e03c03', 2, 'Amic 3', 'Algorithmus', [
 
   S('s1e03c03_story_switch_to_amy', [
     amyChat(),
-    m(ch.amy, 'Jetzt hast du gesehen, wie Apps auswählen, was du zuerst siehst.'),
   ], ['info-check', 'reflect-understand']),
 
   MIT('s1e03c03_item_algorithm_influence',
-    'Woran merkst du bei dir selbst, dass dich das beeinflusst?',
+    'Woran merkst du bei dir selbst, dass dich beeinflusst?',
     'judgement',
     'information_classify',
     [
@@ -377,7 +376,7 @@ const c03 = C('s1e03c03', 2, 'Amic 3', 'Algorithmus', [
       opt('c', 'Ich schaue oft länger weiter, als ich eigentlich wollte, weil es so viel gibt.', 1),
       opt('d', 'Mir werden Sachen vorgeschlagen, die ziemlich gut zu mir passen.', 1),
       opt('e', 'Ich weiß manchmal gar nicht, warum mir etwas angezeigt wird.', 1),
-      opt('f', 'Das ist mir noch nicht aufgefallen.', 0),
+      opt('f', 'Das ist mir noch nicht aufgefallen.', 1),
     ],
     {
       minSelections: 1,
@@ -392,14 +391,13 @@ const c03 = C('s1e03c03', 2, 'Amic 3', 'Algorithmus', [
   ], ['problem-solving']),
 
   CH('s1e03c03_challenge_algorithm_exit',
-    'Algorithmus-Duell 💪 Öffne heute eine App, bei der du oft länger scrollst als geplant – und steige bewusst aus, sobald du merkst: Eigentlich hab ich schon genug gesehen.',
+    'Algorithmus-Duell 💪 Öffne heute eine App, bei der du oft länger scrollst als geplant und steige bewusst aus, sobald du merkst: Eigentlich hab ich schon genug gesehen.',
   ),
 
   S('s1e03c03_story_newsroom_audio', [
     privateChat('Aylin', 'Carlos', 'Jonas', 'Chioma'),
     m(ch.chioma, 'Ich hab zum Artikel auch noch ein Weekly aufgenommen. Falls ihr reinhören wollt 🎧', '15:50'),
     bonusLink('chioma-news-david-goliath-audio', 'Chiomas Weekly: David gegen Goliath (Audio)', '/newspaper/chioma-news-david-goliath-audio', 'Anhören →'),
-    m(ch.jonas, 'Oh nice. Direkt liefern. 👌', '15:50', { reactions: [R('🎧')] }),
   ], ['talk-act', 'info-check']),
 
   inp('s1e03c03_input_after_challenge', 'stories:s1e03.c03.input.afterChallenge', {
@@ -601,8 +599,7 @@ const c05 = C('s1e03c05', 4, 'Amic 5', 'Das Handy', [
        sysImg('/media/story/episodes/s1e03/s1e03c05-512.webp', 's1e03c05-img-01'),
     m(ch.igor, 'Genug. Langsam übertreibt ihr.', '09:50'),
     divider('Etwas später'),
-    m(ch.dominik, '@Finn?', '12:55'),
-    m(ch.dominik, 'Hat er sein Phone wieder?', '12:55'),
+    m(ch.dominik, '@Finn? Hat er sein Phone wieder?', '12:55'),
     m(ch.markus, 'Glaub ich nicht.', '12:56'),
     m(ch.mia, 'Vielleicht gar nicht so schlecht für ihn.', '12:56'),
     m(ch.dominik, 'Was bist du denn für eine Freundin?', '12:56'),
@@ -652,7 +649,7 @@ const c05 = C('s1e03c05', 4, 'Amic 5', 'Das Handy', [
       optSegs('d', 'Mir würde es nicht so gehen, aber für Finn ist die Situation ernst. Vielleicht geht es ihm eher darum, was er verpasst.', 3,
         'Du betrachtest deine Perspektiv und denkst dich zusätzlich in Finn hinein, das ist stark.',
         '👉 Dir wird klar: Es geht nicht nur ums Handy, sondern um das, was dahintersteckt.',
-        '💡 Wenn du das erkennst, kannst du bewusst entscheiden, wie du reagierst – und dich auch von unfairem Verhalten abgrenzen.',
+        '💡 Wenn du das erkennst, kannst du bewusst entscheiden, wie du reagierst und dich auch von unfairem Verhalten abgrenzen.',
       ),
     ],
     ['reflect-understand', 'fairness'],
@@ -689,6 +686,15 @@ const c05 = C('s1e03c05', 4, 'Amic 5', 'Das Handy', [
     m(ch.elsa, 'Hast du wirklich gedacht, du stirbst ohne?', '17:15'),
     m(ch.finn, 'halt die klappe', '17:15'),
   ], ['talk-act', 'fairness']),
+
+       S('s1e03c05_story_amy_challenge_intro', [
+    privateChat('Amy'),
+    m(ch.amy, 'Hast du Lust auf eine kleine Challenge?'),
+  ], ['problem-solving']),
+
+  CH('s1e03c05_challenge_info_check',
+    '👉 Geh raus: Wo bewegt sich die Natur? Blätter im Wind? Ein Vogel am Himmel? Was entdeckst du noch?',
+  ),
 ]);
 
 // ─────────────────────────────────────────────────────────────────────────────
@@ -783,7 +789,7 @@ const c06 = C('s1e03c06', 5, 'Amic 6', 'Offline-Zeit', [
       ),
       optSegs('d', 'Ich entscheide vorher, wann ich aufhöre, und halte mich dann auch daran.', 3,
         'Du planst voraus und setzt dir klare Grenzen. So bleibst du bei deiner Entscheidung, auch wenn es gerade spannend ist.',
-        '💡 Das ist echte Selbst-Kontrolle: Du entscheidest vorher – und nicht erst im Moment.',
+        '💡 Das ist echte Selbst-Kontrolle: Du entscheidest vorher und nicht erst im Moment.',
       ),
     ],
     ['reflect-understand'],
@@ -1074,7 +1080,7 @@ const c08 = C('s1e03c08', 7, 'Amic 8', 'Jahrmarkt', [
         '👉 erkennt Zusammenhang',
       ),
       optSegs('d', 'Die Online-Welt zieht Finn gerade stark an und gleichzeitig wird ihm das alles zu viel. Genau das macht es so schwer, aufzuhören.', 3,
-        'Du erkennst den inneren Konflikt: Die Online-Welt zieht Finn gerade stark an – und gleichzeitig überfordert sie ihn.',
+        'Du erkennst den inneren Konflikt: Die Online-Welt zieht Finn gerade stark an und gleichzeitig überfordert sie ihn.',
         'Genau das macht es so schwer, einfach aufzuhören.',
         '💡 Wenn du merkst, dass dich etwas gleichzeitig reizt und stresst, ist das oft ein Zeichen: Zeit für Abstand. Wer das früh erkennt, behält leichter die Kontrolle.',
       ),
@@ -1352,7 +1358,7 @@ const c10 = C('s1e03c10', 9, 'Amic 10', 'Entscheiden kannst du selbst', [
     m(ch.mia, '😊', '14:21'),
     m(ch.dominik, 'Wow. Finn liest jetzt Zeitung.', '14:21'),
     m(ch.markus, 'Was steht drin?', '14:22'),
-    m(ch.finn, '„Apps und Spiele kämpfen um deine Zeit – aber entscheiden kannst du selbst”', '14:22'),
+    m(ch.finn, '„Apps und Spiele kämpfen um deine Zeit, aber entscheiden kannst du selbst”', '14:22'),
     m(ch.chioma, 'Toller Schlusssatz, Aylin.', '14:22'),
     m(ch.finn, 'manchmal vergisst man das halt', '14:23'),
     m(ch.finn, 'dann braucht man gute freunde, die einen daran erinnern 😊', '14:23'),
