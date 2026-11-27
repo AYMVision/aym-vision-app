@@ -1,0 +1,1 @@
+const o="Amy Surfwing",n="Scopri cosa succede davvero online ✨",c="Logo app",t="Amy Surfwing",a="Apri shop",e="Blocca",s={brandTitle:o,brandTagline:n,logoAlt:c,drawerTitle:t,openShop:a,lockNow:e};export{n as brandTagline,o as brandTitle,s as default,t as drawerTitle,e as lockNow,c as logoAlt,a as openShop};
