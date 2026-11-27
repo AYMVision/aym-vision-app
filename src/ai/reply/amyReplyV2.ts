@@ -65,7 +65,7 @@ function microTask(phr: any, qt: string, seed: string) {
 }
 
 export function buildAmyReplyV2(input: {
-  lang: 'de' | 'en';
+  lang: 'de' | 'en' | 'it';
   decision: AmyDecisionResult;
   userAnswer: string;
   tipRelation: TipRelationV2;

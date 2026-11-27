@@ -1,0 +1,13 @@
+{
+  "title": "Album Sticker",
+  "backLabel": "Profilo",
+  "backAria": "Torna al profilo",
+  "lead": "Raccogli Sticker ogni volta che completi un episodio ✨",
+  "tabs": {
+    "episodes": "Episodi",
+    "seasons": "Stagioni"
+  },
+  "new": "Nuovo ✨",
+  "badge": "Badge",
+  "locked": "Bloccato"
+}

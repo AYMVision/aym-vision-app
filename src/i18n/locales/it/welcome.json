@@ -1,0 +1,134 @@
+{
+  "special": {
+    "kicker": "🎃 Speciale Halloween · Gratuito",
+    "cta": "Inizia la storia →",
+    "imgAlt": "Copertina Speciale Halloween"
+  },
+  "hero": {
+    "kicker": "Benvenuto/a da Amy Surfwing",
+    "title": "Tra chat di classe, fake news e IA",
+    "lead": "",
+    "leadEmphasis": "Cosa succede davvero dietro agli schermi? Scoprilo. 👀",
+    "leadEmphasis2": "",
+    "ctaPrimary": "Amy Surfwing →",
+    "ctaSecondary": "Per i genitori →",
+    "bannerAlt": "Uno sguardo nel mondo delle storie di Amy Surfwing",
+    "badgeAge": "Per bambini da 9 anni",
+    "badgeTime": "5 min al giorno",
+    "badgeAmy": "Chat-storia e altro",
+    "badgeBeta": "Beta",
+    "ctaStart": "Inizia la stagione 1 →",
+    "ctaContinue": "Continua a leggere →",
+    "parentHint": "Sei un genitore?",
+    "parentHintLink": "Informati e configura l'app →",
+    "introCta": "Inizia la storia →",
+    "discoverCta": "Scopri di più →",
+    "introKicker": "Il tuo punto di partenza",
+    "introLabel": "La tua prima storia",
+    "introHint": "Nessuna registrazione necessaria – inizia subito.",
+    "onlineHint": "🌐 Direttamente online",
+    "noDownloadHint": "📲 Nessun download",
+    "freeTasteHint": "✅ Prova gratuitamente",
+    "freeTasteCta": "Prova gratuitamente →"
+  },
+
+  "specials": {
+    "title": "Calendario dell'Avvento",
+    "subtitle": "Gratuito · 5 Amics · ca. 5 min ciascuno",
+    "advent": "🕯️ Una nuova storia ogni domenica d'Avvento!",
+    "playCta": "Gioca →"
+  },
+
+  "about": {
+    "whatTitle": "Cos'è Amy Surfwing?",
+    "whatBody1": "La nuova serie in chat per bambini in un mondo di storie interattive.",
+    "whatBody2": "Amy Surfwing è una serie in chat interattiva per bambini dai 9 anni. In un mondo di storie, vivono insieme a Yasmin, Carlos e gli altri situazioni emozionanti della vita digitale quotidiana – cinque minuti al giorno.",
+    "uspTitle": "Cosa rende Amy Surfwing speciale:",
+    "principles": {
+      "0": "📖 Storia invece di lezione",
+      "1": "⏱️ 5 minuti invece di tempo infinito allo schermo",
+      "2": "🤔 Riflessione invece di consumo",
+      "3": "🌐 Allenamento per la realtà digitale",
+      "4": "🌱 Adatto all'età invece di travolgente",
+      "5": "🔒 Spazio sicuro invece di social network"
+    },
+    "ctaParents": "Per i genitori →"
+  },
+
+  "onboarding": {
+    "welcome": {
+      "badge": "Amy Surfwing",
+      "imageAlt": "Yasmin, Carlos e gli altri",
+      "title": "Benvenuto/a da\nAmy Surfwing!",
+      "lead": "Scopri i segreti di Yasmin, Carlos e gli altri. Le avventure online ti aspettano.",
+      "badge0": "⏱️ 5 min al giorno",
+      "badge1": "🎓 dai 9 anni",
+      "badge2": "💬 Chat e altro",
+      "cta": "Avanti →"
+    },
+    "info": {
+      "title": "Come funziona",
+      "amyIntro": "Ti spiego brevemente come funziona.",
+      "amicTitle": "Un Amic è…",
+      "amicExplain": "Un capitolo interattivo nella nostra chat-storia da vivere attivamente – 5 minuti al giorno.",
+      "feature0title": "Temi reali",
+      "feature0body": "Fake news, IA, cyberbullismo – quello che vivono Yasmin e gli altri succede anche nella vita reale.",
+      "feature1title": "Sei dei nostri!",
+      "feature1body": "Hai accesso alla chat di classe! Leggi quello che vivono davvero Yasmin e gli altri e rispondi a domande che ti fanno riflettere.",
+      "feature2title": "Ti aspettano degli extra",
+      "feature2body": "Dopo ogni Amic ti aspettano degli extra: il diario segreto di Yasmin, il giornalino scolastico online e molto altro.",
+      "cta": "Avanti →"
+    },
+    "avatar": {
+      "title": "Scegli il tuo avatar",
+      "hint": "Puoi cambiarlo in qualsiasi momento nel profilo.",
+      "soundLabel": "Suoni",
+      "soundOn": "Attivo",
+      "soundOff": "Disattivo",
+      "cta": "Avanti →"
+    },
+    "ready": {
+      "title": "Pronto/a!",
+      "lead": "Il tuo primo Amic ti aspetta. Guarda cosa sta succedendo in classe.",
+      "remindersLabel": "Ricordami quando c'è un nuovo Amic",
+      "ctaStart": "Iniziamo →",
+      "ctaRedeem": "Ho un codice",
+      "ctaParents": "Per i genitori →",
+      "installTitle": "Aggiungi l'app alla schermata principale",
+      "installHint": "Così Amy Surfwing funziona come una vera app – più veloce e sempre a portata di mano.",
+      "installCta": "Vedi le istruzioni →",
+      "betaCodeHint": "Apri l'app direttamente dalla schermata principale? Inserisci il tuo codice beta nell'area di amministrazione:"
+    }
+  },
+
+  "teaser": {
+    "soundOn": "Attiva il suono",
+    "soundOff": "Disattiva il suono"
+  },
+
+  "entries": {
+    "kicker": "Punto di partenza",
+    "title": "Da dove vuoi iniziare?",
+    "body": "Amy Surfwing può essere scoperta da diverse prospettive.",
+    "cards": {
+      "0": {
+        "kicker": "Per i genitori",
+        "title": "Cosa imparano i bambini qui",
+        "body": "Scoprite come Amy Surfwing rafforza i bambini nella vita digitale quotidiana.",
+        "cta": "Alla pagina genitori →"
+      },
+      "1": {
+        "kicker": "Il concetto",
+        "title": "Approccio pedagogico",
+        "body": "Qui spieghiamo il principio di apprendimento, l'efficacia e la sicurezza.",
+        "cta": "Al concetto →"
+      },
+      "2": {
+        "kicker": "Per i bambini",
+        "title": "Il mondo delle storie",
+        "body": "Qui inizia l'avventura con Yasmin e la sua classe.",
+        "cta": "Amy Surfwing →"
+      }
+    }
+  }
+}

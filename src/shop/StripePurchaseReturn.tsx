@@ -4,21 +4,22 @@ import { useTranslation } from 'react-i18next';
 import { aymFetch } from '../identity/handshake';
 import { getActiveProfileId } from '../profile/profileStorage';
 import { refreshOwnership } from './ownership';
-import { useIdentity } from '../identity/useIdentity';
+import { ensureIdentity } from '../identity/storage';
 import { BackupPrompt } from '../identity/BackupPrompt';
 import { extractSessionId } from './stripe';
+import { PurchaseOnboarding } from './PurchaseOnboarding';
 
 type Screen =
   | { kind: 'processing' }
   | { kind: 'success' }
   | { kind: 'error'; messageKey: string }
-  | { kind: 'backup' };
+  | { kind: 'backup' }
+  | { kind: 'onboarding' };
 
 export default function StripePurchaseReturn() {
   const { t } = useTranslation('profile');
   const navigate = useNavigate();
   const location = useLocation();
-  const { needsBackup } = useIdentity();
 
   const [screen, setScreen] = useState<Screen>({ kind: 'processing' });
 
@@ -57,6 +58,7 @@ export default function StripePurchaseReturn() {
         }
 
         await refreshOwnership();
+        await ensureIdentity();
         setScreen({ kind: 'success' });
       } catch {
         setScreen({ kind: 'error', messageKey: 'shop.return.errorGeneral' });
@@ -68,8 +70,17 @@ export default function StripePurchaseReturn() {
   if (screen.kind === 'backup') {
     return (
       <BackupPrompt
-        onDone={() => navigate('/stories')}
-        onCancel={() => navigate('/stories')}
+        onDone={() => setScreen({ kind: 'onboarding' })}
+        onCancel={() => setScreen({ kind: 'onboarding' })}
+      />
+    );
+  }
+
+  if (screen.kind === 'onboarding') {
+    return (
+      <PurchaseOnboarding
+        includeGuardianSelect
+        onComplete={() => navigate('/stories')}
       />
     );
   }
@@ -92,13 +103,7 @@ export default function StripePurchaseReturn() {
             <p className="text-slate-600">{t('shop.return.successText')}</p>
             <button
               type="button"
-              onClick={() => {
-                if (needsBackup) {
-                  setScreen({ kind: 'backup' });
-                } else {
-                  navigate('/stories');
-                }
-              }}
+              onClick={() => setScreen({ kind: 'backup' })}
               className="w-full py-3 bg-teal-500 text-white font-bold rounded-xl hover:bg-teal-600 active:scale-[0.97] transition-all"
             >
               {t('identity.voucher.done')}

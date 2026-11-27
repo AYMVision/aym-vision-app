@@ -14,7 +14,6 @@ import {
   hasParentPasscode,
   isParentUnlocked,
   lockParentNow,
-  MASTER_RESET_CODE,
   resetParentPasscode,
   setParentPasscode,
   setParentUnlockedForMinutes,
@@ -43,6 +42,15 @@ import TransferImportPanel from '../components/TransferImportPanel';
 import { RestoreIdentityModal } from '../identity/RestoreIdentityModal';
 import { hasDiaryPin, resetDiaryPin } from '../diary/diaryPin';
 import { getConsentStatus, setConsent } from '../analytics/consent';
+import {
+  isGuardianConfirmed,
+  isSafetyConsentGiven,
+  getSafetyConsentDate,
+  isSafetyCheckActive,
+  setGuardianConfirmed,
+  setSafetyConsent,
+  revokeAllConsents,
+} from '../settings/safetyConsent';
 import { getDecisionCount, clearAnalytics } from '../analytics/analyticsStore';
 import { shareOrDownloadAnalytics } from '../analytics/analyticsExport';
 
@@ -66,6 +74,7 @@ type AccordionSectionId =
   | 'overview'
   | 'purchase'
   | 'manage'
+  | 'safety'
   | 'analytics'
   | 'transparency'
   | 'protection'
@@ -284,6 +293,10 @@ export default function AdultSettings() {
   const [passcodeError, setPasscodeError] = useState('');
   const [legalConfirmed, setLegalConfirmed] = useState(false);
   const [unlockBusy, setUnlockBusy] = useState(false);
+  const [showRecoveryAdult, setShowRecoveryAdult] = useState(false);
+  const [recoveryWordsAdult, setRecoveryWordsAdult] = useState('');
+  const [recoveryErrAdult, setRecoveryErrAdult] = useState<string | null>(null);
+  const [fromRecovery, setFromRecovery] = useState(false);
   const [learningTraceTick, setLearningTraceTick] = useState(0);
   const [wirkungProfiles] = useState<ProfileMeta[]>(() => loadProfilesIndex());
   const [wirkungProfileId, setWirkungProfileId] = useState<string>(
@@ -294,10 +307,6 @@ export default function AdultSettings() {
     [wirkungProfileId]
   );
   const [deleteConfirmed, setDeleteConfirmed] = useState(false);
-
-  const [showForgotFlow, setShowForgotFlow] = useState(false);
-  const [resetCodeInput, setResetCodeInput] = useState('');
-  const [resetCodeError, setResetCodeError] = useState('');
 
   const [changeCurrentPass, setChangeCurrentPass] = useState('');
   const [changeNewPass, setChangeNewPass] = useState('');
@@ -330,11 +339,22 @@ export default function AdultSettings() {
     overview: true,
     purchase: false,
     manage: false,
+    safety: false,
     analytics: false,
     transparency: false,
     protection: false,
     danger: false,
   });
+
+  // Safety consent state
+  const [safetyGuardianCheck, setSafetyGuardianCheck] = useState(false);
+  const [safetyConsentCheck, setSafetyConsentCheck] = useState(false);
+  const [safetyToggleActive, setSafetyToggleActive] = useState(() => isSafetyCheckActive());
+  const [safetyConsentDate] = useState(() => getSafetyConsentDate());
+  const [revokeConfirmOpen, setRevokeConfirmOpen] = useState(false);
+  const [safetyRefreshTick, setSafetyRefreshTick] = useState(0);
+  const guardianConfirmed = isGuardianConfirmed();
+  const safetyConsentGiven = isSafetyConsentGiven();
 
   const [consentStatus, setConsentStatus] = useState(() => getConsentStatus());
   const [decisionCount, setDecisionCount] = useState(() => getDecisionCount());
@@ -479,7 +499,9 @@ export default function AdultSettings() {
       <Layout backPath={backTo} hideFooter>
         <div className="mx-auto max-w-xl px-4 py-10">
           <h1 className="text-xl font-bold">
-            {needsSetup
+            {fromRecovery
+              ? 'Neuen Passcode festlegen'
+              : needsSetup
               ? t('adult:parent.titleSetup', {
                   defaultValue: 'Verwaltungsbereich einrichten',
                 })
@@ -489,7 +511,9 @@ export default function AdultSettings() {
           </h1>
 
           <p className="mt-2 text-slate-600">
-            {needsSetup
+            {fromRecovery
+              ? 'Passcode zurückgesetzt. Bitte neuen Passcode vergeben.'
+              : needsSetup
               ? t('adult:parent.bodySetup', {
                   defaultValue:
                     'Lege einen Passcode fest. Damit können Erwachsene später Einstellungen öffnen.',
@@ -533,7 +557,7 @@ export default function AdultSettings() {
               </div>
             ) : null}
 
-            {needsSetup && (
+            {needsSetup && !fromRecovery && (
               <label className="mt-4 flex items-start gap-3 cursor-pointer rounded-xl border border-slate-200 bg-slate-50 p-3">
                 <input
                   type="checkbox"
@@ -557,7 +581,7 @@ export default function AdultSettings() {
               <button
                 type="button"
                 onClick={needsSetup ? handleSetupPasscode : handleUnlockWithPasscode}
-                disabled={unlockBusy || (needsSetup && !legalConfirmed)}
+                disabled={unlockBusy || (needsSetup && !legalConfirmed && !fromRecovery)}
                 className="rounded-xl bg-slate-900 px-4 py-3 text-sm font-semibold text-white hover:bg-slate-800 disabled:opacity-60"
               >
                 {needsSetup
@@ -573,66 +597,73 @@ export default function AdultSettings() {
               </Link>
             </div>
 
-            {!needsSetup && (
+            {!needsSetup && !showRecoveryAdult && (
               <div className="mt-5 border-t border-slate-100 pt-4">
-                {!showForgotFlow ? (
+                <button
+                  type="button"
+                  onClick={() => setShowRecoveryAdult(true)}
+                  className="text-sm font-semibold text-teal-700 hover:underline"
+                >
+                  Passcode vergessen? Mit 24 Sicherheitswörtern zurücksetzen →
+                </button>
+              </div>
+            )}
+
+            {!needsSetup && showRecoveryAdult && (
+              <div className="mt-5 border-t border-slate-100 pt-4 space-y-3">
+                <p className="text-sm font-semibold text-slate-900">Mit 24 Sicherheitswörtern zurücksetzen</p>
+                <p className="text-sm text-slate-600">
+                  Gib deine 24 Sicherheitswörter ein, die du beim Kauf notiert oder gespeichert hast.
+                </p>
+                <textarea
+                  value={recoveryWordsAdult}
+                  onChange={e => { setRecoveryWordsAdult(e.target.value); setRecoveryErrAdult(null); }}
+                  rows={4}
+                  placeholder="Alle 24 Wörter, durch Leerzeichen getrennt …"
+                  className="w-full rounded-xl border border-slate-300 px-3 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-teal-300 resize-none"
+                />
+                {recoveryErrAdult && <p className="text-sm text-red-600">{recoveryErrAdult}</p>}
+                <div className="flex gap-2">
                   <button
                     type="button"
-                    onClick={() => setShowForgotFlow(true)}
-                    className="text-sm text-slate-400 hover:text-slate-600"
+                    onClick={doRecoveryVerifyAdult}
+                    disabled={!recoveryWordsAdult.trim()}
+                    className="flex-1 rounded-xl bg-slate-900 px-3 py-2.5 text-sm font-semibold text-white hover:bg-slate-800 disabled:opacity-50"
                   >
-                    {t('adult:parent.forgotLink', { defaultValue: 'Passcode vergessen?' })}
+                    Überprüfen
                   </button>
-                ) : (
-                  <div>
-                    <p className="mb-3 text-sm text-slate-600">
-                      {t('adult:parent.resetHint', {
-                        defaultValue:
-                          'Gib den Master-Reset-Code ein. Du findest ihn in den FAQ dieser App.',
-                      })}
-                    </p>
-                    <input
-                      type="text"
-                      value={resetCodeInput}
-                      onChange={(e) => setResetCodeInput(e.target.value)}
-                      placeholder={t('adult:parent.resetPlaceholder', {
-                        defaultValue: 'Reset-Code',
-                      })}
-                      className="w-full rounded-xl border border-slate-300 px-4 py-3 text-base outline-none focus:border-sky-400 focus:ring-2 focus:ring-sky-100"
-                    />
-                    {resetCodeError && (
-                      <div className="mt-2 rounded-xl border border-red-200 bg-red-50 px-3 py-2 text-sm text-red-700">
-                        {resetCodeError}
-                      </div>
-                    )}
-                    <div className="mt-3 flex gap-2">
-                      <button
-                        type="button"
-                        onClick={handleResetWithMasterCode}
-                        className="rounded-xl bg-slate-900 px-4 py-2.5 text-sm font-semibold text-white hover:bg-slate-800"
-                      >
-                        {t('adult:parent.resetConfirm', { defaultValue: 'Zurücksetzen' })}
-                      </button>
-                      <button
-                        type="button"
-                        onClick={() => {
-                          setShowForgotFlow(false);
-                          setResetCodeInput('');
-                          setResetCodeError('');
-                        }}
-                        className="rounded-xl border border-slate-200 bg-white px-4 py-2.5 text-sm font-semibold text-slate-700 hover:bg-slate-50"
-                      >
-                        {t('adult:parent.resetCancel', { defaultValue: 'Abbrechen' })}
-                      </button>
-                    </div>
-                  </div>
-                )}
+                  <button
+                    type="button"
+                    onClick={() => { setShowRecoveryAdult(false); setRecoveryErrAdult(null); setRecoveryWordsAdult(''); }}
+                    className="rounded-xl border border-slate-300 px-3 py-2.5 text-sm hover:bg-slate-50"
+                  >
+                    Zurück
+                  </button>
+                </div>
               </div>
             )}
           </div>
         </div>
       </Layout>
     );
+  }
+
+  function doRecoveryVerifyAdult() {
+    const normalize = (s: string) => s.trim().toLowerCase().replace(/\s+/g, ' ');
+    const identity = loadIdentity();
+    if (!identity) {
+      setRecoveryErrAdult('Keine gespeicherten Sicherheitswörter gefunden. Bitte wende dich an hello@amysurfwing.de');
+      return;
+    }
+    if (normalize(recoveryWordsAdult) !== normalize(identity.mnemonic)) {
+      setRecoveryErrAdult('Die Wörter stimmen nicht überein. Bitte prüfe die Schreibweise.');
+      return;
+    }
+    resetParentPasscode();
+    setFromRecovery(true);
+    setShowRecoveryAdult(false);
+    setRecoveryWordsAdult('');
+    setRecoveryErrAdult(null);
   }
 
   async function handleSetupPasscode() {
@@ -749,23 +780,6 @@ export default function AdultSettings() {
     } finally {
       setVoucherBusy(false);
     }
-  }
-
-  function handleResetWithMasterCode() {
-    if (resetCodeInput.trim() !== MASTER_RESET_CODE) {
-      setResetCodeError(
-        t('adult:parent.resetError', { defaultValue: 'Falscher Reset-Code.' })
-      );
-      return;
-    }
-    resetParentPasscode();
-    setShowForgotFlow(false);
-    setResetCodeInput('');
-    setResetCodeError('');
-    setPasscode('');
-    setPasscodeRepeat('');
-    setPasscodeError('');
-    setRefreshTick((v) => v + 1);
   }
 
   function handleDiaryPinReset() {
@@ -1611,6 +1625,173 @@ export default function AdultSettings() {
                   </div>
                 </section>
               ) : null}
+            </div>
+          </AccordionSection>
+
+          {/* ── Sicherheit & Einwilligungen ──────────────────────────────────── */}
+          <AccordionSection
+            title={t('adult:safety.accordionTitle', { defaultValue: 'Sicherheit & Einwilligungen' })}
+            subtitle={t('adult:safety.accordionSubtitle', { defaultValue: 'Belastungsprüfung aktivieren oder widerrufen' })}
+            badge={isSafetyCheckActive()
+              ? t('adult:safety.badgeActive', { defaultValue: 'Aktiv ✓' })
+              : t('adult:safety.badgeMissing', { defaultValue: 'Einwilligung fehlt' })}
+            open={openSections.safety}
+            onToggle={() => toggleSection('safety')}
+          >
+            <div className="space-y-4">
+              {(!guardianConfirmed || !safetyConsentGiven) ? (
+                /* ── Zustand A: Einwilligung fehlt ── */
+                <div className="space-y-4">
+                  <div className="rounded-xl border border-amber-200 bg-amber-50 p-4">
+                    <p className="text-sm font-semibold text-amber-900">
+                      {t('adult:safety.inactiveTitle', { defaultValue: 'Belastungsprüfung noch nicht aktiv' })}
+                    </p>
+                    <p className="mt-1 text-sm text-amber-800 leading-relaxed">
+                      {t('adult:safety.inactiveBody', { defaultValue: 'Die App kann Eingaben deines Kindes auf dem Gerät auf Hinweise auf Belastungen prüfen und bei Bedarf Hilfsangebote anzeigen. Dazu ist deine Einwilligung notwendig.' })}
+                    </p>
+                  </div>
+
+                  <label className="flex items-start gap-3 cursor-pointer rounded-xl border border-slate-200 bg-slate-50 p-4">
+                    <input
+                      type="checkbox"
+                      checked={safetyGuardianCheck}
+                      onChange={e => setSafetyGuardianCheck(e.target.checked)}
+                      className="mt-0.5 h-4 w-4 shrink-0 rounded border-slate-300 accent-teal-600"
+                    />
+                    <span className="text-sm text-slate-700 leading-snug">
+                      {t('adult:safety.guardianLabel', { defaultValue: 'Ich bin für das Kind, das AMY nutzen wird, sorgeberechtigt.' })}
+                    </span>
+                  </label>
+
+                  <label className="flex items-start gap-3 cursor-pointer rounded-xl border border-slate-200 bg-slate-50 p-4">
+                    <input
+                      type="checkbox"
+                      checked={safetyConsentCheck}
+                      onChange={e => setSafetyConsentCheck(e.target.checked)}
+                      className="mt-0.5 h-4 w-4 shrink-0 rounded border-slate-300 accent-teal-600"
+                    />
+                    <span className="text-sm text-slate-700 leading-snug">
+                      {t('adult:safety.consentLabel', { defaultValue: 'Ich willige ein, dass die Anwendung die Antworten meines Kindes auf Amys Fragen auf dem Gerät auf Hinweise auf Selbstverletzung, Suizidgedanken, Essstörungen, Gewalt gegen mein Kind durch Erwachsene aus seinem Umfeld, Gewaltdrohungen oder sexuelle Inhalte prüft, um ihm Hilfsangebote zu zeigen. Dabei kann die Geschichte kurz anhalten oder eine Eingabe nicht übernommen werden. Die Prüfung findet nur auf dem Gerät statt. Ohne Einwilligung lässt sich die Geschichte weiterspielen. Ich kann die Einwilligung im Verwaltungsbereich jederzeit widerrufen.' })}
+                    </span>
+                  </label>
+
+                  <button
+                    type="button"
+                    disabled={!safetyGuardianCheck || !safetyConsentCheck}
+                    onClick={() => {
+                      setGuardianConfirmed(true);
+                      setSafetyConsent(true);
+                      setSafetyToggleActive(true);
+                      setSafetyGuardianCheck(false);
+                      setSafetyConsentCheck(false);
+                      setSafetyRefreshTick(v => v + 1);
+                    }}
+                    className="w-full py-3 rounded-2xl bg-teal-600 text-white font-extrabold text-sm hover:bg-teal-700 disabled:opacity-40 transition-colors"
+                  >
+                    {t('adult:safety.saveButton', { defaultValue: 'Einwilligungen speichern' })}
+                  </button>
+                </div>
+              ) : (
+                /* ── Zustand B/C: Einwilligung vorhanden ── */
+                <div className="space-y-4">
+                  <div className="rounded-xl border border-teal-200 bg-teal-50 p-4">
+                    <p className="text-sm font-semibold text-teal-900">
+                      {safetyToggleActive
+                        ? t('adult:safety.activeTitle', { defaultValue: 'Belastungsprüfung aktiv' })
+                        : t('adult:safety.toggleLabel', { defaultValue: 'Belastungsprüfung' })}
+                    </p>
+                    {safetyConsentDate && (
+                      <p className="mt-0.5 text-xs text-teal-700">
+                        {t('adult:safety.activeDate', { defaultValue: 'Einwilligung erteilt am {{date}}', date: safetyConsentDate })}
+                      </p>
+                    )}
+                  </div>
+
+                  <div className="flex items-center justify-between rounded-xl border border-slate-200 bg-white px-4 py-3">
+                    <span className="text-sm font-semibold text-slate-900">
+                      {t('adult:safety.toggleLabel', { defaultValue: 'Belastungsprüfung' })}
+                    </span>
+                    <button
+                      type="button"
+                      role="switch"
+                      aria-checked={safetyToggleActive}
+                      onClick={() => {
+                        const next = !safetyToggleActive;
+                        setSafetyConsent(next);
+                        setSafetyToggleActive(next);
+                      }}
+                      className={[
+                        'relative shrink-0 h-7 w-12 rounded-full border-2 transition-colors',
+                        safetyToggleActive
+                          ? 'bg-teal-600 border-teal-600'
+                          : 'bg-slate-200 border-slate-300',
+                      ].join(' ')}
+                    >
+                      <span
+                        className={[
+                          'block h-4 w-4 rounded-full bg-white shadow transition-transform',
+                          safetyToggleActive ? 'translate-x-5' : 'translate-x-0.5',
+                        ].join(' ')}
+                      />
+                    </button>
+                  </div>
+
+                  {!safetyToggleActive && (
+                    <p className="text-xs text-amber-700 bg-amber-50 border border-amber-200 rounded-xl px-4 py-2">
+                      {t('adult:safety.disabledHint', { defaultValue: 'Die App zeigt bei belastenden Eingaben keine Hilfsangebote an.' })}
+                    </p>
+                  )}
+
+                  <div className="border-t border-slate-100 pt-4 space-y-3">
+                    <p className="text-sm font-semibold text-slate-900">
+                      {t('adult:safety.revokeTitle', { defaultValue: 'Einwilligung widerrufen' })}
+                    </p>
+                    <p className="text-sm text-slate-600 leading-relaxed">
+                      {t('adult:safety.revokeBody', { defaultValue: 'Wenn du die Einwilligung widerrufst, wird die Belastungsprüfung sofort deaktiviert. Du kannst sie jederzeit neu erteilen.' })}
+                    </p>
+
+                    {!revokeConfirmOpen ? (
+                      <button
+                        type="button"
+                        onClick={() => setRevokeConfirmOpen(true)}
+                        className="rounded-xl border border-red-200 bg-red-50 px-4 py-2 text-sm font-semibold text-red-700 hover:bg-red-100 transition-colors"
+                      >
+                        {t('adult:safety.revokeButton', { defaultValue: 'Einwilligung widerrufen' })}
+                      </button>
+                    ) : (
+                      <div className="rounded-xl border border-red-200 bg-red-50 p-4 space-y-3">
+                        <p className="text-sm font-semibold text-red-900">
+                          {t('adult:safety.revokeConfirmTitle', { defaultValue: 'Wirklich widerrufen?' })}
+                        </p>
+                        <p className="text-sm text-red-700">
+                          {t('adult:safety.revokeConfirmBody', { defaultValue: 'Die Belastungsprüfung wird sofort deaktiviert. Du kannst sie jederzeit neu erteilen.' })}
+                        </p>
+                        <div className="flex gap-2">
+                          <button
+                            type="button"
+                            onClick={() => {
+                              revokeAllConsents();
+                              setSafetyToggleActive(false);
+                              setRevokeConfirmOpen(false);
+                              setSafetyRefreshTick(v => v + 1);
+                            }}
+                            className="rounded-xl bg-red-700 px-4 py-2 text-sm font-semibold text-white hover:bg-red-800 transition-colors"
+                          >
+                            {t('adult:safety.revokeConfirmButton', { defaultValue: 'Ja, widerrufen' })}
+                          </button>
+                          <button
+                            type="button"
+                            onClick={() => setRevokeConfirmOpen(false)}
+                            className="rounded-xl border border-slate-200 bg-white px-4 py-2 text-sm font-semibold text-slate-700 hover:bg-slate-50 transition-colors"
+                          >
+                            {t('adult:safety.revokeCancel', { defaultValue: 'Abbrechen' })}
+                          </button>
+                        </div>
+                      </div>
+                    )}
+                  </div>
+                </div>
+              )}
             </div>
           </AccordionSection>
 

@@ -277,23 +277,7 @@ const c03 = C('sp0e02c03', 2, 'Amic 3', 'Gleich nach diesem Spiel', [
     m(ch.tom, 'Genau, die brauch ich auch noch.', '16:11'),
   ]),
 
-  S('sp0e02c03_switch_amy_raten', [
-    amyChat(),
-  ]),
 
-  OR('sp0e02c03_reflection_markus_raten',
-    'Was würdest du Markus raten?',
-    {
-      topics: ['reflect-understand'],
-      category: 'ACTION',
-      bypassAi: true,
-      placeholderKey: 'stories:sp0e02.c03.reflection.markusRatenPlaceholder',
-      fixedAmyReply: 'Manchmal muss man sich entscheiden. Denn wenn man zu viele Dinge gleichzeitig machen will, bleibt am Ende für nichts richtig Zeit. Und dann bringt es auch keinen Spaß mehr.',
-      fixedAmyReplyVague: 'Hast du vielleicht noch einen eigenen Gedanken? Schreib, was dir als erstes einfällt.',
-    },
-  ),
-
-  AR('sp0e02c03_amy_reaction_markus_raten', 'sp0e02c03_reflection_markus_raten'),
 
   S('sp0e02c03_privat_carlos_stumm', [
     privateChat('Markus', 'Carlos'),
@@ -301,7 +285,6 @@ const c03 = C('sp0e02c03', 2, 'Amic 3', 'Gleich nach diesem Spiel', [
     m(ch.carlos, 'Welche willst du ausschalten? Alle oder bestimmte?', '19:16'),
     m(ch.markus, 'Dauernd der Klassenchat und die ganzen Anmeldungen für den Weihnachtskick. Das nervt.', '19:16'),
     m(ch.carlos, 'Du kannst [[gruppen-stummschalten]]. Das ist sehr nützlich.', '19:17'),
-    sysImg(B('Carlos_Gruppe_stummschalten-512.webp')),
     m(ch.carlos, 'Aber die Anmeldungen musst du dann irgendwann trotzdem lesen.', '19:17'),
     m(ch.markus, 'Danke. Ja ja, ich weiß.', '19:18'),
     m(ch.carlos, 'Aber ich glaub, du solltest auch einen kurzen Blick in meinen Artikel werfen.', '19:18'),
@@ -330,43 +313,15 @@ const c03 = C('sp0e02c03', 2, 'Amic 3', 'Gleich nach diesem Spiel', [
     m(ch.tom, 'Das sage ich bei unserer Teilnehmer-Liste inzwischen auch.', '20:07'),
     m(ch.markus, 'Ja, aber anders.', '20:07'),
     m(ch.tom, 'Du bist die letzten Tage aber auch echt schlecht gelaunt. Und das, obwohl Falke und du grad alles gewinnen. Denk mal drüber nach.', '20:08'),
-    m(ch.markus, '@Du, würdest du an meiner Stelle zuerst die Liste machen oder erst kurz den Kopf frei kriegen? Ich weiß echt nicht weiter.', '20:09'),
   ]),
 
-  S('sp0e02c03_switch_amy_nachricht', [
-    amyChat(),
-    m(ch.amy, 'Du kannst Markus eine kurze Nachricht schreiben. Seine Aufgabe erledigt sich dadurch natürlich nicht. Aber er bekommt vielleicht bessere Laune und ist motiviert.'),
-  ]),
-
-  inp('sp0e02c03_input_nachricht', 'stories:sp0e02.c03.input.nachricht', {
-    topics: ['talk-act'],
-    promptSpeakerId: 'amy',
-    maxLength: 300,
-  }),
-
-  S('sp0e02c03_privat_tom_entschuldigung', [
-    privateChat('Markus', 'Tom'),
-    m(ch.markus, 'Hi Tom. Ich weiß, du bist jetzt nicht mehr online. Treffen morgen nach der Schule? Ich nehme mir die Zeit dafür, ich versprech´s. Ich suche vorher alles raus.', '22:19'),
-    divider('Freitag, 4. Dezember'),
-    m(ch.tom, 'Das ist alles? Du hast mir vier Namen geschickt. Die hatte ich schon. Und die anderen?', '16:42'),
-    m(ch.markus, 'Muss in den Chats suchen.', '16:43'),
-    m(ch.tom, 'Das wolltest du vorher machen. Und ich dachte, wir treffen uns wirklich und du schickst nicht nur kurz eine Sprachnachricht.', '16:43'),
-    m(ch.markus, 'Hatte heute morgen verschlafen, konnte es nicht mehr raussuchen, sorry.', '16:44'),
-  ]),
-
-  S('sp0e02c03_privat_opa_ball_kommt', [
-    privateChat('Markus', 'Opa'),
-    m(ch.opa, 'Ich bringe den Ball morgen zu euch. Auf dein „Morgen" können wir nicht mehr warten.', '18:06'),
-    m(ch.markus, 'Musst du nicht. Ich komme noch.', '18:07'),
-    m(ch.opa, 'Ich bin sowieso in der Nähe. Dann können wir auch ein bisschen zusammensitzen.', '18:07'),
-  ]),
 
   S('sp0e02c03_switch_amy_wenn_dann', [
     amyChat(),
   ]),
 
   MIT('sp0e02c03_item_wenn_dann',
-    'Markus möchte Tom die Liste der Teilnehmer schicken. Beim Spielen denkt er trotzdem immer wieder: „Nur noch eine Runde.“ Welche kleine Hilfe würdest du an seiner Stelle ausprobieren, damit du rechtzeitig an deine andere Aufgabe denkst?',
+    'Welche kleine Hilfe würdest du Markus empfehlen, damit er endlich die Liste für Tom fertig macht und nicht mehr aufschiebt?',
     'self_regulation',
     'interrupt_impulse',
     [
@@ -387,6 +342,24 @@ const c03 = C('sp0e02c03', 2, 'Amic 3', 'Gleich nach diesem Spiel', [
   CH('sp0e02c03_challenge_wenn_dann',
     '👉 Schreibe dir deinen eigenen Wenn..., dann... Satz auf ein Blatt Papier. Was würde bei dir funktionieren?',
   ),
+
+  S('sp0e02c03_privat_tom_entschuldigung', [
+    privateChat('Markus', 'Tom'),
+    m(ch.markus, 'Hi Tom. Ich weiß, du bist jetzt nicht mehr online. Treffen morgen nach der Schule? Ich nehme mir die Zeit dafür, ich versprech´s. Ich suche vorher alles raus.', '22:19'),
+    divider('Freitag, 4. Dezember'),
+    m(ch.tom, 'Das ist alles? Du hast mir vier Namen geschickt. Die hatte ich schon. Und die anderen?', '16:42'),
+    m(ch.markus, 'Muss in den Chats suchen.', '16:43'),
+    m(ch.tom, 'Das wolltest du vorher machen. Und ich dachte, wir treffen uns wirklich und du schickst nicht nur kurz eine Sprachnachricht.', '16:43'),
+    m(ch.markus, 'Hatte heute morgen verschlafen, konnte es nicht mehr raussuchen, sorry.', '16:44'),
+  ]),
+
+  S('sp0e02c03_privat_opa_ball_kommt', [
+    privateChat('Markus', 'Opa'),
+    m(ch.opa, 'Ich bringe den Ball morgen zu euch. Auf dein „Morgen" können wir nicht mehr warten.', '18:06'),
+    m(ch.markus, 'Musst du nicht. Ich komme noch.', '18:07'),
+    m(ch.opa, 'Ich bin sowieso in der Nähe. Dann können wir auch ein bisschen zusammensitzen.', '18:07'),
+  ]),
+
 ]);
 
 // ─────────────────────────────────────────────────────────────────────────────
@@ -410,6 +383,7 @@ const c04 = C('sp0e02c04', 3, 'Amic 4', 'Alle warten auf Markus', [
   ]),
 
   S('sp0e02c04_privat_opa_ball_da', [
+    privateChat('Markus', 'Opa'),
     m(ch.opa, 'War vorhin mit dem Ball bei euch. Habe dich wohl verpasst. Er liegt bei euch im Flur.', '14:09'),
     m(ch.markus, 'Warst du schon da?', '14:10'),
     m(ch.opa, 'Vor einer guten halben Stunde. Deine Mutter hat dich gerufen. Du warst wohl beschäftigt.', '14:10'),
@@ -631,10 +605,6 @@ const c05 = C('sp0e02c05', 4, 'Amic 5', 'Anpfiff ohne Markus?', [
     m(ch.jonas, '🙄', '17:14'),
   ]),
 
-  S('sp0e02c05_klassenchat_artikel', [
-    m(ch.chioma, 'Mein Artikel für die Schülerzeitung ist fertig. ⚽🎄', '18:10'),
-    bonusLink('anstoss-weihnachtskick', 'Schülerzeitung 7b – Ein alter Ball bringt alle zusammen', '/newspaper/anstoss-weihnachtskick', 'Artikel öffnen →'),
-  ]),
 
   S('sp0e02c05_switch_amy_vertrauen', [
     amyChat(),
@@ -662,6 +632,13 @@ const c05 = C('sp0e02c05', 4, 'Amic 5', 'Anpfiff ohne Markus?', [
 
   S('sp0e02c05_amy_tipp_vertrauen', [
     m(ch.amy, 'Amy-Tipp: Alle Antworten sind möglich. Wenn du selbst Vertrauen zurückgewinnen möchtest: Mach eine kleine Zusage, die du wirklich einhalten kannst. Dass es klappt, zählt mehr als noch ein großes „Versprochen!".'),
+  ]),
+
+
+  S('sp0e02c05_klassenchat_artikel', [
+    classChat('Klasse 7b'),
+    m(ch.chioma, 'Mein Artikel für die Schülerzeitung ist fertig. ⚽🎄', '18:10'),
+    bonusLink('anstoss-weihnachtskick', 'Schülerzeitung 7b – Ein alter Ball bringt alle zusammen', '/newspaper/anstoss-weihnachtskick', 'Artikel öffnen →'),
   ]),
 
   S('sp0e02c05_privat_falke_naechste', [

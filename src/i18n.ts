@@ -45,6 +45,8 @@ async function importNamespace(lng: string, ns: I18nNamespace): Promise<Resource
       return (await import(`./i18n/locales/de/${ns}.json`)).default as Resource;
     case 'en':
       return (await import(`./i18n/locales/en/${ns}.json`)).default as Resource;
+    case 'it':
+      return (await import(`./i18n/locales/it/${ns}.json`)).default as Resource;
     default:
       // fallback auf de, falls mal was Exotisches kommt
       return (await import(`./i18n/locales/de/${ns}.json`)).default as Resource;
@@ -71,7 +73,7 @@ i18n
   .use(initReactI18next)
   .init({
     fallbackLng: 'de',
-    supportedLngs: ['de', 'en'],
+    supportedLngs: ['de', 'en', 'it'],
     nonExplicitSupportedLngs: true,
     load: 'languageOnly',
     cleanCode: true,

@@ -1,0 +1,66 @@
+{
+  "back": "Indietro",
+  "fictional": "Tutti i personaggi e gli eventi di questa storia sono puramente inventati.",
+  "inputPlaceholder": "La tua risposta…",
+  "swipeHint": "Scorri",
+  "locked": "bloccato",
+
+  "progress": {
+    "chapter": "Amic",
+    "youAreAt": "Sei a",
+    "amic": "Amic"
+  },
+  "reward": {
+    "amicDone": "Oggi hai pensato con la testa, {{name}}. Questo conta.",
+    "amicDoneNoName": "Oggi hai pensato con la testa. Questo conta.",
+    "episodeDone": "Hai completato un episodio intero, {{name}}.",
+    "episodeDoneNoName": "Hai completato un episodio intero."
+  },
+  "nudge": {
+    "newspaper": {
+      "label": "Novità nel Giornalino",
+      "cta": "Leggi →"
+    },
+    "diary": {
+      "text": "Yasmin ha scritto qualcosa stasera. Vuoi leggerlo?",
+      "cta": "Al diario →"
+    }
+  },
+  "landscape": {
+    "title": "Ruota il tuo dispositivo",
+    "hint": "Amy Surfwing è pensata per il formato verticale."
+  },
+  "storyFeedback": {
+    "question": "Come ti è piaciuta la storia?",
+    "neutral": "Così così",
+    "ok": "Bene!",
+    "loved": "Molto bene!",
+    "thankNeutral": "💬 Grazie! La tua opinione ci aiuta.",
+    "thankOk": "😊 Grazie per il tuo feedback!",
+    "thankLoved": "🎉 Grazie! Siamo molto contenti!"
+  },
+  "appRating": {
+    "question": "E come ti piace Amy Surfwing in generale?",
+    "hint": "Scegli la tua valutazione",
+    "starsAria": "{{count}} stelle",
+    "submit": "Invia valutazione"
+  },
+  "close": "Chiudi",
+  "remove": "Rimuovi",
+  "add": "Aggiungi",
+  "seasonFinale": {
+    "badge": "Stagione 1 · Finale",
+    "headline": "Ce l'hai fatta!",
+    "subline": "Tutti e cinque gli episodi. Tutte le sfide. Pensato a fondo.",
+    "yourStickers": "I tuoi Sticker di questa stagione",
+    "amyMessage": "Sono orgogliosa di te, {{name}}. 🦉 Hai pensato prima di cliccare. È più raro di quanto credi.",
+    "amyMessageNoName": "Sono orgogliosa di te. 🦉 Hai pensato prima di cliccare. È più raro di quanto credi.",
+    "teaserLabel": "Cosa viene dopo?",
+    "teaserQuestion": "Quali segreti hanno ancora Yasmin, Carlos & Co.?",
+    "teaserSub": "La loro storia è appena cominciata.",
+    "ctaAlbum": "Vedi tutti gli Sticker ✨",
+    "ctaStories": "Alla panoramica →",
+    "musicCredit": "Musica: 'Happy Kids Background Music' di BombinSound · Pixabay Content License",
+    "continueButtonLabel": "Al grande finale →"
+  }
+}

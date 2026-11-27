@@ -5,6 +5,7 @@ import { useEffect, useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import { useNavigate, useSearchParams, useLocation } from 'react-router-dom';
 import { hasParentPasscode, setParentPasscode, setParentUnlockedForMinutes } from '../settings/parentLock';
+import { setGuardianConfirmed, setSafetyConsent } from '../settings/safetyConsent';
 import { isParentSetupDone, markParentSetupDone, shouldSkipOnboarding } from '../common/firstRun';
 import { isSeasonOwnedLocally, refreshOwnership } from '../shop/ownership';
 import { loadIdentity } from '../identity/storage';
@@ -59,6 +60,7 @@ export default function ParentSetupWizard() {
 
   const [step, setStep] = useState<Step>(getStartStep);
   const [legalChecked, setLegalChecked] = useState(false);
+  const [safetyConsentChecked, setSafetyConsentChecked] = useState(false);
 
   // Wenn bereits fertig eingerichtet (z.B. direkt per URL) → zu Eltern-Einstellungen
   useEffect(() => {
@@ -82,6 +84,8 @@ export default function ParentSetupWizard() {
 
   function advanceToCode() {
     markParentSetupDone();
+    setGuardianConfirmed(true);
+    if (safetyConsentChecked) setSafetyConsent(true);
     setStep('code');
   }
 
@@ -174,33 +178,19 @@ export default function ParentSetupWizard() {
   if (step === 'legal') {
     return (
       <div className="min-h-screen bg-gradient-to-br from-teal-50 via-white to-white flex flex-col items-center justify-start px-4 py-10">
-        <div className="w-full max-w-md space-y-6">
+        <div className="w-full max-w-md space-y-5">
           <CloseButton onClose={close} label={t('wizard.closeLabel')} />
           <div className="text-center">
             <div className="text-5xl mb-3">🦉</div>
-            <h1 className="text-2xl font-extrabold text-slate-900">{t('wizard.legal.title')}</h1>
+            <h1 className="text-2xl font-extrabold text-slate-900">
+              {t('parent.titleSetup', { defaultValue: 'Verwaltungsbereich einrichten' })}
+            </h1>
             <p className="mt-2 text-sm text-slate-500 leading-relaxed">
-              {t('wizard.legal.subtitle')}
+              Dieser Bereich ist für Sorgeberechtigte. Bitte lies die folgenden Erklärungen.
             </p>
           </div>
 
-          <div className="rounded-2xl border border-slate-100 bg-white shadow-sm p-4 space-y-3">
-            <div className="flex items-start gap-3">
-              <span className="text-lg shrink-0">🔑</span>
-              <div>
-                <div className="text-sm font-semibold text-slate-900">{t('wizard.legal.step1Title')}</div>
-                <div className="text-xs text-slate-500">{t('wizard.legal.step1Body')}</div>
-              </div>
-            </div>
-            <div className="flex items-start gap-3">
-              <span className="text-lg shrink-0">🎟️</span>
-              <div>
-                <div className="text-sm font-semibold text-slate-900">{t('wizard.legal.step2Title')}</div>
-                <div className="text-xs text-slate-500">{t('wizard.legal.step2Body')}</div>
-              </div>
-            </div>
-          </div>
-
+          {/* Checkbox 1: Sorgeberechtigung — Pflicht */}
           <label className="flex items-start gap-3 rounded-2xl border border-slate-200 bg-slate-50 p-4 cursor-pointer">
             <input
               type="checkbox"
@@ -209,9 +199,27 @@ export default function ParentSetupWizard() {
               className="mt-0.5 h-4 w-4 rounded border-slate-300 accent-teal-600 shrink-0"
             />
             <span className="text-sm text-slate-700 leading-snug">
-              {t('parent.legalConfirm')}
+              {t('parent.legalConfirm', { defaultValue: 'Ich bin für das Kind, das AMY nutzen wird, sorgeberechtigt.' })}
             </span>
           </label>
+
+          {/* Checkbox 2: Belastungsprüfung — optional */}
+          <div className="rounded-2xl border border-slate-200 bg-slate-50 p-4 space-y-3">
+            <label className="flex items-start gap-3 cursor-pointer">
+              <input
+                type="checkbox"
+                checked={safetyConsentChecked}
+                onChange={e => setSafetyConsentChecked(e.target.checked)}
+                className="mt-0.5 h-4 w-4 rounded border-slate-300 accent-teal-600 shrink-0"
+              />
+              <span className="text-sm text-slate-700 leading-snug">
+                {t('safety.consentLabel', { defaultValue: 'Ich willige ein, dass die Anwendung die Antworten meines Kindes auf Amys Fragen auf dem Gerät auf Hinweise auf Selbstverletzung, Suizidgedanken, Essstörungen, Gewalt gegen mein Kind durch Erwachsene aus seinem Umfeld, Gewaltdrohungen oder sexuelle Inhalte prüft, um ihm Hilfsangebote zu zeigen. Dabei kann die Geschichte kurz anhalten oder eine Eingabe nicht übernommen werden. Die Prüfung findet nur auf dem Gerät statt. Ohne Einwilligung lässt sich die Geschichte weiterspielen. Ich kann die Einwilligung im Verwaltungsbereich jederzeit widerrufen.' })}
+              </span>
+            </label>
+            <p className="text-xs text-slate-400 pl-7">
+              {t('safety.consentHint', { defaultValue: 'Du kannst diese Einwilligung auch später im Verwaltungsbereich erteilen.' })}
+            </p>
+          </div>
 
           <button
             type="button"

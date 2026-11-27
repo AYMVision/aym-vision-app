@@ -1,0 +1,41 @@
+{
+  "selectLanguage": "Scegli la lingua",
+  "back": "Indietro",
+  "menu": "Menu",
+  "home": "Home",
+  "stories": "Amy Surfwing",
+  "about": "Chi siamo",
+  "cooperations": "Partner",
+  "openMenu": "Apri menu",
+  "closeMenu": "Chiudi menu",
+  "openProfile": "Apri profilo",
+  "profile": "Profilo",
+  "kids": "Per ragazzi",
+  "parents": "Per genitori",
+  "concept": "Concetto",
+  "privacy": "Privacy",
+  "faq": "FAQ",
+
+  "profileMeta": {
+    "openAria": "Apri profilo",
+    "avatarAlt": "Profilo"
+  },
+
+  "mobileNav": {
+    "stories": "Amy Surfwing",
+    "storiesKids": "Amy Surfwing",
+    "diaries": "Diari",
+    "newspaper": "Giornalino",
+    "album": "Album Sticker",
+    "profile": "Profilo",
+    "openStories": "Apri storie",
+    "openDiaries": "Apri diario",
+    "openNewspaper": "Apri giornalino",
+    "openAlbum": "Apri album Sticker",
+    "openProfile": "Apri profilo",
+    "continueStory": "Continua la storia",
+    "startStory": "Inizia la storia",
+    "continue": "Avanti",
+    "start": "Inizia"
+  }
+}

@@ -2,7 +2,7 @@ import { useEffect, useState } from 'react';
 import { Link, useNavigate } from 'react-router-dom';
 import { useTranslation } from 'react-i18next';
 import Layout from '../components/Layout';
-import { loadIdentity } from '../identity/storage';
+import { ensureIdentity } from '../identity/storage';
 import { paymentLinkFor, computeProfileHash } from '../shop/stripe';
 
 type Status = 'loading' | 'ready' | 'error';
@@ -22,15 +22,17 @@ export default function CheckoutStaffel1() {
   const [email, setEmail] = useState('');
   const [emailTouched, setEmailTouched] = useState(false);
   const [newsletter, setNewsletter] = useState(false);
+  const [agbAccepted, setAgbAccepted] = useState(false);
+  const [widerrufAccepted, setWiderrufAccepted] = useState(false);
+  const [ageConfirmed, setAgeConfirmed] = useState(false);
 
   const emailError = emailTouched && !isValidEmail(email);
-  const canSubmit = status === 'ready' && isValidEmail(email);
+  const canSubmit = status === 'ready' && isValidEmail(email) && agbAccepted && widerrufAccepted && ageConfirmed;
 
   useEffect(() => {
     (async () => {
       try {
-        const identity = loadIdentity();
-        if (!identity) { setStatus('error'); return; }
+        const identity = await ensureIdentity();
         const { deriveBackendProfileId } = await import('../identity/keys');
         const backendProfileId = deriveBackendProfileId(identity.mnemonic);
         const hash = computeProfileHash(identity.publicKeyHex, backendProfileId);
@@ -228,24 +230,53 @@ export default function CheckoutStaffel1() {
         </section>
 
         {/* Rechtliche Hinweise */}
-        <section className="rounded-2xl border border-slate-200 bg-slate-50 p-5 text-xs text-slate-500 leading-relaxed space-y-2">
-          <p>
-            Mit dem Klick auf <strong className="text-slate-700">„Zahlungspflichtig bestellen"</strong> bestätigst du,
-            dass du unsere{' '}
-            <Link to="/agb" className="underline hover:text-slate-700">
-              Allgemeinen Geschäftsbedingungen
-            </Link>{' '}
-            gelesen hast und akzeptierst.
-          </p>
-          <p>
-            Ich stimme ausdrücklich zu, dass die Bereitstellung des digitalen Inhalts
-            vor Ablauf der Widerrufsfrist beginnt. Mir ist bekannt, dass mein{' '}
-            <Link to="/widerruf" className="underline hover:text-slate-700">
-              Widerrufsrecht
-            </Link>{' '}
-            mit Beginn der Bereitstellung erlischt.
-          </p>
-          <p>
+        <section className="rounded-2xl border border-slate-200 bg-slate-50 p-5 text-xs text-slate-500 leading-relaxed space-y-3">
+          <label className="flex items-start gap-3 cursor-pointer">
+            <input
+              type="checkbox"
+              checked={ageConfirmed}
+              onChange={e => setAgeConfirmed(e.target.checked)}
+              className="mt-0.5 h-4 w-4 shrink-0 rounded border-slate-300 text-teal-600 focus:ring-teal-300"
+            />
+            <span>
+              Ich bestätige, dass ich <strong>18 Jahre oder älter</strong> bin.
+            </span>
+          </label>
+
+          <label className="flex items-start gap-3 cursor-pointer">
+            <input
+              type="checkbox"
+              checked={agbAccepted}
+              onChange={e => setAgbAccepted(e.target.checked)}
+              className="mt-0.5 h-4 w-4 shrink-0 rounded border-slate-300 text-teal-600 focus:ring-teal-300"
+            />
+            <span>
+              Ich habe die{' '}
+              <Link to="/agb" className="underline hover:text-slate-700">
+                Allgemeinen Geschäftsbedingungen
+              </Link>{' '}
+              gelesen und akzeptiere sie.
+            </span>
+          </label>
+
+          <label className="flex items-start gap-3 cursor-pointer">
+            <input
+              type="checkbox"
+              checked={widerrufAccepted}
+              onChange={e => setWiderrufAccepted(e.target.checked)}
+              className="mt-0.5 h-4 w-4 shrink-0 rounded border-slate-300 text-teal-600 focus:ring-teal-300"
+            />
+            <span>
+              Ich stimme ausdrücklich zu, dass die Bereitstellung des digitalen Inhalts
+              sofort beginnt. Mir ist bekannt, dass mein{' '}
+              <Link to="/widerruf" className="underline hover:text-slate-700">
+                Widerrufsrecht
+              </Link>{' '}
+              damit erlischt.
+            </span>
+          </label>
+
+          <p className="pt-1">
             Die Zahlung erfolgt über den Zahlungsdienstleister Stripe.
             Nach dem Kauf erhältst du keinen separaten Account — dein Zugang ist
             an dieses Gerät und dein persönliches Sicherheitswort gebunden.

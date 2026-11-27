@@ -9,8 +9,10 @@ import { refreshOwnership } from './ownership';
 import { useIdentity } from '../identity/useIdentity';
 import { BackupPrompt } from '../identity/BackupPrompt';
 import { parseVoucherInput, scanFromVideo } from './qrScanner';
-import { isParentUnlocked } from '../settings/parentLock';
+import { hasParentPasscode, isParentUnlocked } from '../settings/parentLock';
+import { setGuardianConfirmed } from '../settings/safetyConsent';
 import ParentGateDialog from '../components/ParentGateDialog';
+import { PurchaseOnboarding } from './PurchaseOnboarding';
 
 type RedeemResponse = {
   contentId: string;
@@ -25,14 +27,17 @@ type Screen =
   | { kind: 'alreadyOwned' }
   | { kind: 'notFound' }
   | { kind: 'error'; message?: string }
-  | { kind: 'backup' };
+  | { kind: 'backup' }
+  | { kind: 'onboarding' };
 
 export default function RedeemVoucher() {
   const { t } = useTranslation('profile');
   const navigate = useNavigate();
-  const { needsBackup } = useIdentity();
+  useIdentity();
 
-  const [parentGateOpen, setParentGateOpen] = useState(!isParentUnlocked());
+  const [parentGateOpen, setParentGateOpen] = useState(
+    hasParentPasscode() && !isParentUnlocked()
+  );
   const [screen, setScreen] = useState<Screen>({ kind: 'input' });
 
   const [inputValue, setInputValue] = useState('');
@@ -40,6 +45,8 @@ export default function RedeemVoucher() {
   const [scanning, setScanning] = useState(false);
   const [agbAccepted, setAgbAccepted] = useState(false);
   const [agbError, setAgbError] = useState(false);
+  const [guardianType, setGuardianType] = useState<'guardian' | 'self' | null>(null);
+  const [guardianError, setGuardianError] = useState(false);
 
   const videoRef = useRef<HTMLVideoElement>(null);
   const streamRef = useRef<MediaStream | null>(null);
@@ -94,6 +101,10 @@ export default function RedeemVoucher() {
       setAgbError(true);
       return;
     }
+    if (!hasParentPasscode() && guardianType === null) {
+      setGuardianError(true);
+      return;
+    }
     setScreen({ kind: 'loading' });
 
     // Identität (Schlüsselpaar) automatisch erstellen falls noch nicht vorhanden
@@ -139,6 +150,8 @@ export default function RedeemVoucher() {
       const data = await res.json() as RedeemResponse;
 
       await refreshOwnership();
+      if (guardianType === 'guardian') setGuardianConfirmed(true);
+      else if (guardianType === 'self') setGuardianConfirmed(false);
       setScreen({ kind: 'success', contentId: data.contentId });
     } catch {
       setScreen({ kind: 'error' });
@@ -158,8 +171,18 @@ export default function RedeemVoucher() {
   if (screen.kind === 'backup') {
     return (
       <BackupPrompt
-        onDone={() => navigate('/stories')}
-        onCancel={() => navigate('/stories')}
+        onDone={() => setScreen({ kind: 'onboarding' })}
+        onCancel={() => setScreen({ kind: 'onboarding' })}
+      />
+    );
+  }
+
+  if (screen.kind === 'onboarding') {
+    return (
+      <PurchaseOnboarding
+        includeGuardianSelect={false}
+        initialGuardianType={guardianType ?? 'guardian'}
+        onComplete={() => navigate('/stories')}
       />
     );
   }
@@ -237,6 +260,33 @@ export default function RedeemVoucher() {
             <p className="text-slate-600">{t('identity.voucher.confirmText')}</p>
             <p className="text-xs font-mono text-slate-400 break-all">{screen.voucherId}</p>
 
+            {!hasParentPasscode() && (
+              <div className="space-y-2 text-left">
+                <p className="text-xs font-semibold text-slate-700">Ich kaufe als …</p>
+                {(
+                  [
+                    { value: 'guardian' as const, label: 'Sorgeberechtigt·e (für ein Kind)' },
+                    { value: 'self' as const, label: '18 Jahre oder älter (für mich selbst)' },
+                  ] as const
+                ).map(opt => (
+                  <label key={opt.value} className="flex items-center gap-3 cursor-pointer">
+                    <input
+                      type="radio"
+                      name="guardianType"
+                      value={opt.value}
+                      checked={guardianType === opt.value}
+                      onChange={() => { setGuardianType(opt.value); setGuardianError(false); }}
+                      className="h-4 w-4 shrink-0 text-teal-600"
+                    />
+                    <span className="text-xs text-slate-700">{opt.label}</span>
+                  </label>
+                ))}
+                {guardianError && (
+                  <p className="text-xs text-red-600">Bitte wähle eine Option.</p>
+                )}
+              </div>
+            )}
+
             <label className="flex items-start gap-3 cursor-pointer text-left">
               <input
                 type="checkbox"
@@ -294,13 +344,7 @@ export default function RedeemVoucher() {
             <p className="text-slate-600">{t('identity.voucher.successText')}</p>
             <button
               type="button"
-              onClick={() => {
-                if (needsBackup && screen.kind === 'success' && screen.contentId !== 's1-full') {
-                  setScreen({ kind: 'backup' });
-                } else {
-                  navigate('/stories');
-                }
-              }}
+              onClick={() => setScreen({ kind: 'backup' })}
               className="w-full py-3 bg-teal-500 text-white font-bold rounded-xl hover:bg-teal-600 active:scale-[0.97] transition-all"
             >
               {t('identity.voucher.done')}

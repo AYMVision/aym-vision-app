@@ -28,14 +28,14 @@
       "title": "App einrichten",
       "subtitle": "In wenigen Schritten: Verwaltungspasswort festlegen und Zugang aktivieren.",
       "step1Title": "Verwaltungspasswort festlegen",
-      "step1Body": "Damit nur du die Einstellungen ändern kannst.",
+      "step1Body": "Damit Kinder die Einstellungen nicht ändern können.",
       "step2Title": "Zugang aktivieren",
       "step2Body": "Staffel-Code eingeben oder direkt kaufen.",
       "tommiNote": "Dieser Bereich ist unser Kinderschutz-Mechanismus. Sorgeberechtigte bestätigen hier, dass sie das Gerät für ein Kind einrichten. Du kannst einfach auf Weiter klicken."
     },
     "code": {
       "title": "Verwaltungspasswort festlegen",
-      "subtitle": "Damit nur du die Einstellungen ändern kannst."
+      "subtitle": "Damit Kinder die Einstellungen nicht ändern können."
     },
     "voucherSuccess": {
       "title": "Staffel-Code eingelöst!",
@@ -105,7 +105,7 @@
     "ctaSetup": "Weiter",
     "ctaCancel": "Abbrechen",
     "errorSetup": "Das stimmt leider nicht. Bitte nochmal.",
-    "legalConfirm": "Ich bin sorgeberechtigt und richte diesen Bereich für ein Kind ein.",
+    "legalConfirm": "Ich bin für das Kind, das AMY nutzen wird, sorgeberechtigt.",
     "forgotLink": "Verwaltungspasswort vergessen?",
     "resetHint": "Gib den Master-Reset-Code ein. Bei Fragen wende dich an: hello@amysurfwing.de",
     "resetPlaceholder": "Reset-Code",
@@ -340,6 +340,29 @@
       },
       "disclaimer": "Alle Einstufungen basieren ausschließlich auf dem Verhalten in der Story und sind keine psychologische oder diagnostische Aussage."
     }
+  },
+  "safety": {
+    "accordionTitle": "Sicherheit & Einwilligungen",
+    "accordionSubtitle": "Belastungsprüfung aktivieren oder widerrufen",
+    "badgeActive": "Aktiv ✓",
+    "badgeMissing": "Einwilligung fehlt",
+    "inactiveTitle": "Belastungsprüfung noch nicht aktiv",
+    "inactiveBody": "Die App kann Eingaben deines Kindes auf dem Gerät auf Hinweise auf Belastungen prüfen und bei Bedarf Hilfsangebote anzeigen. Dazu ist deine Einwilligung notwendig.",
+    "guardianLabel": "Ich bin für das Kind, das AMY nutzen wird, sorgeberechtigt.",
+    "consentLabel": "Ich willige ein, dass die Anwendung die Antworten meines Kindes auf Amys Fragen auf dem Gerät auf Hinweise auf Selbstverletzung, Suizidgedanken, Essstörungen, Gewalt gegen mein Kind durch Erwachsene aus seinem Umfeld, Gewaltdrohungen oder sexuelle Inhalte prüft, um ihm Hilfsangebote zu zeigen. Dabei kann die Geschichte kurz anhalten oder eine Eingabe nicht übernommen werden. Die Prüfung findet nur auf dem Gerät statt. Ohne Einwilligung lässt sich die Geschichte weiterspielen. Ich kann die Einwilligung im Verwaltungsbereich jederzeit widerrufen.",
+    "consentHint": "Du kannst diese Einwilligung auch später im Verwaltungsbereich erteilen.",
+    "saveButton": "Einwilligungen speichern",
+    "activeTitle": "Belastungsprüfung aktiv",
+    "activeDate": "Einwilligung erteilt am {{date}}",
+    "toggleLabel": "Belastungsprüfung",
+    "disabledHint": "Die App zeigt bei belastenden Eingaben keine Hilfsangebote an.",
+    "revokeTitle": "Einwilligung widerrufen",
+    "revokeBody": "Wenn du die Einwilligung widerrufst, wird die Belastungsprüfung sofort deaktiviert. Du kannst sie jederzeit neu erteilen.",
+    "revokeButton": "Einwilligung widerrufen",
+    "revokeConfirmTitle": "Wirklich widerrufen?",
+    "revokeConfirmBody": "Die Belastungsprüfung wird sofort deaktiviert. Du kannst sie jederzeit neu erteilen.",
+    "revokeConfirmButton": "Ja, widerrufen",
+    "revokeCancel": "Abbrechen"
   },
   "accordions": {
     "overview": {
