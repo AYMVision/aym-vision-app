@@ -2,29 +2,57 @@
 import { useState } from 'react';
 import Layout from '../components/Layout';
 
-const HALLOWEEN_URL = 'https://www.amysurfwing.de/#/stories-v02/sp0e01';
+const HALLOWEEN_URL = 'https://amysurfwing.de/#/stories-v02/sp0e01';
 
-const SCREENSHOTS = [1, 2, 3, 4, 5].map(n => `/media/ui/Tommi/AmySurfwing${n}.png`);
+const SCREENSHOTS = [1, 2, 3, 4, 5].map(
+  (n) => `/media/ui/Tommi/AmySurfwing${n}.png`,
+);
 
 const PM = '/media/ui/Pressemappe';
 const TM = '/media/ui/Tommi';
 
 const LOGOS = [
-  { label: 'Logo mit Eule',  url: `${TM}/Logo%20Amy%20Surfwing%20mit%20Eule.png` },
+  {
+    label: 'Logo mit Eule',
+    url: `${TM}/Logo%20Amy%20Surfwing%20mit%20Eule.png`,
+  },
   { label: 'Logo ohne Eule', url: `${PM}/Logo_AmySurfwing%20ohne%20Eule.png` },
-  { label: 'Amy Icon',       url: `${PM}/Logo_Amy.png` },
-  { label: 'Amy im Kreis',   url: `${PM}/Amy%20im%20Kreis.png` },
+  { label: 'Amy Icon', url: `${PM}/Logo_Amy.png` },
+  { label: 'Amy im Kreis', url: `${PM}/Amy%20im%20Kreis.png` },
 ];
 
 const FOTOS = [
-  { label: 'TOMMI-Nominierung', url: `${TM}/tommi_nominiert.jpeg`,          narrow: true },
-  { label: 'Gründerinnenfoto',  url: `${PM}/GruenderinnenFoto.png`,         narrow: true },
+  {
+    label: 'TOMMI-Nominierung',
+    url: `${TM}/tommi_nominiert.jpeg`,
+    narrow: true,
+  },
+  {
+    label: 'Gründerinnenfoto',
+    url: `${PM}/GruenderinnenFoto.png`,
+    narrow: true,
+  },
 ];
 
 const DOCS = [
-  { label: 'Read-Deck',                    url: `${PM}/AmySurfwing_Read-Deck.pdf`,                                              icon: '📑', date: '12. Okt. 2026' },
-  { label: 'Pressemitteilung TOMMI + Halloween', url: `${PM}/2026_10_13%20Pressemitteilung_AmySurfwing_TOMMI_Halloween.docx`, icon: '📰', date: '13. Okt. 2026' },
-  { label: 'Pressemitteilung Gründung',    url: `${PM}/PR%20Mitteilung%20zur%20Gr%C3%BCndung.docx`,                            icon: '📰', date: '04. Sept. 2026' },
+  {
+    label: 'Read-Deck',
+    url: `${PM}/AmySurfwing_Read-Deck.pdf`,
+    icon: '📑',
+    date: '12. Okt. 2026',
+  },
+  {
+    label: 'Pressemitteilung TOMMI + Halloween',
+    url: `${PM}/2026_10_13%20Pressemitteilung_AmySurfwing_TOMMI_Halloween.docx`,
+    icon: '📰',
+    date: '13. Okt. 2026',
+  },
+  {
+    label: 'Pressemitteilung Gründung',
+    url: `${PM}/PR%20Mitteilung%20zur%20Gr%C3%BCndung.docx`,
+    icon: '📰',
+    date: '04. Sept. 2026',
+  },
 ];
 
 function CopyLinkBox({ url }: { url: string }) {
@@ -37,7 +65,9 @@ function CopyLinkBox({ url }: { url: string }) {
   }
   return (
     <div className="flex items-center gap-2 rounded-xl border border-slate-200 bg-slate-50 px-4 py-3">
-      <span className="flex-1 text-sm text-slate-600 truncate font-mono select-all">{url}</span>
+      <span className="flex-1 text-sm text-slate-600 truncate font-mono select-all">
+        {url}
+      </span>
       <button
         type="button"
         onClick={handleCopy}
@@ -54,7 +84,6 @@ export default function Presse() {
   return (
     <Layout>
       <div className="w-full max-w-4xl px-4 sm:px-6 lg:px-8 py-6 sm:py-10 space-y-8">
-
         {/* ── HERO ── */}
         <div className="rounded-3xl bg-gradient-to-br from-violet-600 to-violet-800 text-white p-7 sm:p-10 shadow-lg">
           <div className="text-xs sm:text-sm font-semibold uppercase tracking-widest text-violet-200">
@@ -78,15 +107,20 @@ export default function Presse() {
 
         {/* ── Kontakt + Video nebeneinander ── */}
         <div className="grid grid-cols-1 sm:grid-cols-2 gap-6 items-start">
-
           {/* Kontakt (schmaler) */}
           <div className="rounded-2xl border border-slate-100 bg-slate-50 px-5 py-4 flex flex-col gap-3">
-            <div className="text-xs font-semibold uppercase tracking-widest text-slate-400">Pressekontakt</div>
+            <div className="text-xs font-semibold uppercase tracking-widest text-slate-400">
+              Pressekontakt
+            </div>
             <div className="flex items-center gap-3">
               <span className="text-2xl">✉️</span>
               <div>
-                <p className="text-sm font-semibold text-slate-800">Ann-Sofie Höbrink</p>
-                <p className="text-xs text-slate-500">Interviews, Rückfragen, Bildmaterial</p>
+                <p className="text-sm font-semibold text-slate-800">
+                  Ann-Sofie Höbrink
+                </p>
+                <p className="text-xs text-slate-500">
+                  Interviews, Rückfragen, Bildmaterial
+                </p>
               </div>
             </div>
             <a
@@ -101,13 +135,17 @@ export default function Presse() {
           <div className="rounded-2xl border border-slate-100 bg-white overflow-hidden shadow-sm">
             <div className="px-4 pt-3 pb-2 flex items-center justify-between gap-2">
               <div>
-                <div className="text-xs font-semibold uppercase tracking-widest text-slate-400 mb-0.5">Video</div>
-                <p className="text-sm font-extrabold text-slate-900 leading-snug">Halloween-Spezial – Trailer</p>
+                <div className="text-xs font-semibold uppercase tracking-widest text-slate-400 mb-0.5">
+                  Video
+                </div>
+                <p className="text-sm font-extrabold text-slate-900 leading-snug">
+                  Halloween-Spezial – Trailer
+                </p>
               </div>
               <a
                 href={`${PM}/halloweenspezial_video_melina.mp4`}
                 download
-                onClick={e => e.stopPropagation()}
+                onClick={(e) => e.stopPropagation()}
                 className="shrink-0 text-xs font-semibold text-violet-600 hover:text-violet-800 px-2.5 py-1 rounded-lg border border-violet-200 hover:bg-violet-50 transition-colors"
               >
                 ⬇
@@ -129,14 +167,17 @@ export default function Presse() {
               />
               <div className="absolute inset-0 flex items-center justify-center bg-black/25 group-hover:bg-black/40 transition-colors">
                 <div className="w-12 h-12 rounded-full bg-white/90 flex items-center justify-center shadow-lg">
-                  <svg viewBox="0 0 24 24" fill="currentColor" className="w-5 h-5 text-slate-900 ml-0.5">
+                  <svg
+                    viewBox="0 0 24 24"
+                    fill="currentColor"
+                    className="w-5 h-5 text-slate-900 ml-0.5"
+                  >
                     <path d="M8 5v14l11-7z" />
                   </svg>
                 </div>
               </div>
             </button>
           </div>
-
         </div>
 
         {/* ── Kurzbeschreibung (volle Breite) ── */}
@@ -145,10 +186,16 @@ export default function Presse() {
             Kurzbeschreibung
           </div>
           <p className="text-sm sm:text-base text-slate-800 leading-relaxed">
-            Medienreife ist nichts, was man in einem Workshop abhakt. Sie zeigt sich, wenn der Klassenchat kippt, ein Deepfake auftaucht oder alle auf „Teilen" drücken und das Kind entscheiden muss: Mache ich da mit? Glaube ich das? Wann ist genug?
+            Medienreife ist nichts, was man in einem Workshop abhakt. Sie zeigt
+            sich, wenn der Klassenchat kippt, ein Deepfake auftaucht oder alle
+            auf „Teilen" drücken und das Kind entscheiden muss: Mache ich da
+            mit? Glaube ich das? Wann ist genug?
           </p>
           <p className="text-sm sm:text-base text-slate-800 leading-relaxed">
-            Mit Amy Surfwing erleben 9- bis 12-Jährige genau solche Szenarien in interaktiven Chats. Fünf Minuten pro Tag fiebern sie mit ihren fiktiven Freunden aus der 7b. Und morgen wollen sie wissen, wie es weitergeht.
+            Mit Amy Surfwing erleben 9- bis 12-Jährige genau solche Szenarien in
+            interaktiven Chats. Fünf Minuten pro Tag fiebern sie mit ihren
+            fiktiven Freunden aus der 7b. Und morgen wollen sie wissen, wie es
+            weitergeht.
           </p>
         </div>
 
@@ -177,13 +224,17 @@ export default function Presse() {
               Kategorie Apps
             </div>
             <blockquote className="text-sm sm:text-base text-slate-800 leading-relaxed italic">
-              „Amy Surfwing vermittelt Medienkompetenz in einer interaktiven Chat-Story, die sich an
-              der Lebensrealität von Kindern und Jugendlichen orientiert. Themen wie Klassenchats,
-              Fake News, KI, FOMO, Gruppendruck oder der Umgang mit sozialen Medien werden
-              aufgegriffen. Amy Surfwing verbindet ansprechendes Gamedesign und sensibilisiert Kinder
-              spielerisch für einen reflektierten Umgang mit digitalen Medien."
+              „Amy Surfwing vermittelt Medienkompetenz in einer interaktiven
+              Chat-Story, die sich an der Lebensrealität von Kindern und
+              Jugendlichen orientiert. Themen wie Klassenchats, Fake News, KI,
+              FOMO, Gruppendruck oder der Umgang mit sozialen Medien werden
+              aufgegriffen. Amy Surfwing verbindet ansprechendes Gamedesign und
+              sensibilisiert Kinder spielerisch für einen reflektierten Umgang
+              mit digitalen Medien."
             </blockquote>
-            <p className="mt-3 text-xs text-violet-600 font-semibold">— TOMMI-Jury 2026</p>
+            <p className="mt-3 text-xs text-violet-600 font-semibold">
+              — TOMMI-Jury 2026
+            </p>
           </div>
 
           <div className="rounded-2xl border border-teal-100 bg-teal-50 p-5 sm:p-6">
@@ -191,12 +242,15 @@ export default function Presse() {
               Kategorie Bildung
             </div>
             <blockquote className="text-sm sm:text-base text-slate-800 leading-relaxed italic">
-              „Amy Surfwing – Kids surfen smart greift Situationen auf, denen Kinder in ihrem
-              täglichen digitalen Alltag begegnen. Durch die kurzen, interaktiven Chatgeschichten
-              und Challenges lernen Kinder, Situationen im Netz selbstständig zu reflektieren –
-              ohne erhobenen Zeigefinger von Eltern oder einer Lehrkraft."
+              „Amy Surfwing – Kids surfen smart greift Situationen auf, denen
+              Kinder in ihrem täglichen digitalen Alltag begegnen. Durch die
+              kurzen, interaktiven Chatgeschichten und Challenges lernen Kinder,
+              Situationen im Netz selbstständig zu reflektieren – ohne erhobenen
+              Zeigefinger von Eltern oder einer Lehrkraft."
             </blockquote>
-            <p className="mt-3 text-xs text-teal-700 font-semibold">— TOMMI-Jury 2026</p>
+            <p className="mt-3 text-xs text-teal-700 font-semibold">
+              — TOMMI-Jury 2026
+            </p>
           </div>
         </div>
 
@@ -213,7 +267,11 @@ export default function Presse() {
                 download
                 className="group relative block aspect-[9/20] rounded-2xl overflow-hidden border border-slate-100 shadow-sm hover:shadow-md transition-shadow bg-slate-50"
               >
-                <img src={url} alt={`Screenshot ${i + 1}`} className="w-full h-full object-cover object-top" />
+                <img
+                  src={url}
+                  alt={`Screenshot ${i + 1}`}
+                  className="w-full h-full object-cover object-top"
+                />
                 <div className="absolute inset-0 bg-black/0 group-hover:bg-black/30 transition-colors flex items-center justify-center">
                   <span className="opacity-0 group-hover:opacity-100 transition-opacity text-white text-xs font-bold bg-black/60 rounded-lg px-2 py-1">
                     ⬇ Download
@@ -222,7 +280,9 @@ export default function Presse() {
               </a>
             ))}
           </div>
-          <p className="mt-2 text-xs text-slate-400">Auf Screenshot klicken zum Herunterladen</p>
+          <p className="mt-2 text-xs text-slate-400">
+            Auf Screenshot klicken zum Herunterladen
+          </p>
         </div>
 
         {/* ── LOGOS ── */}
@@ -262,7 +322,11 @@ export default function Presse() {
                 className="group relative block rounded-2xl overflow-hidden border border-slate-100 shadow-sm hover:shadow-md transition-shadow bg-slate-50"
                 style={{ width: 180, height: 240 }}
               >
-                <img src={url} alt={label} className="w-full h-full object-contain" />
+                <img
+                  src={url}
+                  alt={label}
+                  className="w-full h-full object-contain"
+                />
                 <div className="absolute inset-0 bg-black/0 group-hover:bg-black/30 transition-colors flex items-end justify-between p-3">
                   <span className="opacity-0 group-hover:opacity-100 transition-opacity text-white text-xs font-bold bg-black/60 rounded-lg px-2 py-1">
                     {label}
@@ -270,7 +334,7 @@ export default function Presse() {
                   <a
                     href={url}
                     download
-                    onClick={e => e.stopPropagation()}
+                    onClick={(e) => e.stopPropagation()}
                     className="opacity-0 group-hover:opacity-100 transition-opacity text-white text-xs font-bold bg-black/60 rounded-lg px-2 py-1"
                   >
                     ⬇ Download
@@ -288,17 +352,22 @@ export default function Presse() {
           </div>
           <div className="divide-y divide-slate-100 rounded-2xl border border-slate-100 bg-white overflow-hidden">
             {DOCS.map(({ label, url, icon, date }) => (
-              <div key={url} className="flex items-center gap-3 px-5 py-3.5 group hover:bg-slate-50 transition-colors">
+              <div
+                key={url}
+                className="flex items-center gap-3 px-5 py-3.5 group hover:bg-slate-50 transition-colors"
+              >
                 <span className="text-xl shrink-0">{icon}</span>
                 <div className="flex-1 min-w-0">
-                  <span className="text-sm font-semibold text-slate-800">{label}</span>
+                  <span className="text-sm font-semibold text-slate-800">
+                    {label}
+                  </span>
                 </div>
                 <span className="text-xs text-slate-400 shrink-0">{date}</span>
                 <a
                   href={url}
                   target="_blank"
                   rel="noopener noreferrer"
-                  onClick={e => e.stopPropagation()}
+                  onClick={(e) => e.stopPropagation()}
                   className="shrink-0 text-xs text-violet-600 hover:text-violet-800 font-medium px-2 py-1 rounded-lg hover:bg-violet-50 transition-colors"
                   title="Öffnen"
                 >
@@ -307,7 +376,7 @@ export default function Presse() {
                 <a
                   href={url}
                   download
-                  onClick={e => e.stopPropagation()}
+                  onClick={(e) => e.stopPropagation()}
                   className="shrink-0 text-slate-400 hover:text-slate-700 transition-colors"
                   title="Herunterladen"
                 >
@@ -317,8 +386,6 @@ export default function Presse() {
             ))}
           </div>
         </div>
-
-
       </div>
 
       {/* ── Video-Lightbox ── */}
@@ -327,7 +394,10 @@ export default function Presse() {
           className="fixed inset-0 z-[400] flex items-center justify-center bg-black/80 p-4"
           onClick={() => setVideoOpen(false)}
         >
-          <div className="relative w-full max-w-sm sm:max-w-md" onClick={e => e.stopPropagation()}>
+          <div
+            className="relative w-full max-w-sm sm:max-w-md"
+            onClick={(e) => e.stopPropagation()}
+          >
             <button
               type="button"
               onClick={() => setVideoOpen(false)}
@@ -341,7 +411,10 @@ export default function Presse() {
               autoPlay
               className="w-full max-h-[70dvh] rounded-2xl shadow-2xl"
             >
-              <source src={`${PM}/halloweenspezial_video_melina.mp4`} type="video/mp4" />
+              <source
+                src={`${PM}/halloweenspezial_video_melina.mp4`}
+                type="video/mp4"
+              />
             </video>
           </div>
         </div>

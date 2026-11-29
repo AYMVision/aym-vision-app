@@ -1,24 +1,35 @@
-name: Deploy Live (GitHub Pages)
+name: Deploy Live
 
 on:
   push:
     branches: ["main"]
 
 permissions:
-  contents: write
+  contents: read
+
+concurrency:
+  group: deploy-live
+  cancel-in-progress: false
 
 jobs:
   build-and-deploy:
     runs-on: ubuntu-latest
+    env:
+      WEBROOT: /var/www/amysurfwing
     steps:
       - uses: actions/checkout@v4
 
       - uses: actions/setup-node@v4
         with:
           node-version: 20
+          cache: npm
 
       - run: npm ci
       - run: npm run build
+        env:
+          VITE_AYM_BACKEND_URL: https://api.amysurfwing.de
+          VITE_ENABLE_STRIPE: "true"
+          VITE_STRIPE_LINK_BASE: ${{ vars.VITE_STRIPE_LINK_BASE }}
 
       - name: Build blog
         working-directory: blog
@@ -27,9 +38,24 @@ jobs:
       - name: Copy blog into dist
         run: cp -r blog/dist dist/blog
 
-      - name: Deploy to gh-pages
-        uses: JamesIves/github-pages-deploy-action@v4
-        with:
-          branch: gh-pages
-          folder: dist
-          clean: true
+      - name: Set up SSH
+        run: |
+          install -m 700 -d ~/.ssh
+          printf '%s\n' "${{ secrets.DEPLOY_SSH_KEY }}" > ~/.ssh/id_ed25519
+          chmod 600 ~/.ssh/id_ed25519
+          printf '%s\n' "${{ secrets.DEPLOY_KNOWN_HOSTS }}" > ~/.ssh/known_hosts
+
+      - name: Upload release
+        run: |
+          rsync -rlz --checksum --delete \
+            --link-dest="$WEBROOT/current/" \
+            dist/ "deploy@${{ vars.DEPLOY_HOST }}:$WEBROOT/releases/$GITHUB_SHA/"
+
+      - name: Activate release and prune old ones
+        run: |
+          ssh "deploy@${{ vars.DEPLOY_HOST }}" "
+            set -e
+            cd $WEBROOT
+            ln -sfn releases/$GITHUB_SHA current.tmp && mv -T current.tmp current
+            ls -1dt releases/*/ | tail -n +4 | xargs -r rm -rf
+          "

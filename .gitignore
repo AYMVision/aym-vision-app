@@ -26,3 +26,4 @@ public/models/Xenova/flan-t5-small/_backup_20260220-101622/
 *.njsproj
 *.sln
 *.sw?
+.claude/settings.local.json

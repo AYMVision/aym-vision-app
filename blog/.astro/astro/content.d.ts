@@ -190,6 +190,13 @@ declare module 'astro:content' {
   collection: "posts";
   data: InferEntrySchema<"posts">
 } & { render(): Render[".md"] };
+"2026-11-14-muse-ki-spielzeug.md": {
+	id: "2026-11-14-muse-ki-spielzeug.md";
+  slug: "2026-11-14-muse-ki-spielzeug";
+  body: string;
+  collection: "posts";
+  data: InferEntrySchema<"posts">
+} & { render(): Render[".md"] };
 };
 
 	};
