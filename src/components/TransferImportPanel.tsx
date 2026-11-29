@@ -16,7 +16,13 @@ function extractData(input: string): string {
   return match ? match[1] : trimmed;
 }
 
-function PreviewRow({ label, value }: { label: string; value: string | number }) {
+function PreviewRow({
+  label,
+  value,
+}: {
+  label: string;
+  value: string | number;
+}) {
   return (
     <div className="flex items-center justify-between gap-4 py-1.5 border-b border-slate-100 last:border-0">
       <span className="text-xs text-slate-500">{label}</span>
@@ -53,10 +59,14 @@ export default function TransferImportPanel() {
       applyTransferPayload(payload);
       setStep('done');
       setTimeout(() => {
-        window.location.replace(window.location.origin + window.location.pathname + '#/');
+        window.location.replace(
+          window.location.origin + window.location.pathname + '#/',
+        );
       }, 2000);
     } catch {
-      setError('Beim Importieren ist ein Fehler aufgetreten. Bitte versuche es erneut.');
+      setError(
+        'Beim Importieren ist ein Fehler aufgetreten. Bitte versuche es erneut.',
+      );
       setStep('error');
     }
   }
@@ -73,8 +83,12 @@ export default function TransferImportPanel() {
     return (
       <div className="rounded-xl border border-emerald-200 bg-emerald-50 px-4 py-4 text-center">
         <div className="text-2xl mb-1">✅</div>
-        <p className="text-sm font-bold text-emerald-800">Spielstand übernommen!</p>
-        <p className="text-xs text-emerald-700 mt-1">Die App wird neu geladen …</p>
+        <p className="text-sm font-bold text-emerald-800">
+          Spielstand übernommen!
+        </p>
+        <p className="text-xs text-emerald-700 mt-1">
+          Die App wird neu geladen …
+        </p>
       </div>
     );
   }
@@ -82,7 +96,9 @@ export default function TransferImportPanel() {
   if (step === 'error') {
     return (
       <div className="rounded-xl border border-rose-200 bg-rose-50 px-4 py-4">
-        <p className="text-sm font-bold text-rose-800 mb-1">Fehler beim Einlösen</p>
+        <p className="text-sm font-bold text-rose-800 mb-1">
+          Fehler beim Einlösen
+        </p>
         <p className="text-xs text-rose-700 leading-relaxed">{error}</p>
         <button
           type="button"
@@ -98,8 +114,11 @@ export default function TransferImportPanel() {
   if (step === 'preview' || step === 'confirm' || step === 'applying') {
     const exportDate = preview
       ? new Date(preview.exportedAt).toLocaleString('de-DE', {
-          day: '2-digit', month: '2-digit', year: 'numeric',
-          hour: '2-digit', minute: '2-digit',
+          day: '2-digit',
+          month: '2-digit',
+          year: 'numeric',
+          hour: '2-digit',
+          minute: '2-digit',
         })
       : '';
     return (
@@ -107,14 +126,19 @@ export default function TransferImportPanel() {
         <div className="flex items-center gap-2">
           <span className="text-xl">📦</span>
           <div>
-            <p className="text-sm font-bold text-sky-900">Spielstand gefunden</p>
+            <p className="text-sm font-bold text-sky-900">
+              Spielstand gefunden
+            </p>
             <p className="text-xs text-sky-700">Erstellt am {exportDate}</p>
           </div>
         </div>
 
         {preview && (
           <div className="rounded-xl border border-slate-100 bg-white px-3 py-1">
-            <PreviewRow label="Abgeschlossene Kapitel" value={preview.chaptersCompleted} />
+            <PreviewRow
+              label="Abgeschlossene Kapitel"
+              value={preview.chaptersCompleted}
+            />
             <PreviewRow label="Episoden" value={preview.episodesCompleted} />
             <PreviewRow label="Sticker" value={preview.stickersEarned} />
             <PreviewRow label="Münzen" value={preview.coins} />
@@ -123,31 +147,46 @@ export default function TransferImportPanel() {
 
         {step === 'confirm' && (
           <div className="rounded-xl border border-amber-100 bg-amber-50 px-3 py-2.5 text-xs text-amber-800 leading-relaxed">
-            Vorhandene Daten auf diesem Gerät werden überschrieben. Bist du sicher?
+            Vorhandene Daten auf diesem Gerät werden überschrieben. Bist du
+            sicher?
           </div>
         )}
 
         {step === 'applying' ? (
-          <p className="text-sm text-sky-700 text-center py-1">Wird übertragen …</p>
+          <p className="text-sm text-sky-700 text-center py-1">
+            Wird übertragen …
+          </p>
         ) : step === 'confirm' ? (
           <div className="flex gap-2">
-            <button type="button" onClick={handleApply}
-              className="flex-1 rounded-xl bg-sky-700 px-4 py-2.5 text-sm font-semibold text-white hover:bg-sky-800">
+            <button
+              type="button"
+              onClick={handleApply}
+              className="flex-1 rounded-xl bg-sky-700 px-4 py-2.5 text-sm font-semibold text-white hover:bg-sky-800"
+            >
               Ja, übertragen
             </button>
-            <button type="button" onClick={() => setStep('preview')}
-              className="rounded-xl border border-slate-200 bg-white px-4 py-2.5 text-sm font-semibold text-slate-700 hover:bg-slate-50">
+            <button
+              type="button"
+              onClick={() => setStep('preview')}
+              className="rounded-xl border border-slate-200 bg-white px-4 py-2.5 text-sm font-semibold text-slate-700 hover:bg-slate-50"
+            >
               Zurück
             </button>
           </div>
         ) : (
           <div className="flex gap-2">
-            <button type="button" onClick={() => setStep('confirm')}
-              className="flex-1 rounded-xl bg-sky-700 px-4 py-2.5 text-sm font-semibold text-white hover:bg-sky-800">
+            <button
+              type="button"
+              onClick={() => setStep('confirm')}
+              className="flex-1 rounded-xl bg-sky-700 px-4 py-2.5 text-sm font-semibold text-white hover:bg-sky-800"
+            >
               Spielstand übernehmen →
             </button>
-            <button type="button" onClick={reset}
-              className="rounded-xl border border-slate-200 bg-white px-4 py-2.5 text-sm font-semibold text-slate-700 hover:bg-slate-50">
+            <button
+              type="button"
+              onClick={reset}
+              className="rounded-xl border border-slate-200 bg-white px-4 py-2.5 text-sm font-semibold text-slate-700 hover:bg-slate-50"
+            >
               Abbrechen
             </button>
           </div>
@@ -160,8 +199,8 @@ export default function TransferImportPanel() {
     <div className="space-y-2">
       <textarea
         value={pasteValue}
-        onChange={e => setPasteValue(e.target.value)}
-        placeholder="https://www.amysurfwing.de/#/transfer/..."
+        onChange={(e) => setPasteValue(e.target.value)}
+        placeholder="https://amysurfwing.de/#/transfer/..."
         rows={3}
         className="w-full rounded-xl border border-slate-200 bg-white px-3 py-2.5 text-xs font-mono text-slate-800 focus:outline-none focus:ring-2 focus:ring-sky-300 resize-none leading-relaxed"
       />
