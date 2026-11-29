@@ -1,0 +1,1 @@
+const o="Album Sticker",c="Profilo",t="Torna al profilo",a="Raccogli Sticker ogni volta che completi un episodio ✨",e={episodes:"Episodi",seasons:"Stagioni"},s="Badge",i="Bloccato",l={title:o,backLabel:c,backAria:t,lead:a,tabs:e,new:"Nuovo ✨",badge:s,locked:i};export{t as backAria,c as backLabel,s as badge,l as default,a as lead,i as locked,e as tabs,o as title};
