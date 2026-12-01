@@ -20,7 +20,7 @@ function normalizeLang(lng: string): 'de' | 'en' | 'it' {
 export function LanguageSelector({ className }: LanguageSelectorProps) {
   const { i18n, t } = useTranslation('navigation');
 
-  const current = normalizeLang(i18n.resolvedLanguage ?? i18n.language);
+  const current = normalizeLang(i18n.language);
 
   return (
     <div className={`relative flex items-center ${className ?? ''}`}>

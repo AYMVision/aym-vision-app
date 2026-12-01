@@ -304,8 +304,12 @@ export default function StoryV02() {
   const { t, i18n } = useTranslation();
   const { profile, updateProfile } = useProfile();
 
-  const lang: Lang =
-    (i18n.resolvedLanguage ?? i18n.language).startsWith('en') ? 'en' : 'de';
+  const lang: Lang = (() => {
+    const l = (i18n.language || 'de').split('-')[0];
+    if (l === 'en') return 'en';
+    if (l === 'it') return 'it';
+    return 'de';
+  })();
 
   const episodeMeta = useMemo(() => {
     if (!courseId) return null;
@@ -315,7 +319,9 @@ export default function StoryV02() {
 const [episode, setEpisode] = useState<StoryEpisodeV02 | null>(null);
   useEffect(() => {
     if (!courseId) { setEpisode(null); return; }
-    getPlayableEpisodeV02(courseId, lang).then(ep => {
+    (async () => {
+      let ep = await getPlayableEpisodeV02(courseId, lang);
+      if (!ep && lang !== 'de') ep = await getPlayableEpisodeV02(courseId, 'de');
       setEpisode(ep);
       if (import.meta.env.DEV) {
         console.log('[V02] loaded episode', {
@@ -325,7 +331,7 @@ const [episode, setEpisode] = useState<StoryEpisodeV02 | null>(null);
           firstChapterId: ep?.chapters?.[0]?.id,
         });
       }
-    });
+    })();
   }, [courseId, lang]);
 
   const [state, dispatch] = useReducer(storyRuntimeReducer, FALLBACK_STATE);

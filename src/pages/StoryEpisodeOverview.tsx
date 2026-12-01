@@ -96,7 +96,12 @@ export default function StoryEpisodeOverview() {
   const { courseId } = useParams<{ courseId: string }>();
   const navigate = useNavigate();
   const { t, i18n } = useTranslation('stories');
-  const lang: Lang = (i18n.resolvedLanguage ?? i18n.language).startsWith('en') ? 'en' : 'de';
+  const lang: Lang = (() => {
+    const l = (i18n.language || 'de').split('-')[0];
+    if (l === 'en') return 'en';
+    if (l === 'it') return 'it';
+    return 'de';
+  })();
 
   // "Wer spielt?" — einmal pro Session bei Mehrfachprofilen
   const { profile } = useProfile();
@@ -122,9 +127,9 @@ export default function StoryEpisodeOverview() {
 
   useEffect(() => {
     if (!courseId) return;
-    getPlayableEpisodeV02(courseId, lang).then((ep) => {
-setChapters(ep?.chapters ?? []);
-    });
+    getPlayableEpisodeV02(courseId, lang)
+      .then(ep => ep ?? (lang !== 'de' ? getPlayableEpisodeV02(courseId, 'de') : null))
+      .then(ep => setChapters(ep?.chapters ?? []));
   }, [courseId, lang]);
 
   if (!shouldSkipOnboarding() && !episodeMeta?.isFreeSpecial) {
