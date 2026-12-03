@@ -171,3 +171,14 @@ export function clearAllStoryV02Responses(): void {
     // ignore
   }
 }
+
+export function clearResponsesForCourse(courseId: string): void {
+  try {
+    saveJsonArray(INPUT_KEY, loadInputResponses().filter((x) => x.courseId !== courseId));
+    saveJsonArray(ITEM_KEY, loadItemResponses().filter((x) => x.courseId !== courseId));
+    saveJsonArray(REFLECTION_KEY, loadReflectionResponses().filter((x) => x.courseId !== courseId));
+    saveJsonArray(CHALLENGE_KEY, loadChallengeStatuses().filter((x) => x.courseId !== courseId));
+  } catch {
+    // ignore
+  }
+}

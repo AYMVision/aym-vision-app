@@ -44,6 +44,7 @@ import {
   saveInputResponse,
   saveItemResponse,
   saveReflectionResponse,
+  clearResponsesForCourse,
 } from '../story-v02/runtime/storyResponseStore';
 import { markTopicsSeen } from '../story-v02/runtime/storyTopicStore';
 import { completeStoryV02Chapter } from '../story-v02/runtime/storyCompletionBridge';
@@ -59,7 +60,7 @@ import AmyReactionStepCard from '../story-v02/components/AmyReactionStepCard';
 import ChallengeStepCard from '../story-v02/components/ChallengeStepCard';
 import { getNextChapterGateState, getHighestPlayableChapterIndex0 } from '../gating/storyGateHelpers';
 import { shouldBypassAll, shouldBypassPaywall } from '../gating/entitlements';
-import { isPaywallChapter } from '../gating/demoConfig';
+import { isPaywallChapter, isDemoChapter } from '../gating/demoConfig';
 import { canStartNextNewChapterToday } from '../gating/gateEngine';
 import UnlockedToast from '../components/UnlockedToast';
 import RewardToast from '../components/RewardToast';
@@ -73,8 +74,6 @@ import { LexikonTermModal } from './Lexikon';
 import { saveNextAmicInfo } from '../notifications/amicNotif';
 import { setAmicBadge } from '../notifications/reminderService';
 import { loadSettings, isEducationMode } from '../settings/appSettings';
-import { BETA_ACTIVE, isBetaTester, isBetaCompletionShown } from '../beta/betaConfig';
-import BetaCompletionModal from '../beta/BetaCompletionModal';
 
 type SceneTone = 'private' | 'class' | 'newsroom';
 type Lang = 'de' | 'en';
@@ -322,6 +321,8 @@ const [episode, setEpisode] = useState<StoryEpisodeV02 | null>(null);
     (async () => {
       let ep = await getPlayableEpisodeV02(courseId, lang);
       if (!ep && lang !== 'de') ep = await getPlayableEpisodeV02(courseId, 'de');
+      const meta = ep ? getEpisodeMetaByCourseId(ep.courseId ?? courseId) : null;
+      if (meta?.isFreeSpecial) clearResponsesForCourse(courseId);
       setEpisode(ep);
       if (import.meta.env.DEV) {
         console.log('[V02] loaded episode', {
@@ -415,7 +416,6 @@ const [episode, setEpisode] = useState<StoryEpisodeV02 | null>(null);
   // undefined = Karte noch nicht zeigen; null = letzter Amic (keine Weiter-Option); string = nächster Amic
 
   const [storyMenuOpen, setStoryMenuOpen] = useState(false);
-  const [showBetaCompletionModal, setShowBetaCompletionModal] = useState(false);
   const [installHintDismissed, setInstallHintDismissed] = useState(() => {
     try { return !!localStorage.getItem('aym-install-hint-dismissed'); } catch { return false; }
   });
@@ -425,13 +425,6 @@ const [episode, setEpisode] = useState<StoryEpisodeV02 | null>(null);
     setInstallHintDismissed(true);
   }
 
-  const betaProfileSnapshot = {
-    chaptersCompleted: Object.entries(profile.progress?.completedChapters ?? {})
-      .filter(([, v]) => v)
-      .map(([k]) => k),
-    currentEpisodeId: courseId ?? '',
-    themePoints: profile.progress?.themePoints ?? {},
-  };
 
   function fireRewardToast(opts: {
     stickerIds?: string[];
@@ -734,7 +727,7 @@ function hasStoryMigrationDone(key: string): boolean {
         setAmicDoneNextChapterId(null);
         return;
       }
-      if (!shouldBypassAll(courseId) && !(episodeMeta?.isFreeSpecial ?? false)) {
+      if (!shouldBypassAll(courseId) && !(episodeMeta?.isFreeSpecial ?? false) && !isDemoChapter(courseId, targetChapter.chapterIndex0)) {
         const timeGate = canStartNextNewChapterToday();
         if (!timeGate.allowed) {
           setShowNextChapterLockedHint(true);
@@ -1217,6 +1210,9 @@ function hasStoryMigrationDone(key: string): boolean {
     if (!gateState.structuralAllowed) {
       setShowNextChapterLockedHint(false);
       setAmicDoneNextChapterId(null);
+      if (gateState.isPaywallGated) {
+        setShowPaywallCard(true);
+      }
       if (!wasAlreadyCompletedBeforeAnswer && lastVisibleEntryId) {
         setPendingChapterRewards({ lastEntryId: lastVisibleEntryId, coinAwarded: result.coinAwarded, themeStickerIds: result.newThemeStickerIds, milestoneStickerIds: result.newMilestoneStickerIds, starterStickerAwarded: result.starterStickerAwarded, weeklyBadgeAwarded: result.weeklyBadgeAwarded });
       }
@@ -1561,11 +1557,6 @@ function hasStoryMigrationDone(key: string): boolean {
         );
 
       case 'episode_summary': {
-        const shouldShowBetaOnContinue =
-          BETA_ACTIVE &&
-          isBetaTester() &&
-          !isBetaCompletionShown() &&
-          courseId === 's1e01';
         const isSeasonFinale = courseId === 's1e05';
         return (
           <div key={entry.id} data-story-entry-id={entry.id}>
@@ -1577,13 +1568,10 @@ function hasStoryMigrationDone(key: string): boolean {
               characterImg="media/story/characters/yasmin-256.webp"
               characterSays="Danke, dass du dabei warst."
               courseId={courseId}
-              betaMode={shouldShowBetaOnContinue}
               continueLabel={isSeasonFinale ? t('common:seasonFinale.continueButtonLabel', { defaultValue: 'Zum großen Finale →' }) : undefined}
               onViewSticker={() => navigate('/album', { state: { backTo: location.pathname } })}
               onContinue={() => {
-                if (shouldShowBetaOnContinue) {
-                  setShowBetaCompletionModal(true);
-                } else if (isSeasonFinale) {
+                if (isSeasonFinale) {
                   navigate('/season-finale/s1');
                 } else {
                   navigate('/stories');
@@ -2004,10 +1992,7 @@ function hasStoryMigrationDone(key: string): boolean {
               </div>
               {effectiveShowPaywallCard && (
                 <div className="mt-0.5 mb-3 text-xs text-[var(--color-teal-800)]">
-                  {t('stories:gate.paywallBody', { defaultValue: 'Eine sorgeberechtigte Person kann die nächsten Kapitel für dich freischalten.' })}
-                  <span className="block mt-1 text-[var(--color-teal-700)]">
-                    {t('stories:gate.paywallAvailable', { defaultValue: 'Staffel 1 ist bereits erhältlich.' })}
-                  </span>
+                  {t('stories:gate.paywallBody', { defaultValue: 'Frag deine/n Erwachsenen — sie können Staffel 1 kaufen oder einen Staffel-Code einlösen.' })}
                 </div>
               )}
 
@@ -2030,15 +2015,15 @@ function hasStoryMigrationDone(key: string): boolean {
                   <>
                     <button
                       type="button"
-                      onClick={() => navigate('/parent-setup')}
-                      className="inline-flex items-center justify-center rounded-xl px-4 py-2 text-sm font-semibold bg-[var(--color-teal-600)] text-white hover:bg-[var(--color-teal-700)] transition-colors"
+                      onClick={() => navigate('/redeem-voucher')}
+                      className="w-full inline-flex items-center justify-center rounded-xl px-4 py-2.5 text-sm font-semibold bg-[var(--color-teal-600)] text-white hover:bg-[var(--color-teal-700)] transition-colors"
                     >
-                      {t('stories:gate.paywallCtaParent', { defaultValue: 'Verwaltungsbereich öffnen →' })}
+                      {t('stories:gate.paywallCtaUnlock', { defaultValue: 'Für Sorgeberechtigte: Staffel-Zugang einrichten →' })}
                     </button>
                     <button
                       type="button"
                       onClick={() => navigate('/stories')}
-                      className="inline-flex items-center justify-center rounded-xl px-4 py-2 text-sm font-semibold bg-white border border-[var(--color-teal-200)] text-[var(--color-teal-800)] hover:bg-[var(--color-teal-50)] transition-colors"
+                      className="w-full inline-flex items-center justify-center rounded-xl px-4 py-2 text-sm font-semibold bg-white border border-[var(--color-teal-200)] text-[var(--color-teal-800)] hover:bg-[var(--color-teal-50)] transition-colors"
                     >
                       {t('stories:gate.paywallCtaBack', { defaultValue: 'Zur Übersicht' })}
                     </button>
@@ -2118,10 +2103,6 @@ function hasStoryMigrationDone(key: string): boolean {
           ) : null}
         </Phone>
       </div>
-
-      {showBetaCompletionModal && (
-        <BetaCompletionModal profileSnapshot={betaProfileSnapshot} />
-      )}
 
       {unlockedToast ? (
         <UnlockedToast
