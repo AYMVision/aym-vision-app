@@ -53,7 +53,8 @@ const Lexikon          = lazy(() => import('./pages/Lexikon'));
 const Onboarding       = lazy(() => import('./pages/Onboarding'));
 const TransferPage     = lazy(() => import('./pages/TransferPage'));
 const InstallGuide     = lazy(() => import('./pages/InstallGuide'));
-const BetaPage         = lazy(() => import('./pages/BetaPage'));
+const Datenschutzhinweise = lazy(() => import('./pages/Datenschutzhinweise'));
+const DatenschutzKinder   = lazy(() => import('./pages/DatenschutzKinder'));
 const StudioPage          = lazy(() => import('./pages/StudioPage'));
 const StudioViewPage      = lazy(() => import('./pages/StudioViewPage'));
 const StudioStoriesPage   = lazy(() => import('./pages/StudioStoriesPage'));
@@ -162,7 +163,6 @@ function getMatomoPageInfo(pathname: string): { title: string; url: string } {
   if (pathname.startsWith('/diaries/')) return { title: `${base} – Tagebuch`, url: `${origin}/diaries/[eintrag]` };
   if (pathname.startsWith('/studio/view/')) return { title: `${base} – Studio Vorschau`, url: `${origin}/studio/view/[geteilt]` };
   if (pathname.startsWith('/studio')) return { title: `${base} – Studio`, url: `${origin}/studio` };
-  if (pathname.startsWith('/beta/')) return { title: `${base} – Beta-Zugang`, url: `${origin}/beta/[code]` };
   if (pathname.startsWith('/transfer/')) return { title: `${base} – Spielstand übertragen`, url: `${origin}/transfer/[daten]` };
   if (pathname.startsWith('/shop/')) return { title: `${base} – Shop`, url: `${origin}/shop` };
 
@@ -221,7 +221,8 @@ function AppRoutes() {
         <Route path="/start" element={<Onboarding />} />
         <Route path="/transfer/:data" element={<TransferPage />} />
         <Route path="/install" element={<InstallGuide />} />
-        <Route path="/beta/:code" element={<BetaPage />} />
+        <Route path="/datenschutzhinweise" element={<Datenschutzhinweise />} />
+        <Route path="/datenschutz-kinder" element={<DatenschutzKinder />} />
 
         <Route path="/studio" element={<StudioPage />} />
         <Route path="/studio/educators" element={<StudioEducatorsPage />} />

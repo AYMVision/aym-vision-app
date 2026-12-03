@@ -4,9 +4,10 @@ import { useTranslation } from 'react-i18next';
 import Layout from '../components/Layout';
 import { ensureIdentity } from '../identity/storage';
 import { paymentLinkFor, computeProfileHash } from '../shop/stripe';
+import { setGuardianConfirmed, setSetupRole, setPendingTakeover } from '../settings/safetyConsent';
 
 type Status = 'loading' | 'ready' | 'error';
-type BuyerType = 'private' | 'org' | null;
+type BuyerType = 'guardian' | 'nonguardian' | 'self' | 'org' | null;
 
 function isValidEmail(value: string): boolean {
   return /^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(value.trim());
@@ -25,9 +26,19 @@ export default function CheckoutStaffel1() {
   const [agbAccepted, setAgbAccepted] = useState(false);
   const [widerrufAccepted, setWiderrufAccepted] = useState(false);
   const [ageConfirmed, setAgeConfirmed] = useState(false);
+  const [guardianCheckbox, setGuardianCheckbox] = useState(false);
 
   const emailError = emailTouched && !isValidEmail(email);
-  const canSubmit = status === 'ready' && isValidEmail(email) && agbAccepted && widerrufAccepted && ageConfirmed;
+  const canSubmit =
+    status === 'ready' &&
+    isValidEmail(email) &&
+    agbAccepted &&
+    widerrufAccepted &&
+    ageConfirmed &&
+    (buyerType !== 'guardian' || guardianCheckbox);
+
+  // 'self' geht durch denselben Checkout wie 'guardian', ohne guardian-Checkbox
+
 
   useEffect(() => {
     (async () => {
@@ -56,6 +67,16 @@ export default function CheckoutStaffel1() {
     //   body: JSON.stringify({ email: email.trim(), newsletter }),
     // });
     // E-Mail wird nach Zahlungsabschluss über Stripe-Webhook + Backend versendet.
+    if (buyerType === 'guardian') {
+      setGuardianConfirmed(true);
+      setSetupRole('guardian');
+    } else if (buyerType === 'nonguardian') {
+      setGuardianConfirmed(false);
+      setSetupRole('nonguardian');
+      setPendingTakeover(true);
+    } else if (buyerType === 'self') {
+      setGuardianConfirmed(false);
+    }
     sessionStorage.setItem('aym_checkout_email', email.trim());
     sessionStorage.setItem('aym_checkout_newsletter', String(newsletter));
     window.location.href = stripeUrl;
@@ -78,14 +99,33 @@ export default function CheckoutStaffel1() {
             <h1 className="text-xl font-extrabold text-[var(--color-teal-900)]">
               {t('checkout.buyerTypeTitle')}
             </h1>
+            <p className="text-xs text-slate-500">
+              Staffel-Codes können nur von Sorgeberechtigten oder Erwachsenen ab 18 Jahren eingelöst werden.
+            </p>
             <div className="space-y-3 pt-1">
               <button
                 type="button"
-                onClick={() => setBuyerType('private')}
+                onClick={() => setBuyerType('guardian')}
                 className="w-full text-left p-4 rounded-2xl border-2 border-slate-200 hover:border-[var(--color-teal-400)] hover:bg-[var(--color-teal-50)] transition-all"
               >
-                <p className="font-bold text-slate-900">{t('checkout.buyerTypePrivate')}</p>
-                <p className="text-xs text-slate-500 mt-0.5">{t('checkout.buyerTypePrivateSub')}</p>
+                <p className="font-bold text-slate-900">{t('checkout.buyerTypePrivate', { defaultValue: 'Ich bin sorgeberechtigt' })}</p>
+                <p className="text-xs text-slate-500 mt-0.5">{t('checkout.buyerTypePrivateSub', { defaultValue: 'Ich richte AMY für ein Kind ein, für das ich sorgeberechtigt bin.' })}</p>
+              </button>
+              <button
+                type="button"
+                onClick={() => setBuyerType('nonguardian')}
+                className="w-full text-left p-4 rounded-2xl border-2 border-slate-200 hover:border-[var(--color-teal-400)] hover:bg-[var(--color-teal-50)] transition-all"
+              >
+                <p className="font-bold text-slate-900">Volljährig, nicht sorgeberechtigt</p>
+                <p className="text-xs text-slate-500 mt-0.5">Ich bin erwachsen und richte AMY für ein Kind ein, für das ich nicht sorgeberechtigt bin.</p>
+              </button>
+              <button
+                type="button"
+                onClick={() => setBuyerType('self')}
+                className="w-full text-left p-4 rounded-2xl border-2 border-slate-200 hover:border-[var(--color-teal-400)] hover:bg-[var(--color-teal-50)] transition-all"
+              >
+                <p className="font-bold text-slate-900">Ich nutze AMY selbst</p>
+                <p className="text-xs text-slate-500 mt-0.5">Ich bin erwachsen (+18) und spiele selbst.</p>
               </button>
               <button
                 type="button"
@@ -121,7 +161,7 @@ export default function CheckoutStaffel1() {
             </Link>
             <button
               type="button"
-              onClick={() => setBuyerType('private')}
+              onClick={() => setBuyerType('guardian')}
               className="w-full text-sm text-slate-500 hover:text-slate-700"
             >
               {t('checkout.switchToPrivate')}
@@ -129,8 +169,8 @@ export default function CheckoutStaffel1() {
           </div>
         )}
 
-        {/* Private checkout */}
-        {buyerType === 'private' && (<>
+        {/* Checkout (Sorgeberechtigt, nicht-SB oder Selbstnutzung) */}
+        {(buyerType === 'guardian' || buyerType === 'nonguardian' || buyerType === 'self') && (<>
 
         {/* Header */}
         <div className="bg-white rounded-2xl shadow-md border border-slate-100 p-6">
@@ -243,6 +283,34 @@ export default function CheckoutStaffel1() {
             </span>
           </label>
 
+          {buyerType === 'guardian' && (
+            <label className="flex items-start gap-3 cursor-pointer">
+              <input
+                type="checkbox"
+                checked={guardianCheckbox}
+                onChange={e => setGuardianCheckbox(e.target.checked)}
+                className="mt-0.5 h-4 w-4 shrink-0 rounded border-slate-300 text-teal-600 focus:ring-teal-300"
+              />
+              <span>
+                Ich bin sorgeberechtigt für das Kind, das AMY nutzen wird.
+              </span>
+            </label>
+          )}
+
+          {buyerType === 'nonguardian' && (
+            <div className="rounded-xl border border-amber-200 bg-amber-50 px-3 py-2.5 text-amber-800">
+              Wir fragen keine Einwilligungen ab. Bitte gib das Gerät mit Passwort und 24 Sicherheitswörtern an die Sorgeberechtigten weiter, damit sie die Einstellungen prüfen können.
+            </div>
+          )}
+
+          <p className="text-xs text-slate-500">
+            Mit deiner Bestellung nimmst du unsere{' '}
+            <Link to="/datenschutzhinweise" className="underline hover:text-slate-700">
+              Datenschutzhinweise
+            </Link>{' '}
+            zur Kenntnis.
+          </p>
+
           <label className="flex items-start gap-3 cursor-pointer">
             <input
               type="checkbox"
@@ -272,7 +340,10 @@ export default function CheckoutStaffel1() {
               <Link to="/widerruf" className="underline hover:text-slate-700">
                 Widerrufsrecht
               </Link>{' '}
-              damit erlischt.
+              damit erlischt. Für einen Widerruf vor Bereitstellung:{' '}
+              <a href="mailto:hello@amysurfwing.de" className="underline hover:text-slate-700">
+                hello@amysurfwing.de
+              </a>
             </span>
           </label>
 

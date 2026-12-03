@@ -20,7 +20,7 @@ import {
   verifyParentPasscode,
 } from '../settings/parentLock';
 
-import { getEntitlements } from '../gating/entitlements';
+import { getEntitlements, shouldBypassPaywall } from '../gating/entitlements';
 import { applyUnlockCode } from '../gating/unlockCodes';
 import { isSeasonOwnedLocally, refreshOwnership } from '../shop/ownership';
 import { aymFetch } from '../identity/handshake';
@@ -50,6 +50,11 @@ import {
   setGuardianConfirmed,
   setSafetyConsent,
   revokeAllConsents,
+  isPendingTakeover,
+  setPendingTakeover,
+  setSetupRole,
+  isLearningTraceVisible,
+  setLearningTraceVisible,
 } from '../settings/safetyConsent';
 import { getDecisionCount, clearAnalytics } from '../analytics/analyticsStore';
 import { shareOrDownloadAnalytics } from '../analytics/analyticsExport';
@@ -361,6 +366,19 @@ export default function AdultSettings() {
   const [shareStatus, setShareStatus] = useState<'idle' | 'sharing' | 'done' | 'error'>('idle');
   const [analyticsClearDone, setAnalyticsClearDone] = useState(false);
 
+  // Takeover modal state
+  const [takeoverOpen, setTakeoverOpen] = useState(false);
+  const [takeoverStep, setTakeoverStep] = useState<1 | 2>(1);
+  const [takeoverGuardianCheck, setTakeoverGuardianCheck] = useState(false);
+  const [takeoverBelastungsschutz, setTakeoverBelastungsschutz] = useState(false);
+  const [takeoverLernstand, setTakeoverLernstand] = useState(false);
+  const [takeoverAnalytics, setTakeoverAnalytics] = useState(false);
+  const [takeoverNewPass, setTakeoverNewPass] = useState('');
+  const [takeoverNewPassRepeat, setTakeoverNewPassRepeat] = useState('');
+  const [takeoverPassError, setTakeoverPassError] = useState('');
+  const [takeoverBusy, setTakeoverBusy] = useState(false);
+  const [takeoverDone, setTakeoverDone] = useState(false);
+
   useEffect(() => {
     const section = locationState?.openSection as AccordionSectionId | undefined;
     if (section && section in openSections) {
@@ -490,6 +508,94 @@ export default function AdultSettings() {
     setStatusTone(result.ok ? 'success' : 'error');
     if (result.ok) setCode('');
     setRefreshTick((v) => v + 1);
+  }
+
+  if (!shouldBypassPaywall('s1e01')) {
+    const stripeEnabled = !!import.meta.env.VITE_ENABLE_STRIPE;
+    return (
+      <Layout backPath={backTo} hideFooter>
+        <div className="mx-auto max-w-xl px-4 py-10">
+          <div className="rounded-2xl border-2 border-teal-200 bg-teal-50 p-6 sm:p-8">
+            <div className="text-center text-5xl mb-4">🔒</div>
+            <h1 className="text-xl font-bold text-slate-900 text-center">
+              {t('adult:parent.titleUnlock', { defaultValue: 'Verwaltungsbereich' })}
+            </h1>
+            <p className="mt-3 text-sm text-slate-600 text-center leading-relaxed">
+              {t('adult:purchase.gateBody', {
+                defaultValue:
+                  'Um den Verwaltungsbereich zu nutzen, muss Staffel 1 freigeschaltet sein. Bitte löse einen Gutschein ein oder kaufe die Staffel.',
+              })}
+            </p>
+
+            <div className="mt-5 rounded-xl border border-amber-200 bg-amber-50 px-4 py-3">
+              <p className="text-sm font-semibold text-amber-800">
+                {t('adult:purchase.guardianOnly', {
+                  defaultValue: 'Nur für Sorgeberechtigte oder Erwachsene ab 18 Jahren',
+                })}
+              </p>
+              <p className="text-xs text-amber-700 mt-1">
+                {t('adult:purchase.guardianOnlyBody', {
+                  defaultValue:
+                    'Kauf und Einlösung sind ausschließlich Erziehungsberechtigten und volljährigen Personen vorbehalten.',
+                })}
+              </p>
+            </div>
+
+            <div className="mt-6 space-y-3">
+              <Link
+                to="/redeem-voucher"
+                className="flex items-center justify-between w-full rounded-2xl bg-teal-600 px-5 py-4 text-white font-semibold hover:bg-teal-700 transition-colors"
+              >
+                <span>
+                  🎟️{' '}
+                  {t('adult:purchase.redeemCta', { defaultValue: 'Gutschein einlösen' })}
+                </span>
+                <span>→</span>
+              </Link>
+
+              {stripeEnabled ? (
+                <button
+                  type="button"
+                  onClick={() => navigate('/checkout/staffel-1')}
+                  className="flex items-center justify-between w-full rounded-2xl border-2 border-teal-600 bg-white px-5 py-4 text-teal-700 font-semibold hover:bg-teal-50 transition-colors"
+                >
+                  <span>
+                    {t('adult:purchase.buyCta', { defaultValue: 'Staffel 1 kaufen — einmalig 24 €' })}
+                  </span>
+                  <span>→</span>
+                </button>
+              ) : (
+                <a
+                  href="mailto:hello@amysurfwing.de?subject=Staffel%201%20kaufen"
+                  className="flex items-center justify-between w-full rounded-2xl border-2 border-teal-600 bg-white px-5 py-4 text-teal-700 font-semibold hover:bg-teal-50 transition-colors"
+                >
+                  <span>
+                    {t('adult:purchase.contactBuyCta', {
+                      defaultValue: 'Jetzt per E-Mail anfragen →',
+                    })}
+                  </span>
+                  <span>→</span>
+                </a>
+              )}
+              <p className="text-xs text-slate-400 text-center leading-relaxed">
+                {t('adult:purchase.feature1', { defaultValue: '✓ 5 Episoden · 49 Spieltage à ca. 5 Min.' })}
+                {' · '}
+                {t('adult:purchase.feature3', { defaultValue: '✓ Einmalkauf — kein Abo' })}
+              </p>
+            </div>
+
+            <div className="mt-6 text-center">
+              <Link
+                to={backTo}
+                className="text-sm text-slate-500 hover:text-slate-700"
+              >
+                ← {t('adult:parent.cancel', { defaultValue: 'Zur Elternseite' })}
+              </Link>
+            </div>
+          </div>
+        </div>
+      </Layout>
+    );
   }
 
   if (!isParentUnlocked()) {
@@ -799,6 +905,30 @@ export default function AdultSettings() {
     setTimeout(() => window.location.reload(), 1500);
   }
 
+  async function handleTakeoverFinish() {
+    setSafetyConsent(takeoverBelastungsschutz);
+    setLearningTraceVisible(takeoverLernstand);
+    setConsent(takeoverAnalytics);
+    setGuardianConfirmed(true);
+    setSetupRole('guardian');
+
+    if (takeoverNewPass.trim().length >= 6) {
+      if (takeoverNewPass.trim() !== takeoverNewPassRepeat.trim()) {
+        setTakeoverPassError(t('adult:takeover.step2ErrorMismatch', { defaultValue: 'Passwörter stimmen nicht überein.' }));
+        return;
+      }
+      setTakeoverBusy(true);
+      try {
+        await setParentPasscode(takeoverNewPass.trim());
+      } finally {
+        setTakeoverBusy(false);
+      }
+    }
+
+    setPendingTakeover(false);
+    setTakeoverDone(true);
+  }
+
   async function handleImportFile(e: ChangeEvent<HTMLInputElement>) {
     const file = e.target.files?.[0];
     if (!file) return;
@@ -895,6 +1025,192 @@ export default function AdultSettings() {
       <div className="w-full mx-auto max-w-3xl px-4 py-10">
         <h1 className="text-2xl font-bold">{t('adult:adult.title')}</h1>
         <p className="mt-2 text-slate-600">{t('adult:adult.subtitle')}</p>
+
+        {/* Takeover-Banner */}
+        {isPendingTakeover() && !takeoverDone && (
+          <div className="mt-5 rounded-2xl border border-amber-300 bg-amber-50 p-4 flex items-start gap-3">
+            <span className="text-2xl shrink-0">⚠️</span>
+            <div className="flex-1 min-w-0">
+              <p className="font-semibold text-amber-900 text-sm">
+                {t('adult:takeover.bannerTitle', { defaultValue: 'Sorgeberechtigte haben den Verwaltungsbereich noch nicht übernommen.' })}
+              </p>
+              <p className="text-xs text-amber-700 mt-1">
+                {t('adult:takeover.bannerBody', { defaultValue: 'Schutzfunktionen wie die Belastungsprüfung sind noch nicht aktiv.' })}
+              </p>
+              <button
+                type="button"
+                onClick={() => { setTakeoverOpen(true); setTakeoverStep(1); }}
+                className="mt-2 text-xs font-bold text-amber-900 underline hover:text-amber-700"
+              >
+                {t('adult:takeover.bannerCta', { defaultValue: 'Jetzt übernehmen →' })}
+              </button>
+            </div>
+          </div>
+        )}
+
+        {/* Takeover-Modal */}
+        {takeoverOpen && (
+          <div className="fixed inset-0 z-50 flex items-end sm:items-center justify-center bg-black/40 px-0 sm:px-4">
+            <div className="w-full sm:max-w-lg bg-white rounded-t-3xl sm:rounded-3xl shadow-2xl max-h-[90vh] overflow-y-auto">
+              <div className="p-6 space-y-5">
+
+                {!takeoverDone && takeoverStep === 1 && (
+                  <>
+                    <h2 className="text-xl font-extrabold text-slate-900">
+                      {t('adult:takeover.step1Title', { defaultValue: 'Verwaltungsbereich übernehmen' })}
+                    </h2>
+                    <p className="text-sm text-slate-600 leading-relaxed">
+                      {t('adult:takeover.step1Preamble', { defaultValue: 'Verantwortlich für AMY SURFWING ist AYM Vision. Was mit den Daten passiert, ist in der Datenschutzerklärung erklärt. Jede der folgenden Einwilligungen ist freiwillig und jederzeit im Verwaltungsbereich widerrufbar.' })}
+                    </p>
+
+                    <p className="text-xs text-slate-500">
+                      <Link
+                        to="/datenschutzhinweise"
+                        className="underline text-[var(--color-teal-700)] hover:text-[var(--color-teal-900)]"
+                        onClick={() => setTakeoverOpen(false)}
+                      >
+                        Datenschutzhinweise für Sorgeberechtigte →
+                      </Link>
+                    </p>
+
+                    <label className="flex items-start gap-3 cursor-pointer rounded-xl border border-slate-200 bg-slate-50 p-3">
+                      <input
+                        type="checkbox"
+                        checked={takeoverGuardianCheck}
+                        onChange={e => setTakeoverGuardianCheck(e.target.checked)}
+                        className="mt-0.5 h-4 w-4 rounded border-slate-300 accent-teal-600 shrink-0"
+                      />
+                      <span className="text-xs text-slate-700 leading-snug">
+                        {t('adult:takeover.step1GuardianLabel', { defaultValue: 'Ich bin sorgeberechtigt für das Kind, das AMY nutzen wird.' })}
+                      </span>
+                    </label>
+
+                    <div className="space-y-3">
+                      <TakeoverToggle
+                        label={t('purchaseOnboarding.bonusOptions.belastungsschutz.title', { ns: 'adult', defaultValue: 'Belastungsschutz' })}
+                        sub={t('purchaseOnboarding.bonusOptions.belastungsschutz.subtitleGuardian', { ns: 'adult', defaultValue: '' })}
+                        value={takeoverBelastungsschutz}
+                        onChange={setTakeoverBelastungsschutz}
+                      />
+                      <TakeoverToggle
+                        label={t('purchaseOnboarding.bonusOptions.lernstand.title', { ns: 'adult', defaultValue: 'Entwicklungsbereiche' })}
+                        sub={t('purchaseOnboarding.bonusOptions.lernstand.subtitle', { ns: 'adult', defaultValue: '' })}
+                        value={takeoverLernstand}
+                        onChange={setTakeoverLernstand}
+                      />
+                      <TakeoverToggle
+                        label={t('purchaseOnboarding.bonusOptions.analytics.title', { ns: 'adult', defaultValue: 'Qualitätssicherung' })}
+                        sub={t('purchaseOnboarding.bonusOptions.analytics.subtitle', { ns: 'adult', defaultValue: '' })}
+                        value={takeoverAnalytics}
+                        onChange={setTakeoverAnalytics}
+                      />
+                    </div>
+
+                    <div className="flex gap-3">
+                      <button
+                        type="button"
+                        onClick={() => setTakeoverStep(2)}
+                        disabled={!takeoverGuardianCheck}
+                        className="flex-1 py-3 bg-teal-500 text-white font-bold rounded-xl hover:bg-teal-600 disabled:opacity-50 active:scale-[0.97] transition-all"
+                      >
+                        {t('adult:takeover.step1Cta', { defaultValue: 'Weiter →' })}
+                      </button>
+                      <button
+                        type="button"
+                        onClick={() => setTakeoverOpen(false)}
+                        className="px-4 py-3 rounded-xl border border-slate-200 text-sm text-slate-500 hover:bg-slate-50"
+                      >
+                        ✕
+                      </button>
+                    </div>
+                  </>
+                )}
+
+                {!takeoverDone && takeoverStep === 2 && (
+                  <>
+                    <h2 className="text-xl font-extrabold text-slate-900">
+                      {t('adult:takeover.step2Title', { defaultValue: 'Neues Passwort (optional)' })}
+                    </h2>
+                    <p className="text-sm text-slate-600 leading-relaxed">
+                      {t('adult:takeover.step2Body', { defaultValue: 'Lege ein eigenes Passwort für den Verwaltungsbereich fest. Das bestehende Passwort wird ersetzt. Die 24 Sicherheitswörter bleiben unverändert — sie sind unabhängig vom Passwort.' })}
+                    </p>
+
+                    <div className="space-y-3">
+                      <div>
+                        <label className="block text-xs text-slate-500 mb-1">
+                          {t('adult:takeover.step2PassLabel', { defaultValue: 'Neues Passwort (mind. 6 Zeichen)' })}
+                        </label>
+                        <input
+                          type="password"
+                          value={takeoverNewPass}
+                          onChange={e => { setTakeoverNewPass(e.target.value); setTakeoverPassError(''); }}
+                          placeholder={t('adult:takeover.step2PassPlaceholder', { defaultValue: 'mind. 6 Zeichen' })}
+                          className="w-full rounded-xl border border-slate-300 px-4 py-3 text-base focus:outline-none focus:ring-2 focus:ring-teal-300"
+                        />
+                      </div>
+                      {takeoverNewPass.length > 0 && (
+                        <div>
+                          <label className="block text-xs text-slate-500 mb-1">
+                            {t('adult:takeover.step2PassLabel2', { defaultValue: 'Passwort wiederholen' })}
+                          </label>
+                          <input
+                            type="password"
+                            value={takeoverNewPassRepeat}
+                            onChange={e => { setTakeoverNewPassRepeat(e.target.value); setTakeoverPassError(''); }}
+                            placeholder={t('adult:takeover.step2PassPlaceholder2', { defaultValue: 'nochmal eingeben' })}
+                            className="w-full rounded-xl border border-slate-300 px-4 py-3 text-base focus:outline-none focus:ring-2 focus:ring-teal-300"
+                          />
+                        </div>
+                      )}
+                      {takeoverPassError && <p className="text-sm text-red-600">{takeoverPassError}</p>}
+                    </div>
+
+                    <div className="flex flex-col gap-3">
+                      <button
+                        type="button"
+                        onClick={handleTakeoverFinish}
+                        disabled={takeoverBusy || (takeoverNewPass.length > 0 && takeoverNewPass.length < 6)}
+                        className="w-full py-3 bg-teal-500 text-white font-bold rounded-xl hover:bg-teal-600 disabled:opacity-50 active:scale-[0.97] transition-all"
+                      >
+                        {takeoverBusy ? '…' : t('adult:takeover.step2Cta', { defaultValue: 'Passwort setzen & fertig →' })}
+                      </button>
+                      <button
+                        type="button"
+                        onClick={handleTakeoverFinish}
+                        disabled={takeoverBusy}
+                        className="w-full py-2 text-sm text-slate-400 hover:text-slate-600"
+                      >
+                        {t('adult:takeover.step2Skip', { defaultValue: 'Bestehendes Passwort behalten' })}
+                      </button>
+                    </div>
+                  </>
+                )}
+
+                {takeoverDone && (
+                  <>
+                    <div className="text-center space-y-3 py-4">
+                      <div className="text-5xl">✅</div>
+                      <h2 className="text-xl font-extrabold text-slate-900">
+                        {t('adult:takeover.successTitle', { defaultValue: 'Verwaltungsbereich übertragen ✓' })}
+                      </h2>
+                      <p className="text-sm text-slate-600">
+                        {t('adult:takeover.successBody', { defaultValue: 'Deine Einwilligungen sind gespeichert. Du kannst sie jederzeit im Verwaltungsbereich ändern.' })}
+                      </p>
+                    </div>
+                    <button
+                      type="button"
+                      onClick={() => { setTakeoverOpen(false); setSafetyRefreshTick(v => v + 1); }}
+                      className="w-full py-3 bg-teal-500 text-white font-bold rounded-xl hover:bg-teal-600 active:scale-[0.97] transition-all"
+                    >
+                      {t('adult:takeover.successCta', { defaultValue: 'Fertig' })}
+                    </button>
+                  </>
+                )}
+
+              </div>
+            </div>
+          </div>
+        )}
 
         <div className="mt-8 space-y-4">
           <AccordionSection
@@ -1792,6 +2108,18 @@ export default function AdultSettings() {
                   </div>
                 </div>
               )}
+
+              <div className="rounded-xl border border-slate-100 bg-slate-50 p-4 space-y-1">
+                <p className="text-sm font-semibold text-slate-900">
+                  {t('adult:safety.langFilterTitle', { defaultValue: 'Sprach- und Wertefilter' })}
+                </p>
+                <p className="text-sm text-slate-600 leading-relaxed">
+                  {t('adult:safety.langFilterBody', { defaultValue: 'Unabhängig von der Belastungsprüfung prüft die App Eingaben in Echtzeit auf Schimpfwörter, Hass und ähnliche Inhalte sowie auf versehentlich eingegebene persönliche Angaben wie Telefonnummern. Bei einem Treffer reagiert die App direkt — zum Beispiel durch einen Hinweis. Diese Prüfung läuft immer aktiv, erfordert keine Einwilligung und speichert keine Daten.' })}
+                </p>
+                <p className="text-xs text-slate-400">
+                  {t('adult:safety.langFilterNote', { defaultValue: 'Rechtsgrundlage: Art. 6 Abs. 1 lit. f DSGVO (berechtigtes Interesse am Schutz von Kindern).' })}
+                </p>
+              </div>
             </div>
           </AccordionSection>
 
@@ -2002,6 +2330,24 @@ export default function AdultSettings() {
                   defaultValue:
                     'Wenn du diesen Browser-Speicher oder die App-Daten löschst, werden alle Daten unwiderruflich entfernt.',
                 })}
+              </p>
+
+              <p className="mt-3 text-xs text-slate-500">
+                <Link
+                  to="/datenschutzhinweise"
+                  className="underline text-[var(--color-teal-700)] hover:text-[var(--color-teal-900)]"
+                >
+                  Vollständige Datenschutzhinweise für Sorgeberechtigte →
+                </Link>
+              </p>
+
+              <p className="mt-1 text-xs text-slate-500">
+                <Link
+                  to="/datenschutz-kinder"
+                  className="underline text-[var(--color-teal-700)] hover:text-[var(--color-teal-900)]"
+                >
+                  Datenschutz – für Kinder erklärt →
+                </Link>
               </p>
             </section>
           </AccordionSection>
@@ -2462,5 +2808,43 @@ export default function AdultSettings() {
         />
       )}
     </Layout>
+  );
+}
+
+function TakeoverToggle({
+  label,
+  sub,
+  value,
+  onChange,
+}: {
+  label: string;
+  sub: string;
+  value: boolean;
+  onChange: (v: boolean) => void;
+}) {
+  return (
+    <div className="flex items-center justify-between gap-3 rounded-xl border border-slate-200 bg-slate-50 px-4 py-3">
+      <div className="min-w-0">
+        <p className="text-sm font-semibold text-slate-900">{label}</p>
+        {sub && <p className="text-xs text-slate-500 mt-0.5">{sub}</p>}
+      </div>
+      <button
+        type="button"
+        role="switch"
+        aria-checked={value}
+        onClick={() => onChange(!value)}
+        className={[
+          'relative shrink-0 h-7 w-12 rounded-full border-2 transition-colors focus:outline-none',
+          value ? 'bg-teal-500 border-teal-500' : 'bg-slate-200 border-slate-300',
+        ].join(' ')}
+      >
+        <span
+          className={[
+            'block h-4 w-4 rounded-full bg-white shadow transition-transform',
+            value ? 'translate-x-6 translate-y-0.5' : 'translate-x-1 translate-y-0.5',
+          ].join(' ')}
+        />
+      </button>
+    </div>
   );
 }

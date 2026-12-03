@@ -10,7 +10,8 @@ import { useIdentity } from '../identity/useIdentity';
 import { BackupPrompt } from '../identity/BackupPrompt';
 import { parseVoucherInput, scanFromVideo } from './qrScanner';
 import { hasParentPasscode, isParentUnlocked } from '../settings/parentLock';
-import { setGuardianConfirmed } from '../settings/safetyConsent';
+import { setGuardianConfirmed, setSetupRole, setPendingTakeover } from '../settings/safetyConsent';
+import { shouldBypassPaywall } from '../gating/entitlements';
 import ParentGateDialog from '../components/ParentGateDialog';
 import { PurchaseOnboarding } from './PurchaseOnboarding';
 
@@ -20,6 +21,7 @@ type RedeemResponse = {
 };
 
 type Screen =
+  | { kind: 'who' }
   | { kind: 'input' }
   | { kind: 'confirming'; voucherId: string }
   | { kind: 'loading' }
@@ -36,16 +38,18 @@ export default function RedeemVoucher() {
   useIdentity();
 
   const [parentGateOpen, setParentGateOpen] = useState(
-    hasParentPasscode() && !isParentUnlocked()
+    hasParentPasscode() && !isParentUnlocked() && shouldBypassPaywall('s1e01')
   );
-  const [screen, setScreen] = useState<Screen>({ kind: 'input' });
+  const [screen, setScreen] = useState<Screen>({ kind: 'who' });
 
   const [inputValue, setInputValue] = useState('');
   const [inputError, setInputError] = useState('');
   const [scanning, setScanning] = useState(false);
   const [agbAccepted, setAgbAccepted] = useState(false);
   const [agbError, setAgbError] = useState(false);
-  const [guardianType, setGuardianType] = useState<'guardian' | 'self' | null>(null);
+  const [widerrufAccepted, setWiderrufAccepted] = useState(false);
+  const [widerrufError, setWiderrufError] = useState(false);
+  const [guardianType, setGuardianType] = useState<'guardian' | 'nonguardian' | 'self' | null>(null);
   const [guardianError, setGuardianError] = useState(false);
 
   const videoRef = useRef<HTMLVideoElement>(null);
@@ -101,11 +105,28 @@ export default function RedeemVoucher() {
       setAgbError(true);
       return;
     }
-    if (!hasParentPasscode() && guardianType === null) {
-      setGuardianError(true);
+    if (!widerrufAccepted) {
+      setWiderrufError(true);
       return;
     }
     setScreen({ kind: 'loading' });
+
+    // Dev-only: test bypass for local UI testing
+    if (import.meta.env.DEV && voucherId === '00000000-0000-0000-0000-000000000000') {
+      await refreshOwnership();
+      if (guardianType === 'guardian') {
+        setGuardianConfirmed(true);
+        setSetupRole('guardian');
+      } else if (guardianType === 'nonguardian') {
+        setGuardianConfirmed(false);
+        setSetupRole('nonguardian');
+        setPendingTakeover(true);
+      } else if (guardianType === 'self') {
+        setGuardianConfirmed(false);
+      }
+      setScreen({ kind: 'success', contentId: 's1' });
+      return;
+    }
 
     // Identität (Schlüsselpaar) automatisch erstellen falls noch nicht vorhanden
     await ensureIdentity();
@@ -150,8 +171,16 @@ export default function RedeemVoucher() {
       const data = await res.json() as RedeemResponse;
 
       await refreshOwnership();
-      if (guardianType === 'guardian') setGuardianConfirmed(true);
-      else if (guardianType === 'self') setGuardianConfirmed(false);
+      if (guardianType === 'guardian') {
+        setGuardianConfirmed(true);
+        setSetupRole('guardian');
+      } else if (guardianType === 'nonguardian') {
+        setGuardianConfirmed(false);
+        setSetupRole('nonguardian');
+        setPendingTakeover(true);
+      } else if (guardianType === 'self') {
+        setGuardianConfirmed(false);
+      }
       setScreen({ kind: 'success', contentId: data.contentId });
     } catch {
       setScreen({ kind: 'error' });
@@ -181,7 +210,7 @@ export default function RedeemVoucher() {
     return (
       <PurchaseOnboarding
         includeGuardianSelect={false}
-        initialGuardianType={guardianType ?? 'guardian'}
+        initialGuardianType={guardianType === 'nonguardian' ? 'nonguardian' : 'guardian'}
         onComplete={() => navigate('/stories')}
       />
     );
@@ -190,6 +219,104 @@ export default function RedeemVoucher() {
   return (
     <div className="min-h-screen bg-slate-50 flex flex-col items-center justify-start px-4 py-8">
       <div className="w-full max-w-md">
+
+        {/* Who screen */}
+        {screen.kind === 'who' && (
+          <div className="space-y-6">
+            <div>
+              <h1 className="text-2xl font-extrabold text-slate-900">Staffel-Code einlösen</h1>
+              <p className="mt-2 text-sm text-slate-600 leading-relaxed">
+                Staffel-Codes können nur von Sorgeberechtigten oder Erwachsenen ab 18 Jahren eingelöst werden.
+              </p>
+            </div>
+
+            <div className="space-y-3">
+              {/* Sorgeberechtigt */}
+              <label className="flex items-start gap-3 cursor-pointer rounded-2xl border border-slate-200 bg-white p-4 hover:border-teal-400 hover:bg-teal-50 transition-colors">
+                <input
+                  type="radio"
+                  name="whoRedeem"
+                  checked={guardianType === 'guardian'}
+                  onChange={() => { setGuardianType('guardian'); setGuardianError(false); }}
+                  className="mt-0.5 h-4 w-4 shrink-0 text-teal-600 focus:ring-teal-300"
+                />
+                <span className="text-sm text-slate-800 leading-snug">
+                  Ich bin sorgeberechtigt und richte dieses Gerät für das Kind ein.
+                </span>
+              </label>
+
+              {/* Nicht-Sorgeberechtigt */}
+              <div className="rounded-2xl border border-slate-200 bg-white p-4 space-y-2">
+                <label className="flex items-start gap-3 cursor-pointer">
+                  <input
+                    type="radio"
+                    name="whoRedeem"
+                    checked={guardianType === 'nonguardian'}
+                    onChange={() => { setGuardianType('nonguardian'); setGuardianError(false); }}
+                    className="mt-0.5 h-4 w-4 shrink-0 text-teal-600 focus:ring-teal-300"
+                  />
+                  <span className="text-sm text-slate-800 leading-snug">
+                    Ich bin volljährig und richte AMY für ein Kind ein, für das ich nicht sorgeberechtigt bin.
+                  </span>
+                </label>
+                {guardianType === 'nonguardian' && (
+                  <p className="text-xs text-amber-700 bg-amber-50 rounded-xl px-3 py-2 leading-relaxed">
+                    Wir fragen keine Einwilligungen ab. Bitte gib das Gerät mit Passwort und 24 Sicherheitswörtern an die Sorgeberechtigten weiter, damit sie die Einstellungen prüfen können.
+                  </p>
+                )}
+              </div>
+
+              {/* Selbst nutzen */}
+              <label className="flex items-start gap-3 cursor-pointer rounded-2xl border border-slate-200 bg-white p-4 hover:border-teal-400 hover:bg-teal-50 transition-colors">
+                <input
+                  type="radio"
+                  name="whoRedeem"
+                  checked={guardianType === 'self'}
+                  onChange={() => { setGuardianType('self'); setGuardianError(false); }}
+                  className="mt-0.5 h-4 w-4 shrink-0 text-teal-600 focus:ring-teal-300"
+                />
+                <span className="text-sm text-slate-800 leading-snug">
+                  Ich bin erwachsen (+18) und nutze AMY selbst.
+                </span>
+              </label>
+
+              {/* Einrichtung */}
+              <button
+                type="button"
+                onClick={() => {
+                  setSetupRole('institution');
+                  navigate('/anfrage');
+                }}
+                className="w-full text-left p-4 rounded-2xl border border-slate-200 bg-white hover:border-teal-400 hover:bg-teal-50 transition-colors text-sm text-slate-800"
+              >
+                Ich richte AMY für eine Schule, Bibliothek oder andere Einrichtung ein. →
+              </button>
+
+              {guardianError && (
+                <p className="text-xs text-red-600 px-1">Bitte wähle eine Option.</p>
+              )}
+            </div>
+
+            <button
+              type="button"
+              onClick={() => {
+                if (!guardianType) { setGuardianError(true); return; }
+                setScreen({ kind: 'input' });
+              }}
+              className="w-full py-3 bg-teal-500 text-white font-bold rounded-xl hover:bg-teal-600 active:scale-[0.97] transition-all"
+            >
+              Bestätigen →
+            </button>
+
+            <button
+              type="button"
+              onClick={() => navigate(-1)}
+              className="w-full py-2 text-sm text-slate-400 hover:text-slate-600"
+            >
+              {t('identity.voucher.back')}
+            </button>
+          </div>
+        )}
 
         {/* Input screen */}
         {screen.kind === 'input' && (
@@ -260,32 +387,19 @@ export default function RedeemVoucher() {
             <p className="text-slate-600">{t('identity.voucher.confirmText')}</p>
             <p className="text-xs font-mono text-slate-400 break-all">{screen.voucherId}</p>
 
-            {!hasParentPasscode() && (
-              <div className="space-y-2 text-left">
-                <p className="text-xs font-semibold text-slate-700">Ich kaufe als …</p>
-                {(
-                  [
-                    { value: 'guardian' as const, label: 'Sorgeberechtigt·e (für ein Kind)' },
-                    { value: 'self' as const, label: '18 Jahre oder älter (für mich selbst)' },
-                  ] as const
-                ).map(opt => (
-                  <label key={opt.value} className="flex items-center gap-3 cursor-pointer">
-                    <input
-                      type="radio"
-                      name="guardianType"
-                      value={opt.value}
-                      checked={guardianType === opt.value}
-                      onChange={() => { setGuardianType(opt.value); setGuardianError(false); }}
-                      className="h-4 w-4 shrink-0 text-teal-600"
-                    />
-                    <span className="text-xs text-slate-700">{opt.label}</span>
-                  </label>
-                ))}
-                {guardianError && (
-                  <p className="text-xs text-red-600">Bitte wähle eine Option.</p>
-                )}
-              </div>
-            )}
+
+            {/* Lesezeichen-Infobox */}
+            <div className="rounded-xl bg-slate-50 border border-slate-200 p-3 text-xs text-slate-600 leading-relaxed text-left">
+              🔖 Der Abschluss jedes Kapitels wird wie ein Lesezeichen auf unseren Servern gespeichert — damit du bei Geräteverlust oder -wechsel genau dort weitermachen kannst, wo du aufgehört hast. Dazu erhältst du gleich im nächsten Schritt 24 Sicherheitswörter, die deinen Zugang sichern.
+            </div>
+
+            <p className="text-xs text-slate-500 text-left">
+              Mit der Einlösung nimmst du unsere{' '}
+              <Link to="/datenschutzhinweise" className="underline text-teal-600" onClick={e => e.stopPropagation()}>
+                Datenschutzhinweise
+              </Link>{' '}
+              zur Kenntnis.
+            </p>
 
             <label className="flex items-start gap-3 cursor-pointer text-left">
               <input
@@ -307,6 +421,28 @@ export default function RedeemVoucher() {
             </label>
             {agbError && (
               <p className="text-xs text-red-600 -mt-1">{t('identity.voucher.agbRequired')}</p>
+            )}
+
+            <label className="flex items-start gap-3 cursor-pointer text-left">
+              <input
+                type="checkbox"
+                checked={widerrufAccepted}
+                onChange={e => { setWiderrufAccepted(e.target.checked); setWiderrufError(false); }}
+                className="mt-0.5 h-4 w-4 shrink-0 rounded border-slate-300 text-teal-600 focus:ring-teal-300"
+              />
+              <span className="text-xs text-slate-600 leading-relaxed">
+                Ich stimme ausdrücklich zu, dass die Bereitstellung des digitalen Inhalts sofort beginnt. Mir ist bekannt, dass mein{' '}
+                <Link to="/widerruf" className="underline text-teal-600" onClick={e => e.stopPropagation()}>
+                  Widerrufsrecht
+                </Link>{' '}
+                damit erlischt. Für einen Widerruf vor Bereitstellung:{' '}
+                <a href="mailto:hello@amysurfwing.de" className="underline text-teal-600" onClick={e => e.stopPropagation()}>
+                  hello@amysurfwing.de
+                </a>
+              </span>
+            </label>
+            {widerrufError && (
+              <p className="text-xs text-red-600 -mt-1">Bitte bestätige das Widerrufsrecht.</p>
             )}
 
             <div className="space-y-3">

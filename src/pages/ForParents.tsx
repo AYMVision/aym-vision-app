@@ -120,7 +120,7 @@ function OverviewCard({ t }: { t: (key: string, opts?: any) => string }) {
         </Link>
 
         <Link
-          to="/parent-setup"
+          to="/adult-settings"
           className="inline-flex items-center justify-center rounded-2xl px-4 py-2 font-semibold bg-white border border-slate-200 text-slate-800 hover:border-slate-300 transition-colors"
         >
           {t('sidebar.buttons.settings')}
@@ -176,7 +176,7 @@ export default function ForParents() {
                 </Link>
 
                 <Link
-                  to="/parent-setup"
+                  to="/adult-settings"
                   className="inline-flex items-center justify-center rounded-2xl px-4 py-2.5 font-semibold bg-white border border-slate-200 text-slate-800 hover:border-slate-300 transition-colors"
                 >
                   {t('hero.ctaSecondary')}
@@ -202,7 +202,7 @@ export default function ForParents() {
             {/* SETUP CALLOUT */}
             <div className="rounded-2xl border border-[var(--color-teal-200)] bg-[var(--color-teal-50)] p-5 sm:p-6">
               <div className="text-xs font-semibold text-[var(--color-teal-700)]">
-                {t('setup.kicker', { defaultValue: 'App einrichten' })}
+                {t('setup.kicker', { defaultValue: 'Verwaltungsbereich' })}
               </div>
               <h2 className="mt-1 text-base sm:text-lg font-semibold text-slate-900">
                 {t('setup.title', {
@@ -217,10 +217,10 @@ export default function ForParents() {
               </p>
               <div className="mt-4">
                 <Link
-                  to="/parent-setup"
+                  to="/adult-settings"
                   className="inline-flex items-center justify-center rounded-2xl px-4 py-2.5 font-semibold bg-[var(--color-teal-600)] text-white hover:bg-[var(--color-teal-700)] transition-colors"
                 >
-                  {t('setup.cta', { defaultValue: 'App jetzt einrichten →' })}
+                  {t('setup.cta', { defaultValue: 'Verwaltungsbereich →' })}
                 </Link>
               </div>
             </div>
@@ -687,6 +687,13 @@ export default function ForParents() {
                 <li>{t('accordions.privacy.items.2')}</li>
                 <li>{t('accordions.privacy.items.3')}</li>
               </ul>
+
+              <Link
+                to="/datenschutzhinweise"
+                className="mt-3 inline-flex items-center gap-1 text-sm font-semibold text-[var(--color-teal-700)] hover:underline"
+              >
+                Datenschutzhinweise für Sorgeberechtigte →
+              </Link>
 
               <Link
                 to="/adult-settings"

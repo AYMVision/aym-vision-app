@@ -8,7 +8,6 @@ import { Link, useLocation, useNavigate } from 'react-router-dom';
 import { useTranslation } from 'react-i18next';
 
 import Layout from '../components/Layout';
-import BetaBanner from '../components/BetaBanner';
 import { useProfile } from '../profile/useProfile';
 import ProfileProgressCard from '../components/ProfileProgressCard';
 
@@ -134,7 +133,6 @@ export default function Profile() {
 
   return (
     <Layout hideFooter backPath={backTo}>
-      <BetaBanner />
       <div className="w-full max-w-5xl mx-auto px-4 py-8">
         {/* Page-Topbar */}
         <div className="mt-2 mb-2">
@@ -656,6 +654,12 @@ export default function Profile() {
             <span>Profil sperren</span>
           </button>
         )}
+
+        <p className="text-center text-xs text-slate-400 mt-4">
+          <Link to="/datenschutz-kinder" className="underline hover:text-slate-600">
+            Datenschutz – für Kinder erklärt
+          </Link>
+        </p>
 
         {/* Hidden entry (kid-safe, low attention) */}
         <div
