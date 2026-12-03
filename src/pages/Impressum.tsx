@@ -132,9 +132,9 @@ export default function Impressum() {
           </p>
           <p className="mt-2 font-semibold">Reflexionsfunktion</p>
           <p>
-            Die App enthält ein lokal auf dem Gerät laufendes Klassifikationsmodul (MiniLM via @xenova/transformers).
-            Es ordnet Texteingaben im Hintergrund einer vordefinierten Kategorie zu.
-            Das Modul erzeugt keine eigenen Inhalte — angezeigte Rückmeldungen sind vorab verfasste Texte.
+            Die App enthält ein lokal auf dem Gerät laufendes Sprachmodell (all-MiniLM-L6-v2 via Transformers.js / Hugging Face).
+            Es analysiert den inhaltlichen Schwerpunkt von Texteingaben, um thematisch passende Rückmeldungen auszuwählen.
+            Das Modell erzeugt keine eigenen Inhalte — angezeigte Rückmeldungen sind vorab verfasste Texte.
             Es findet keine Datenübertragung statt.
           </p>
           <p className="mt-2">
@@ -187,6 +187,10 @@ export default function Impressum() {
             >
               Datenschutzerklärung (PDF)
             </a>
+            {' '}sowie in den{' '}
+            <Link to="/datenschutzhinweise" className="underline text-[var(--color-teal-700)] hover:text-[var(--color-teal-900)]">
+              Datenschutzhinweisen für Sorgeberechtigte
+            </Link>
             .
           </p>
         </Section>

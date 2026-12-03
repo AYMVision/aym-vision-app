@@ -99,6 +99,30 @@
     "changeSave": "Change admin code",
     "changeSuccess": "Admin code was changed successfully."
   },
+  "purchase": {
+    "seasonTitle": "Season 1 — Between class chats, fake news & AI",
+    "seasonDesc": "5 episodes · Amics, bonus world, learning progress",
+    "feature1": "✓ 5 episodes · 49 play days, approx. 5 min. each",
+    "feature2": "✓ Bonus world: diaries, school newspaper, glossary",
+    "feature3": "✓ One-time purchase — no recurring costs",
+    "feature4": "✓ Stored securely on the device, no account required",
+    "price": "€24",
+    "priceNote": "one-time · per child",
+    "alreadyOwned": "Already unlocked ✓",
+    "cta": "Buy now →",
+    "contactBuyCta": "Request by email →",
+    "contactBuyNote": "Direct purchase will be available soon.",
+    "voucherTitle": "Have a Season Code?",
+    "discountTitle": "Group discounts & bulk orders",
+    "discountBody": "School classes, clubs or groups? We'd love to hear from you.",
+    "contactCta": "hello@amysurfwing.de →",
+    "gateBody": "To use the admin area, Season 1 must be unlocked. Please redeem a voucher or purchase the season.",
+    "guardianOnly": "For parents/guardians or adults aged 18+ only",
+    "guardianOnlyBody": "Purchase and redemption are reserved exclusively for parents, guardians, and adults aged 18 and over.",
+    "redeemCta": "Redeem voucher",
+    "buyCta": "Buy Season 1 — one-time €24"
+  },
+
   "adult": {
     "title": "Adult settings",
     "subtitle": "Manage adult settings here.",
@@ -326,6 +350,12 @@
       "subtitle": "Progress and currently visible development",
       "badge": "2 areas"
     },
+    "purchase": {
+      "title": "Unlock Season 1",
+      "subtitle": "Purchase & contact",
+      "badgeOwned": "Unlocked ✓",
+      "badgeFree": "Available"
+    },
     "manage": {
       "title": "Manage app",
       "subtitle": "Settings and unlocks",
@@ -336,7 +366,7 @@
       "title": "Quality assurance",
       "subtitle": "Optional data to improve the app",
       "whyTitle": "What is this data used for?",
-      "whyBody": "If you agree, the app anonymously stores which story decisions your child makes — no text, no names. This data helps us understand the app's effectiveness and continue developing it.",
+      "whyBody": "If you agree, the app stores which story decisions your child makes — no text, no names. This data helps us understand the app's effectiveness and continue developing it.",
       "whyNote": "All data stays locally on this device. You can download or delete it at any time.",
       "consentLabel": "Data sharing for quality assurance",
       "consentYes": "✓ Yes, I'm happy to help",
@@ -356,7 +386,7 @@
       "clearDone": "All analytics data has been deleted.",
       "clearButton": "Delete analytics data",
       "privacyLabel": "Quality assurance (optional)",
-      "privacyDetail": "Only with consent: anonymous decision data (step ID, score, theme, date). No free text, no name. Stored locally, manually exportable."
+      "privacyDetail": "Only with consent: decision data (step ID, score, theme, date). No free text, no name. Stored locally, manually exportable."
     },
     "transparency": {
       "title": "Privacy & Transparency",
@@ -386,5 +416,91 @@
     "problemSolving": { "parent": "Solving problems with digital tools" },
     "reflectUnderstand": { "parent": "Understanding and reflecting on media critically" },
     "fairness": { "parent": "Living values and developing respect" }
+  },
+  "purchaseOnboarding": {
+    "guardianSelect": {
+      "title": "Who is setting up AMY?",
+      "guardianLabel": "I am the legal guardian of the child who will use AMY.",
+      "guardianSub": "I am setting up Amy Surfwing for a child.",
+      "selfLabel": "I am 18 or older and using the app myself",
+      "selfSub": "No child is involved — I'm playing myself.",
+      "nonguardianLabel": "I am an adult setting up AMY for a child I am not the legal guardian of.",
+      "nonguardianSub": "I do not have parental responsibility for this child.",
+      "nonguardianHintText": "In that case, we will not ask for any consents. Please give the device with the passcode and the 24 words to the legal guardians so they can review the settings.",
+      "institutionLabel": "I am setting up AMY for a school, library, or other institution."
+    },
+    "bonusOptions": {
+      "title": "Bonus features",
+      "subtitle": "These optional features can be set up now or any time later in the admin area.",
+      "belastungsschutz": {
+        "title": "Safety protection",
+        "subtitleGuardian": "If distressing topics come up, your child will be gently redirected.",
+        "subtitleSelf": "If distressing topics come up, you will be gently redirected.",
+        "moreInfo": "More information",
+        "details": "I consent to the app checking my child's answers to Amy's questions on this device for signs of self-harm, suicidal thoughts, eating disorders, violence against my child by adults in their environment, threats of violence, or sexual content, in order to show them support resources. The story may briefly pause or an input may not be accepted. The check takes place only on this device. Without consent, the story can still be played. I can revoke this consent at any time in the admin area."
+      },
+      "lernstand": {
+        "title": "Development areas",
+        "subtitle": "Shows personal development areas in the admin area.",
+        "moreInfo": "More information",
+        "details": "Amy Surfwing recognises patterns in story responses and makes development areas visible — for example media literacy, critical thinking, or empathy. The analysis appears in the admin area and helps assess the learning progress. Data is stored exclusively on this device. This feature can be disabled at any time in the admin area."
+      },
+      "analytics": {
+        "title": "Quality assurance",
+        "subtitle": "Helps us improve the app. Optional, revocable at any time.",
+        "moreInfo": "More information",
+        "details": "I consent to the app recording on this device which chapters and episodes my child has played, how many points their answers to multiple-choice questions earned per learning area and indicator, in some steps the level their free answers to reflection questions reached, how often they attempted an answer, which topics appeared, and whether an answer was not accepted and why (such as for insults, profanity, hate speech, approval of bullying, intent to spread misinformation, personal details, or being too short), each with the date, step ID, input type, and a random identifier. The text of the answers is not included. I can view and delete the data. I can revoke this consent at any time."
+      },
+      "footer": "These settings can be changed at any time in the admin area.",
+      "cta": "Continue →"
+    },
+    "nonguardianHint": {
+      "title": "Please pass on the device",
+      "intro": "These features can only be configured once the legal guardians have taken over the admin area.",
+      "lockedNote": "Only configurable by legal guardians during handover",
+      "handoverInfo": "Please give the device with the passcode and the 24 security words to the legal guardians. The child can already play the unlocked chapters.",
+      "backupWarning": "You have not yet noted down the 24 security words. Without them, the guardians will not be able to reset the passcode.",
+      "backupCta": "View 24 words now →",
+      "cta": "Got it →"
+    },
+    "passcodeSetup": {
+      "title": "Set up passcode",
+      "subtitle": "The passcode protects the admin area. If you forget it, you can reset it with your 24 words.",
+      "passLabel": "Passcode (at least 6 characters)",
+      "passPlaceholder": "at least 6 characters",
+      "passLabel2": "Repeat passcode",
+      "passPlaceholder2": "enter again",
+      "cta": "Set passcode & get started →",
+      "busy": "Please wait …",
+      "errorTooShort": "At least 6 characters required.",
+      "errorMismatch": "The passcodes do not match."
+    }
+  },
+  "takeover": {
+    "bannerTitle": "Legal guardians have not yet taken over the admin area.",
+    "bannerBody": "Safety features such as the safety check are not yet active.",
+    "bannerCta": "Take over now →",
+    "step1Title": "Take over admin area",
+    "step1Preamble": "Responsible for AMY SURFWING is AYM Vision. What happens with the data is explained in the privacy notices. Each of the following consents is voluntary and can be revoked at any time in the admin area.",
+    "step1GuardianLabel": "I am the legal guardian of the child who will use AMY.",
+    "step1Cta": "Continue →",
+    "step2Title": "New passcode (optional)",
+    "step2Body": "Set your own passcode for the admin area. The existing passcode will be replaced. The 24 security words remain unchanged — they are independent of the passcode.",
+    "step2PassLabel": "New passcode (at least 6 characters)",
+    "step2PassPlaceholder": "at least 6 characters",
+    "step2PassLabel2": "Repeat passcode",
+    "step2PassPlaceholder2": "enter again",
+    "step2Skip": "Keep existing passcode",
+    "step2Cta": "Set passcode & finish →",
+    "step2ErrorTooShort": "At least 6 characters required.",
+    "step2ErrorMismatch": "The passcodes do not match.",
+    "successTitle": "Admin area taken over ✓",
+    "successBody": "Your consents are saved. You can change them at any time here in the admin area.",
+    "successCta": "Done"
+  },
+  "safety": {
+    "langFilterTitle": "Language & values filter",
+    "langFilterBody": "Regardless of the safety check, the app checks inputs in real time for profanity, hate speech, and similar content, as well as accidentally entered personal information such as phone numbers. If something is detected, the app responds directly — for example with a note. This filter is always active, does not require consent, and stores no data.",
+    "langFilterNote": "Legal basis: Art. 6(1)(f) GDPR (legitimate interest in protecting children)."
   }
 }

@@ -25,7 +25,7 @@
     "closeLabel": "Schließen",
     "next": "Weiter →",
     "legal": {
-      "title": "App einrichten",
+      "title": "Verwaltungsbereich",
       "subtitle": "In wenigen Schritten: Verwaltungspasswort festlegen und Zugang aktivieren.",
       "step1Title": "Verwaltungspasswort festlegen",
       "step1Body": "Damit Kinder die Einstellungen nicht ändern können.",
@@ -120,6 +120,30 @@
     "changeSave": "Verwaltungspasswort ändern",
     "changeSuccess": "Verwaltungspasswort wurde erfolgreich geändert."
   },
+  "purchase": {
+    "seasonTitle": "Staffel 1 — Zwischen Klassenchat, Fake News & KI",
+    "seasonDesc": "5 Episoden · Amics, Bonus-Welt, Lernfortschritt",
+    "feature1": "✓ 5 Episoden · 49 Spieltage à ca. 5 Min.",
+    "feature2": "✓ Bonus-Welt: Tagebücher, Schülerzeitung, Lexikon",
+    "feature3": "✓ Einmalkauf — kein Abo, keine Folgekosten",
+    "feature4": "✓ Sicher lokal auf dem Gerät, kein Konto nötig",
+    "price": "24 €",
+    "priceNote": "einmalig · pro Kind",
+    "alreadyOwned": "Bereits freigeschaltet ✓",
+    "cta": "Jetzt kaufen →",
+    "contactBuyCta": "Jetzt per E-Mail anfragen →",
+    "contactBuyNote": "Automatischer Kaufweg wird in Kürze freigeschaltet.",
+    "voucherTitle": "Staffel-Code vorhanden?",
+    "discountTitle": "Elternrabatt & Sammelbestellungen",
+    "discountBody": "Schulklassen, Vereine oder Gruppen? Wir freuen uns über eure Anfrage.",
+    "contactCta": "hello@amysurfwing.de →",
+    "gateBody": "Um den Verwaltungsbereich zu nutzen, muss Staffel 1 freigeschaltet sein. Bitte löse einen Gutschein ein oder kaufe die Staffel.",
+    "guardianOnly": "Nur für Sorgeberechtigte oder Erwachsene ab 18 Jahren",
+    "guardianOnlyBody": "Kauf und Einlösung sind ausschließlich Erziehungsberechtigten und volljährigen Personen vorbehalten.",
+    "redeemCta": "Gutschein einlösen",
+    "buyCta": "Staffel 1 kaufen — einmalig 24 €"
+  },
+
   "adult": {
     "title": "Einstellungen",
     "subtitle": "Hier kannst du Einstellungen verwalten.",
@@ -362,13 +386,22 @@
     "revokeConfirmTitle": "Wirklich widerrufen?",
     "revokeConfirmBody": "Die Belastungsprüfung wird sofort deaktiviert. Du kannst sie jederzeit neu erteilen.",
     "revokeConfirmButton": "Ja, widerrufen",
-    "revokeCancel": "Abbrechen"
+    "revokeCancel": "Abbrechen",
+    "langFilterTitle": "Sprach- und Wertefilter",
+    "langFilterBody": "Unabhängig von der Belastungsprüfung prüft die App Eingaben in Echtzeit auf Schimpfwörter, Hass und ähnliche Inhalte sowie auf versehentlich eingegebene persönliche Angaben wie Telefonnummern. Bei einem Treffer reagiert die App direkt — zum Beispiel durch einen Hinweis. Diese Prüfung läuft immer aktiv, erfordert keine Einwilligung und speichert keine Daten.",
+    "langFilterNote": "Rechtsgrundlage: Art. 6 Abs. 1 lit. f DSGVO (berechtigtes Interesse am Schutz von Kindern)."
   },
   "accordions": {
     "overview": {
       "title": "Überblick",
       "subtitle": "Fortschritt und bisher sichtbare Entwicklung",
       "badge": "2 Bereiche"
+    },
+    "purchase": {
+      "title": "Staffel 1 freischalten",
+      "subtitle": "Kauf & Kontakt",
+      "badgeOwned": "Freigeschaltet ✓",
+      "badgeFree": "Verfügbar"
     },
     "manage": {
       "title": "App verwalten",
@@ -380,7 +413,7 @@
       "title": "Qualitätssicherung",
       "subtitle": "Freiwillige Daten zur Verbesserung der App",
       "whyTitle": "Wofür sind diese Daten?",
-      "whyBody": "Wenn du zustimmst, speichert die App anonym, welche Story-Entscheidungen dein Kind trifft — ohne Text, ohne Namen. Diese Daten helfen uns, die Wirksamkeit der App zu verstehen und sie weiterzuentwickeln.",
+      "whyBody": "Wenn du zustimmst, speichert die App, welche Story-Entscheidungen dein Kind trifft — ohne Text, ohne Namen. Diese Daten helfen uns, die Wirksamkeit der App zu verstehen und sie weiterzuentwickeln.",
       "whyNote": "Alle Daten bleiben lokal auf diesem Gerät. Du kannst sie jederzeit herunterladen oder löschen.",
       "consentLabel": "Datenweitergabe zur Qualitätssicherung",
       "consentYes": "✓ Ja, ich helfe gern",
@@ -400,7 +433,7 @@
       "clearDone": "Alle Analysedaten wurden gelöscht.",
       "clearButton": "Analysedaten löschen",
       "privacyLabel": "Qualitätssicherung (optional)",
-      "privacyDetail": "Nur bei Zustimmung: anonyme Entscheidungsdaten (Schritt-ID, Score, Thema, Datum). Kein Freitext, kein Name. Lokal gespeichert, manuell exportierbar."
+      "privacyDetail": "Nur bei Zustimmung: Entscheidungsdaten (Schritt-ID, Score, Thema, Datum). Kein Freitext, kein Name. Lokal gespeichert, manuell exportierbar."
     },
     "transparency": {
       "title": "Datenschutz & Transparenz",
@@ -444,5 +477,86 @@
     "fairness": {
       "parent": "Werte leben und Respekt entwickeln"
     }
+  },
+  "purchaseOnboarding": {
+    "guardianSelect": {
+      "title": "Wer richtet AMY ein?",
+      "guardianLabel": "Ich bin für das Kind, das AMY nutzen wird, sorgeberechtigt.",
+      "guardianSub": "Ich richte Amy Surfwing für ein Kind ein.",
+      "selfLabel": "Ich bin 18 Jahre oder älter und nutze die App selbst",
+      "selfSub": "Kein Kind ist beteiligt — ich spiele selbst.",
+      "nonguardianLabel": "Ich bin volljährig und richte AMY für ein Kind ein, für das ich nicht sorgeberechtigt bin.",
+      "nonguardianSub": "Ich habe nicht die elterliche Verantwortung für dieses Kind.",
+      "nonguardianHintText": "Dann fragen wir keine Einwilligungen ab. Bitte geben Sie das Gerät mit dem Passwort und den 24 Wörtern an die Sorgeberechtigten, damit sie die Einstellungen prüfen.",
+      "institutionLabel": "Ich richte AMY für eine Schule, Bibliothek oder andere Einrichtung ein."
+    },
+    "bonusOptions": {
+      "title": "Bonusfunktionen",
+      "subtitle": "Diese optionalen Funktionen kannst du jetzt einrichten oder jederzeit später im Verwaltungsbereich.",
+      "belastungsschutz": {
+        "title": "Belastungsschutz",
+        "subtitleGuardian": "Bei belastenden Themen wird dein Kind sanft weitergeleitet.",
+        "subtitleSelf": "Bei belastenden Themen wirst du sanft weitergeleitet.",
+        "moreInfo": "Mehr Informationen",
+        "details": "Ich willige ein, dass die Anwendung die Antworten meines Kindes auf Amys Fragen auf dem Gerät auf Hinweise auf Selbstverletzung, Suizidgedanken, Essstörungen, Gewalt gegen mein Kind durch Erwachsene aus seinem Umfeld, Gewaltdrohungen oder sexuelle Inhalte prüft, um ihm Hilfsangebote zu zeigen. Dabei kann die Geschichte kurz anhalten oder eine Eingabe nicht übernommen werden. Die Prüfung findet nur auf dem Gerät statt. Ohne Einwilligung lässt sich die Geschichte weiterspielen. Ich kann die Einwilligung im Verwaltungsbereich jederzeit widerrufen."
+      },
+      "lernstand": {
+        "title": "Entwicklungsbereiche",
+        "subtitle": "Zeigt persönliche Entwicklungsbereiche im Verwaltungsbereich.",
+        "moreInfo": "Mehr Informationen",
+        "details": "Amy Surfwing erkennt Muster in den Story-Antworten und macht Entwicklungsbereiche sichtbar — zum Beispiel Medienkompetenz, Kritisches Denken oder Empathie. Die Auswertung erscheint im Verwaltungsbereich und hilft, den Lernstand einzuschätzen. Die Daten bleiben ausschließlich lokal auf diesem Gerät. Diese Funktion kann jederzeit im Verwaltungsbereich deaktiviert werden."
+      },
+      "analytics": {
+        "title": "Qualitätssicherung",
+        "subtitle": "Hilft uns, die App zu verbessern. Freiwillig, jederzeit widerrufbar.",
+        "moreInfo": "Mehr Informationen",
+        "details": "Ich willige ein, dass die Anwendung auf dem Gerät aufschreibt, welche Kapitel und Episoden mein Kind gespielt hat, wie viele Punkte seine Antworten auf Auswahlfragen je Lernbereich und Indikator gebracht haben, bei einem Teil der Schritte auch welche Stufe seine freien Antworten auf die Reflexionsfragen erreicht haben, wie oft es eine Antwort versucht hat, welche Themen vorkamen und ob eine Antwort nicht übernommen wurde und warum (etwa wegen einer Beleidigung, eines Schimpfworts, von Herabwürdigung oder Hass, der Billigung von Mobbing, der Absicht zu Falschmeldungen, einer persönlichen Angabe oder weil sie zu kurz war), jeweils mit Datum, der Kennung des Schritts, der Art der Eingabe und einer zufälligen Kennung. Den Text der Antworten enthält die Aufzeichnung nicht. Ich kann sie ansehen und löschen. Ich kann die Einwilligung jederzeit widerrufen."
+      },
+      "footer": "Diese Einstellungen können jederzeit im Verwaltungsbereich geändert werden.",
+      "cta": "Weiter →"
+    },
+    "nonguardianHint": {
+      "title": "Bitte Gerät weitergeben",
+      "intro": "Diese Funktionen sind erst einstellbar, wenn die Sorgeberechtigten den Verwaltungsbereich übernommen haben.",
+      "lockedNote": "Nur von Sorgeberechtigten bei Übergabe einstellbar",
+      "handoverInfo": "Bitte gib das Gerät mit Passwort und 24 Sicherheitswörtern an die Sorgeberechtigten weiter. Das Kind kann bereits die freigeschalteten Kapitel spielen.",
+      "backupWarning": "Du hast die 24 Sicherheitswörter noch nicht notiert. Ohne sie können die Sorgeberechtigten das Passwort nicht zurücksetzen.",
+      "backupCta": "24 Wörter jetzt ansehen →",
+      "cta": "Alles klar →"
+    },
+    "passcodeSetup": {
+      "title": "Passcode einrichten",
+      "subtitle": "Der Passcode schützt den Verwaltungsbereich. Falls du ihn vergisst, kannst du ihn mit deinen 24 Wörtern zurücksetzen.",
+      "passLabel": "Passcode (mind. 6 Zeichen)",
+      "passPlaceholder": "mind. 6 Zeichen",
+      "passLabel2": "Passcode wiederholen",
+      "passPlaceholder2": "nochmal eingeben",
+      "cta": "Passcode setzen & loslegen →",
+      "busy": "Bitte warten …",
+      "errorTooShort": "Mindestens 6 Zeichen.",
+      "errorMismatch": "Die Passcodes stimmen nicht überein."
+    }
+  },
+  "takeover": {
+    "bannerTitle": "Sorgeberechtigte haben den Verwaltungsbereich noch nicht übernommen.",
+    "bannerBody": "Schutzfunktionen wie die Belastungsprüfung sind noch nicht aktiv.",
+    "bannerCta": "Jetzt übernehmen →",
+    "step1Title": "Verwaltungsbereich übernehmen",
+    "step1Preamble": "Verantwortlich für AMY SURFWING ist AYM Vision. Was mit den Daten geschieht, erklären die Datenschutzhinweise. Jede der folgenden Einwilligungen ist freiwillig und lässt sich im Verwaltungsbereich jederzeit widerrufen.",
+    "step1GuardianLabel": "Ich bin für das Kind, das AMY nutzen wird, sorgeberechtigt.",
+    "step1Cta": "Weiter →",
+    "step2Title": "Neues Passwort (optional)",
+    "step2Body": "Lege dein eigenes Passwort für den Verwaltungsbereich fest. Das bisherige Passwort wird damit ersetzt. Die 24 Sicherheitswörter bleiben unverändert — sie sind unabhängig vom Passwort.",
+    "step2PassLabel": "Neues Passwort (mind. 6 Zeichen)",
+    "step2PassPlaceholder": "mind. 6 Zeichen",
+    "step2PassLabel2": "Passwort wiederholen",
+    "step2PassPlaceholder2": "nochmal eingeben",
+    "step2Skip": "Bestehendes Passwort behalten",
+    "step2Cta": "Passwort setzen & fertig →",
+    "step2ErrorTooShort": "Mindestens 6 Zeichen.",
+    "step2ErrorMismatch": "Die Passwörter stimmen nicht überein.",
+    "successTitle": "Verwaltungsbereich übernommen ✓",
+    "successBody": "Die Einwilligungen sind gespeichert. Du kannst sie jederzeit hier im Verwaltungsbereich ändern.",
+    "successCta": "Fertig"
   }
 }

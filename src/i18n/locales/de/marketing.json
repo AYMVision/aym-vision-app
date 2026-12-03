@@ -113,8 +113,8 @@
     "buyerTypePrivateSub": "Einmaliger Kauf für ein Gerät · sofort verfügbar",
     "buyerTypeOrg": "Einrichtung / Organisation",
     "buyerTypeOrgSub": "Schule, Unternehmen, Verein oder Bücherei",
-    "orgHint": "Für Einrichtungen läuft der Kauf über eine persönliche Anfrage — wir schicken euch dann eine Rechnung mit den Codes.",
-    "orgCtaButton": "Zur Anfrage →",
+    "orgHint": "Wir freuen uns auf Ihre Anfrage. Für Einrichtungen erstellen wir ein persönliches Angebot.",
+    "orgCtaButton": "Jetzt anfragen →",
     "switchToPrivate": "← Doch Privatkauf?"
   },
   "about": {

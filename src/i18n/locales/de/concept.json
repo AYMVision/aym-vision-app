@@ -195,7 +195,7 @@
         "logicLabel": "Kurzlogik",
         "logicValue": "Digitale Lebenswelt → Story und Reflexion → Medienkompetenzen → Wirkdimensionen → Medienreife",
         "targetLabel": "Zielgruppe",
-        "targetValue": "Aktueller Schwerpunkt: Kinder von 10 bis 12 Jahren.",
+        "targetValue": "Aktueller Schwerpunkt: Kinder von 9 bis 12 Jahren.",
         "frameworkLabel": "Einordnung",
         "frameworkValue": "Das Modell orientiert sich an DigComp (EU), MIL (UNESCO) und dem Medienkompetenzrahmen NRW."
       },
@@ -219,7 +219,7 @@
   "title": "Story und Reflexion",
   "body": "Kinder lernen besonders wirksam, wenn sie Situationen nicht nur erklärt bekommen, sondern erleben und darüber nachdenken. Genau hier setzt Amy Surfwing an: Digitale Alltagssituationen werden über Figuren in einer fortlaufenden Story erlebbar gemacht.",
   "body2": "Ein „Amic” verbindet dabei eine konkrete Situation aus der Chat-Story mit einer kurzen Reflexion. Kinder übertragen das Geschehen auf ihr eigenes Leben, formulieren eigene Gedanken und setzen sich aktiv mit möglichen Handlungen auseinander. So entsteht Lernen nicht durch Vorgaben, sondern durch eigenes Mitdenken.",
-  "aiNote": "Amy begleitet die Reflexionsmomente lokal und offline. Ein eingebettetes KI-Modell analysiert dabei den Inhalt der Antworten. Ein Sicherheitssystem erkennt kritische Inhalte. Alle Rückmeldungen bleiben auf dem Gerät — ohne Cloud, ohne Datenweitergabe."
+  "aiNote": "Amy begleitet die Reflexionsmomente lokal und offline. Ein eingebettetes Sprachmodell analysiert den inhaltlichen Schwerpunkt der Antworten und hilft, passende Rückmeldungen auszuwählen. Ein regelbasiertes Sicherheitssystem erkennt kritische Inhalte. Das Modell läuft lokal — es findet keine Datenübertragung statt."
 },
 "learningSpiral": {
   "kicker": "Vertiefung",

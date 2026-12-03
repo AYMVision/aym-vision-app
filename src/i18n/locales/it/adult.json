@@ -1,1 +1,86 @@
-{}
+{
+  "purchaseOnboarding": {
+    "guardianSelect": {
+      "title": "Per chi stai configurando l'app?",
+      "guardianLabel": "Sono un genitore o tutore",
+      "guardianSub": "Sto configurando Amy Surfwing per un bambino.",
+      "nonguardianLabel": "Sono maggiorenne e sto configurando AMY per un bambino di cui non sono il tutore legale.",
+      "nonguardianSub": "Non ho la responsabilità genitoriale per questo bambino.",
+      "nonguardianHintText": "In questo caso non chiederemo alcun consenso. Si prega di consegnare il dispositivo con la password e le 24 parole ai tutori legali affinché possano verificare le impostazioni.",
+      "institutionLabel": "Sto configurando AMY per una scuola, una biblioteca o un'altra istituzione."
+    },
+    "bonusOptions": {
+      "title": "Funzioni bonus",
+      "subtitle": "Queste funzioni opzionali possono essere configurate ora o in qualsiasi momento nell'area di gestione.",
+      "belastungsschutz": {
+        "title": "Protezione dal disagio",
+        "subtitleGuardian": "Se emergono argomenti difficili, tuo figlio verrà reindirizzato delicatamente.",
+        "subtitleSelf": "Se emergono argomenti difficili, verrai reindirizzato delicatamente.",
+        "moreInfo": "Ulteriori informazioni",
+        "details": "Se Amy Surfwing rileva nelle risposte alla storia indizi su argomenti difficili — come autolesionismo, pensieri suicidi, disturbi alimentari o violenza — l'app reagisce delicatamente e mostra risorse di supporto. Il controllo avviene esclusivamente su questo dispositivo; nessun dato lascia il dispositivo. L'app mette in pausa la storia e mostra risorse di supporto direttamente nella chat. Questa funzione può essere disattivata in qualsiasi momento nell'area di gestione."
+      },
+      "lernstand": {
+        "title": "Aree di sviluppo",
+        "subtitle": "Mostra le aree di sviluppo personale nell'area di gestione.",
+        "moreInfo": "Ulteriori informazioni",
+        "details": "Amy Surfwing riconosce schemi nelle risposte alla storia e rende visibili le aree di sviluppo — ad esempio competenza mediatica, pensiero critico o empatia. L'analisi appare nell'area di gestione e aiuta a valutare i progressi di apprendimento. I dati sono memorizzati esclusivamente su questo dispositivo. Questa funzione può essere disattivata in qualsiasi momento nell'area di gestione."
+      },
+      "analytics": {
+        "title": "Garanzia di qualità",
+        "subtitle": "Ci aiuta a migliorare l'app. Facoltativo, revocabile in qualsiasi momento.",
+        "moreInfo": "Ulteriori informazioni",
+        "details": "Acconsento che l'applicazione registri su questo dispositivo quali capitoli ed episodi ha giocato mio figlio, quanti punti hanno guadagnato le sue risposte alle domande a scelta per area di apprendimento e indicatore, in alcuni passaggi anche quale livello hanno raggiunto le sue risposte libere alle domande di riflessione, quante volte ha tentato una risposta, quali temi sono comparsi e se una risposta non è stata accettata e perché, ciascuno con la data, l'ID del passaggio, il tipo di input e un identificatore casuale. Il testo delle risposte non è incluso. Posso visualizzare ed eliminare i dati. Posso revocare questo consenso in qualsiasi momento."
+      },
+      "footer": "Queste impostazioni possono essere modificate in qualsiasi momento nell'area di gestione.",
+      "cta": "Continua →"
+    },
+    "passcodeSetup": {
+      "title": "Configura il codice di accesso",
+      "subtitle": "Il codice di accesso protegge l'area di gestione. Se lo dimentichi, puoi reimpostarlo con le tue 24 parole.",
+      "passLabel": "Codice di accesso (almeno 6 caratteri)",
+      "passPlaceholder": "almeno 6 caratteri",
+      "passLabel2": "Ripeti il codice di accesso",
+      "passPlaceholder2": "inserisci di nuovo",
+      "cta": "Imposta codice & inizia →",
+      "busy": "Attendere …",
+      "errorTooShort": "Almeno 6 caratteri richiesti.",
+      "errorMismatch": "I codici di accesso non corrispondono."
+    },
+    "nonguardianHint": {
+      "title": "Passare il dispositivo",
+      "intro": "Queste funzioni possono essere configurate solo dopo che i tutori legali hanno preso il controllo dell'area di gestione.",
+      "lockedNote": "Configurabile solo dai tutori legali durante il passaggio",
+      "handoverInfo": "Consegnare il dispositivo con la password e le 24 parole di sicurezza ai tutori legali. Il bambino può già giocare i capitoli sbloccati.",
+      "backupWarning": "Non hai ancora annotato le 24 parole di sicurezza. Senza di esse, i tutori non potranno reimpostare la password.",
+      "backupCta": "Visualizza le 24 parole ora →",
+      "cta": "Ho capito →"
+    }
+  },
+  "safety": {
+    "langFilterTitle": "Filtro linguistico e valoriale",
+    "langFilterBody": "Indipendentemente dal controllo del disagio, l'app verifica in tempo reale gli input per individuare parolacce, discorsi d'odio e contenuti simili, nonché dati personali inseriti accidentalmente come numeri di telefono. In caso di rilevamento, l'app reagisce direttamente, ad esempio con un avviso. Questo filtro è sempre attivo, non richiede consenso e non memorizza dati.",
+    "langFilterNote": "Base giuridica: Art. 6 par. 1 lett. f GDPR (interesse legittimo alla protezione dei minori)."
+  },
+  "takeover": {
+    "bannerTitle": "I tutori legali non hanno ancora preso il controllo dell'area di gestione.",
+    "bannerBody": "Le funzioni di protezione come il controllo di sicurezza non sono ancora attive.",
+    "bannerCta": "Prendi il controllo ora →",
+    "step1Title": "Prendere il controllo dell'area di gestione",
+    "step1Preamble": "Responsabile di AMY SURFWING è AYM Vision. Cosa succede con i dati è spiegato nell'informativa sulla privacy. Ciascuno dei seguenti consensi è volontario e può essere revocato in qualsiasi momento nell'area di gestione.",
+    "step1GuardianLabel": "Sono il tutore legale del bambino che utilizzerà AMY.",
+    "step1Cta": "Continua →",
+    "step2Title": "Nuova password (facoltativo)",
+    "step2Body": "Imposta la tua password per l'area di gestione. La password esistente verrà sostituita. Le 24 parole di sicurezza rimangono invariate — sono indipendenti dalla password.",
+    "step2PassLabel": "Nuova password (almeno 6 caratteri)",
+    "step2PassPlaceholder": "almeno 6 caratteri",
+    "step2PassLabel2": "Ripeti la password",
+    "step2PassPlaceholder2": "inserisci di nuovo",
+    "step2Skip": "Mantieni la password esistente",
+    "step2Cta": "Imposta password e fine →",
+    "step2ErrorTooShort": "Almeno 6 caratteri richiesti.",
+    "step2ErrorMismatch": "Le password non corrispondono.",
+    "successTitle": "Area di gestione trasferita ✓",
+    "successBody": "I tuoi consensi sono salvati. Puoi modificarli in qualsiasi momento nell'area di gestione.",
+    "successCta": "Fine"
+  }
+}

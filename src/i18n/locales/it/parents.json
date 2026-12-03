@@ -1,1 +1,14 @@
-{}
+{
+  "setup": {
+    "kicker": "Configura l'app",
+    "title": "Configura l'app per tuo figlio",
+    "body": "Regola le impostazioni sulla privacy, scegli la modalità di accompagnamento di Amy e proteggi l'app con un codice — tutto in pochi minuti.",
+    "cta": "Area di gestione →"
+  },
+
+  "sidebar": {
+    "buttons": {
+      "settings": "Area di gestione →"
+    }
+  }
+}

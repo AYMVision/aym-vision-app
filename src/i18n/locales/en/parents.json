@@ -273,6 +273,13 @@
     "body": "Amy Surfwing can provide prompts. When something is troubling, a calm conversation usually helps most."
   },
 
+  "setup": {
+    "kicker": "Set up the app",
+    "title": "Set up the app for your child",
+    "body": "Adjust privacy settings, choose Amy's companion mode, and protect the app with a passcode — all in just a few minutes.",
+    "cta": "Admin area →"
+  },
+
   "sidebar": {
     "overview": {
       "kicker": "Quick overview",
