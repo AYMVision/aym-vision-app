@@ -1,7 +1,7 @@
 import { canStartChapter, canStartNextNewChapterToday } from './gateEngine';
 import { getProgress, hasCompletedChapter } from '../progress/storyProgress';
 import { shouldBypassAll, shouldBypassPaywall } from './entitlements';
-import { isPaywallChapter } from './demoConfig';
+import { isPaywallChapter, isDemoChapter } from './demoConfig';
 
 type CourseLike = {
   script: Array<unknown>;
@@ -84,6 +84,21 @@ const paywallBypass = bypassAll || shouldBypassPaywall(courseId);
       nextAlreadyCompleted: false,
       timeAllowed: false,
       isPaywallGated: true,
+      shouldShowLockedHint: false,
+    };
+  }
+
+  // Demo chapters (free preview) bypass structural gate + daily gate
+  if (courseId && isDemoChapter(courseId, nextChapterIndex0)) {
+    return {
+      currentChapterIndex0,
+      nextChapterIndex0,
+      hasNext: true,
+      highestPlayableChapterIndex0,
+      structuralAllowed: true,
+      nextAlreadyCompleted: false,
+      timeAllowed: true,
+      isPaywallGated: false,
       shouldShowLockedHint: false,
     };
   }

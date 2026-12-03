@@ -10,7 +10,8 @@ import { formatAvailableUntil } from '../common/adventDates';
 import { getPlayableEpisodeV02 } from '../story-v02/content/getPlayableEpisodeV02';
 import { hasCompletedChapter, getCompletedChapterCount } from '../progress/storyProgress';
 import { getHighestPlayableChapterIndex0 } from '../gating/storyGateHelpers';
-import { shouldBypassAll } from '../gating/entitlements';
+import { shouldBypassAll, shouldBypassPaywall } from '../gating/entitlements';
+import { isPaywallChapter } from '../gating/demoConfig';
 import { shouldSkipOnboarding } from '../common/firstRun';
 import { canStartNextNewChapterToday } from '../gating/gateEngine';
 import type { StoryChapterV02 } from '../story-v02/types/storyTypes';
@@ -31,9 +32,13 @@ function chapterStatus(
   highestPlayable: number,
   timeGateAllowed: boolean,
   bypass = false,
+  paywallBypass = false,
 ): ChapterStatus {
   const done = hasCompletedChapter(courseId, chapter.chapterIndex0);
   if (done) return 'completed';
+  if (isPaywallChapter(courseId, chapter.chapterIndex0) && !paywallBypass) {
+    return 'locked';
+  }
   if (chapter.chapterIndex0 <= highestPlayable) {
     if (chapter.chapterIndex0 === highestPlayable) {
       return timeGateAllowed ? 'current' : 'time-locked';
@@ -146,6 +151,7 @@ export default function StoryEpisodeOverview() {
   }
 
   const bypass = shouldBypassAll(courseId);
+  const paywallBypass = bypass || shouldBypassPaywall(courseId);
   const highestPlayable = bypass
     ? getCompletedChapterCount(courseId)
     : getHighestPlayableChapterIndex0(courseId);
@@ -161,14 +167,15 @@ export default function StoryEpisodeOverview() {
 
   // Aktueller / nächster Amic für den Haupt-CTA
   const currentChapter = chapters?.find(
-    (c) => chapterStatus(c, courseId, highestPlayable, timeGateAllowed, bypass) === 'current'
+    (c) => chapterStatus(c, courseId, highestPlayable, timeGateAllowed, bypass, paywallBypass) === 'current'
   ) ?? null;
 
   const allDone = completedCount >= totalCount;
 
   function handleAmicClick(chapter: StoryChapterV02) {
-    const s = chapterStatus(chapter, courseId!, highestPlayable, timeGateAllowed, bypass);
+    const s = chapterStatus(chapter, courseId!, highestPlayable, timeGateAllowed, bypass, paywallBypass);
     if (s === 'locked' || s === 'time-locked') return;
+    // paywall-locked: navigate to StoryV02 which shows the paywall card
     if (!shouldSkipOnboarding() && !episodeMeta?.isFreeSpecial) { navigate('/start'); return; }
     navigate(`/stories-v02/${courseId}/${chapter.id}`);
   }
@@ -300,7 +307,7 @@ export default function StoryEpisodeOverview() {
             </div>
           ) : (
             chapters.map((chapter) => {
-              const status = chapterStatus(chapter, courseId, highestPlayable, timeGateAllowed, bypass);
+              const status = chapterStatus(chapter, courseId, highestPlayable, timeGateAllowed, bypass, paywallBypass);
               const isClickable = status !== 'locked' && status !== 'time-locked';
               const isCurrent = status === 'current';
               const isTimeLocked = status === 'time-locked';
@@ -344,6 +351,7 @@ export default function StoryEpisodeOverview() {
                           : t('overview.timeLocked.daily', { defaultValue: 'Morgen wieder verfügbar' })}
                       </div>
                     )}
+
                   </div>
 
                   {/* Status-Icon */}
