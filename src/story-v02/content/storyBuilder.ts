@@ -44,6 +44,7 @@ type Raw =
   | { _t: 'img'; speaker: Character; src: string; ts: string; extra?: MsgExtra }
   | { _t: 'sysimg'; src: string; ts?: string }
   | { _t: 'audio'; speaker: Character; src: string; ts: string; label?: string }
+  | { _t: 'video'; speaker: Character; src: string; ts: string; label?: string }
   | { _t: 'sysmsg'; content: string; ts: string }
   | { _t: 'typing'; content: string }
   | { _t: 'divider'; content: string }
@@ -71,6 +72,10 @@ export const sysImg = (src: string, ts = ''): Raw =>
 /** Sprachnachricht / Audio */
 export const audio = (speaker: Character, src: string, ts: string, label?: string): Raw =>
   ({ _t: 'audio', speaker, src, ts, label });
+
+/** Videonachricht */
+export const video = (speaker: Character, src: string, ts: string, label?: string): Raw =>
+  ({ _t: 'video', speaker, src, ts, label });
 
 /** Einfache System-Nachricht (z. B. "Lisa hinzugefügt.") */
 export const sysMsg = (content: string, ts = ''): Raw => ({ _t: 'sysmsg', content, ts });
@@ -163,6 +168,15 @@ function compileMsg(stepId: string, i: number, raw: Raw): Message {
         speaker: raw.speaker,
         audioSrc: raw.src,
         audioLabel: raw.label ?? 'Sprachnachricht',
+        timestamp: raw.ts,
+      };
+    case 'video':
+      return {
+        id,
+        type: 'video',
+        speaker: raw.speaker,
+        videoSrc: raw.src,
+        videoLabel: raw.label ?? 'Video',
         timestamp: raw.ts,
       };
     case 'sysmsg':

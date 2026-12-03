@@ -51,7 +51,7 @@ export type ReplyTo = {
 // -----------------------------
 // Messages
 // -----------------------------
-export type MessageType = 'main' | 'user' | 'other' | 'audio' | 'system';
+export type MessageType = 'main' | 'user' | 'other' | 'audio' | 'video' | 'system';
 
 export type MessageKind =
   | 'amy-question'
@@ -143,6 +143,10 @@ export type Message = {
   audioSrc?: string;         // "media/story/episodes/s1e01/xxx.mp3"
   audioDurationSec?: number; // optional (falls du sie kennst)
   audioLabel?: string;       // z.B. "Sprachnachricht"
+
+  /** ✅ Video */
+  videoSrc?: string;   // "media/story/episodes/sp0e02/Video_Markus_Opa.mp4"
+  videoLabel?: string; // z.B. "Video"
 
   /** ✅ WhatsApp-style Umfrageergebnis */
   poll?: {

@@ -5,7 +5,7 @@ import type { Reaction } from '../../../common/types';
 import { STORY_CHARACTERS as ch } from '../../../content/characters';
 import type { StoryEpisodeV02 } from '../../types/storyTypes';
 import {
-  m, img, sysImg, typing, divider, bonusLink,
+  m, img, sysImg, typing, divider, bonusLink, video,
   privateChat, classChat, amyChat,
   GR, OR, AR, MIT, AF, CH,
   rc, inp, opt,
@@ -668,6 +668,11 @@ const c05 = C('sp0e02c05', 4, 'Amic 5', 'Anpfiff ohne Markus?', [
     m(ch.opa, 'Vier Uhr klingt gut.', '19:20'),
     m(ch.markus, 'Und dann erzählst du mir von deinem besten Spiel.', '19:20'),
     m(ch.opa, 'Das war heute.', '19:21'),
+  ]),
+
+  S('sp0e02c06_privat_opa_video', [
+    privateChat('Markus', 'Opa'),
+    video(ch.opa, B('Video_Markus_Opa.mp4'), '19:22'),
   ]),
 ]);
 

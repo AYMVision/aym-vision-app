@@ -440,6 +440,19 @@ function MessageBody({
     );
   }
 
+  if (message.type === 'video') {
+    if (!message.videoSrc) return null;
+    return (
+      <video
+        src={assetUrl(message.videoSrc)}
+        controls
+        playsInline
+        preload="metadata"
+        className="w-full max-w-xs rounded-lg block"
+      />
+    );
+  }
+
   if (!message.content) return null;
 
   const resolvedContent = message.content.replace(
