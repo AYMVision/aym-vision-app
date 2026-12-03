@@ -9,9 +9,6 @@ import { useProfile } from '../profile/useProfile';
 import { AVATAR_BASES } from '../data/avatars';
 import { assetUrl } from '../common/assetUrl';
 import { markFirstRunDone } from '../common/firstRun';
-import { BETA_ACTIVE, getPendingBetaCode, setBetaCodeApplied, clearPendingBetaCode, BETA_END_DATE_DISPLAY, BETA_CONTACT_EMAIL } from '../beta/betaConfig';
-import { applyUnlockCode } from '../gating/unlockCodes';
-import { setConsent } from '../analytics/consent';
 import { loadSettings } from '../settings/appSettings';
 import {
   enableReminders,
@@ -22,24 +19,20 @@ import {
 import AvatarLookCircle from '../components/AvatarLookCircle';
 import { useTranslation as useI18n } from 'react-i18next';
 
-type Step = 'landing' | 'welcome' | 'info' | 'avatar' | 'ready' | 'beta';
+type Step = 'landing' | 'welcome' | 'info' | 'avatar' | 'ready';
 
 const CHILD_STEPS: Step[] = ['welcome', 'info', 'avatar', 'ready'];
-const CHILD_STEPS_BETA: Step[] = ['welcome', 'info', 'avatar', 'ready', 'beta'];
 
-function ProgressDots({ step, isBeta }: { step: Step; isBeta: boolean }) {
-  const childSteps = isBeta ? CHILD_STEPS_BETA : CHILD_STEPS;
-  if (!childSteps.includes(step)) return null;
+function ProgressDots({ step }: { step: Step }) {
+  if (!CHILD_STEPS.includes(step)) return null;
   return (
     <div className="flex justify-center gap-2 pb-6">
-      {childSteps.map(s => (
+      {CHILD_STEPS.map(s => (
         <div
           key={s}
           className={[
             'h-2 rounded-full transition-all duration-300',
-            s === step
-              ? (s === 'beta' ? 'bg-violet-500 w-5' : 'bg-teal-500 w-5')
-              : 'bg-slate-200 w-2',
+            s === step ? 'bg-teal-500 w-5' : 'bg-slate-200 w-2',
           ].join(' ')}
         />
       ))}
@@ -132,8 +125,13 @@ function LandingStep({ onStart, onParent }: { onStart: () => void; onParent: () 
           onClick={onParent}
           className="w-full text-center text-sm text-slate-400 hover:text-slate-600 transition-colors py-1"
         >
-          {t('onboarding.landing.parentCta', { defaultValue: 'App einrichten — für Eltern' })}
+          {t('onboarding.landing.parentCta', { defaultValue: 'Verwaltungsbereich' })}
         </button>
+        <p className="text-center text-xs text-slate-400">
+          <Link to="/datenschutz-kinder" className="underline hover:text-slate-600">
+            Datenschutz – für Kinder erklärt
+          </Link>
+        </p>
       </div>
     </div>
   );
@@ -141,9 +139,8 @@ function LandingStep({ onStart, onParent }: { onStart: () => void; onParent: () 
 
 
 
-function WelcomeStep({ onNext, isBeta }: { onNext: () => void; isBeta: boolean }) {
+function WelcomeStep({ onNext }: { onNext: () => void }) {
   const { t } = useTranslation('welcome');
-  const { t: tStories } = useTranslation('stories');
   return (
     <div className="flex flex-col">
       {/* Hero — gleiche Grafik wie Stories-Seite */}
@@ -170,19 +167,6 @@ function WelcomeStep({ onNext, isBeta }: { onNext: () => void; isBeta: boolean }
 
       {/* Body */}
       <div className="px-6 pt-5 pb-4 flex flex-col gap-4">
-        {isBeta && (
-          <div className="flex items-center gap-2 bg-violet-50 border border-violet-200 rounded-2xl px-4 py-3">
-            <span className="text-base">🧪</span>
-            <div>
-              <div className="text-xs font-extrabold text-violet-600 uppercase tracking-widest leading-none mb-0.5">
-                {tStories('beta.welcome.kicker')}
-              </div>
-              <div className="text-xs text-violet-700 leading-snug">
-                {tStories('beta.welcome.subline')}
-              </div>
-            </div>
-          </div>
-        )}
         <p className="text-base text-slate-700 leading-relaxed">
           {t('onboarding.welcome.lead')}
         </p>
@@ -345,9 +329,8 @@ function AvatarStep({ onNext }: { onNext: () => void }) {
   );
 }
 
-function ReadyStep({ onFinish, isBeta, betaCode }: { onFinish: (destination: 'story' | 'overview') => void; isBeta: boolean; betaCode?: string }) {
+function ReadyStep({ onFinish }: { onFinish: (destination: 'story' | 'overview') => void }) {
   const { t } = useTranslation('welcome');
-  const { t: tStories } = useTranslation('stories');
   const { t: tProfile } = useTranslation('profile');
   const [remindersOn, setRemindersOn] = useState(loadSettings().remindersEnabled);
   const reminderCap = getReminderCapability();
@@ -399,16 +382,14 @@ function ReadyStep({ onFinish, isBeta, betaCode }: { onFinish: (destination: 'st
           onClick={() => onFinish('story')}
           className="w-full bg-[var(--color-teal-600)] hover:bg-[var(--color-teal-700)] active:scale-[0.98] text-white font-bold rounded-2xl py-3.5 text-base shadow-md transition-all"
         >
-          {isBeta ? tStories('beta.ready.cta', { defaultValue: 'Weiter →' }) : t('onboarding.ready.ctaStart', { defaultValue: 'Los geht\'s →' })}
+          {t('onboarding.ready.ctaStart', { defaultValue: 'Los geht\'s →' })}
         </button>
-        {!isBeta && (
-          <Link
-            to="/parents"
-            className="w-full text-center text-sm text-teal-600 hover:text-teal-700 font-medium py-2 transition-colors"
-          >
-            {t('onboarding.ready.ctaParents')}
-          </Link>
-        )}
+        <Link
+          to="/parents"
+          className="w-full text-center text-sm text-teal-600 hover:text-teal-700 font-medium py-2 transition-colors"
+        >
+          {t('onboarding.ready.ctaParents')}
+        </Link>
       </div>
 
       <p className="mt-3 text-xs text-slate-400 text-center max-w-xs">
@@ -433,99 +414,8 @@ function ReadyStep({ onFinish, isBeta, betaCode }: { onFinish: (destination: 'st
           >
             {t('onboarding.ready.installCta', { defaultValue: 'Anleitung ansehen →' })}
           </Link>
-          {isBeta && betaCode && (
-            <div className="mt-3 pt-3 border-t border-slate-200">
-              <p className="text-xs text-slate-500 leading-relaxed">
-                {t('onboarding.ready.betaCodeHint', { defaultValue: 'Öffnest du die App direkt vom Home-Bildschirm? Dann gib deinen Beta-Code im Verwaltungsbereich ein:' })}
-                {' '}
-                <span className="font-bold text-violet-700 tracking-wide">{betaCode}</span>
-              </p>
-            </div>
-          )}
         </div>
       )}
-    </div>
-  );
-}
-
-function BetaStep({ onComplete }: { onComplete: () => void }) {
-  const { t } = useTranslation('stories');
-  const [agreed, setAgreed] = useState(false);
-
-  return (
-    <div className="flex flex-col px-6 pt-8 pb-5">
-      <div className="flex flex-col items-center gap-3 mb-5 text-center">
-        <div className="w-20 h-20 rounded-full overflow-hidden border-4 border-violet-200 shadow-lg">
-          <img
-            src={assetUrl('media/story/characters/amy-256.webp')}
-            alt="Amy"
-            className="w-full h-full object-cover object-top"
-          />
-        </div>
-        <div className="text-xs font-extrabold text-violet-500 uppercase tracking-widest">
-          {t('beta.welcome.kicker')}
-        </div>
-        <h2 className="text-xl font-bold text-slate-900 leading-snug">
-          {t('beta.welcome.headline')}
-        </h2>
-      </div>
-
-      {/* Rahmenbedingungen */}
-      <div className="flex flex-col gap-2 mb-5">
-        <div className="flex items-center gap-2 bg-violet-50 border border-violet-100 rounded-xl px-3 py-2.5">
-          <span className="text-base">🗓️</span>
-          <span className="text-xs text-violet-800 leading-snug">
-            {t('beta.welcome.accessUntil', { date: BETA_END_DATE_DISPLAY })}
-          </span>
-        </div>
-        <div className="flex items-center gap-2 bg-violet-50 border border-violet-100 rounded-xl px-3 py-2.5">
-          <span className="text-base">💬</span>
-          <span className="text-xs text-violet-800 leading-snug">
-            {t('beta.welcome.contactHint')}{' '}
-            <a
-              href={`mailto:${BETA_CONTACT_EMAIL}`}
-              className="font-semibold underline"
-            >
-              {BETA_CONTACT_EMAIL}
-            </a>
-          </span>
-        </div>
-      </div>
-
-      {/* Consent */}
-      <label className="flex items-start gap-3 bg-slate-50 rounded-2xl border border-slate-200 p-4 cursor-pointer mb-4">
-        <input
-          type="checkbox"
-          checked={agreed}
-          onChange={e => setAgreed(e.target.checked)}
-          className="mt-0.5 w-4 h-4 accent-violet-600 flex-shrink-0"
-        />
-        <span className="text-xs text-slate-600 leading-relaxed">
-          {t('beta.welcome.consentLabel')}
-        </span>
-      </label>
-
-      <button
-        type="button"
-        onClick={onComplete}
-        disabled={!agreed}
-        className={[
-          'w-full py-3.5 rounded-2xl font-bold text-base transition-all mb-3',
-          agreed
-            ? 'bg-violet-600 text-white shadow-md hover:bg-violet-700 active:scale-[0.98]'
-            : 'bg-slate-200 text-slate-400 cursor-not-allowed',
-        ].join(' ')}
-      >
-        {t('beta.welcome.cta')}
-      </button>
-
-      {/* Mehr Infos für Eltern */}
-      <Link
-        to="/parents"
-        className="w-full text-center text-xs text-slate-400 hover:text-violet-600 transition-colors py-1"
-      >
-        {t('beta.welcome.parentsLink')}
-      </Link>
     </div>
   );
 }
@@ -556,34 +446,17 @@ function LangPills() {
 export default function Onboarding() {
   const navigate = useNavigate();
   const { t } = useTranslation('navigation');
-  const [pendingCode] = useState<string | null>(() => BETA_ACTIVE ? getPendingBetaCode() : null);
-  const isBeta = !!pendingCode;
-
   const [step, setStep] = useState<Step>('landing');
 
-  const childStepOrder: Step[] = isBeta
-    ? ['welcome', 'info', 'avatar', 'ready', 'beta']
-    : ['welcome', 'info', 'avatar', 'ready'];
+  const childStepOrder: Step[] = ['welcome', 'info', 'avatar', 'ready'];
 
   function handleFinish(destination: 'story' | 'overview') {
     markFirstRunDone();
-    if (isBeta) {
-      setStep('beta');
-      return;
-    }
     if (destination === 'story') {
       navigate('/stories-v02/s1e01/s1e01c01', { replace: true });
     } else {
       navigate('/stories', { replace: true });
     }
-  }
-
-  function handleBetaComplete() {
-    applyUnlockCode(pendingCode!);
-    setConsent(true);
-    setBetaCodeApplied(pendingCode!);
-    clearPendingBetaCode();
-    navigate('/stories-v02/s1e01/s1e01c01', { replace: true });
   }
 
   function handleBack() {
@@ -597,8 +470,8 @@ export default function Onboarding() {
     navigate('/stories', { replace: true });
   }
 
-  const showBack = step !== 'landing' && step !== 'welcome' && step !== 'beta';
-  const showSkip = step !== 'landing' && step !== 'ready' && step !== 'beta';
+  const showBack = step !== 'landing' && step !== 'welcome';
+  const showSkip = step !== 'landing' && step !== 'ready';
 
   return (
     <div className="min-h-screen bg-slate-100 flex items-start justify-center relative">
@@ -623,12 +496,11 @@ export default function Onboarding() {
             onParent={() => navigate('/parent-setup')}
           />
         )}
-        {step === 'welcome' && <WelcomeStep onNext={() => setStep('info')} isBeta={isBeta} />}
+        {step === 'welcome' && <WelcomeStep onNext={() => setStep('info')} />}
         {step === 'info' && <InfoStep onNext={() => setStep('avatar')} />}
         {step === 'avatar' && <AvatarStep onNext={() => setStep('ready')} />}
-        {step === 'ready' && <ReadyStep onFinish={handleFinish} isBeta={isBeta} betaCode={pendingCode ?? undefined} />}
-        {step === 'beta' && <BetaStep onComplete={handleBetaComplete} />}
-        <ProgressDots step={step} isBeta={isBeta} />
+        {step === 'ready' && <ReadyStep onFinish={handleFinish} />}
+        <ProgressDots step={step} />
       </div>
       {showSkip && (
         <button

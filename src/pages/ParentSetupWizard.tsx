@@ -295,7 +295,6 @@ export default function ParentSetupWizard() {
       if (showBackup) {
         return (
           <BackupPrompt
-            mode={isTommi ? 'jury' : undefined}
             onDone={() => goToNext()}
             onCancel={() => goToNext()}
           />

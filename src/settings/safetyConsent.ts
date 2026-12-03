@@ -5,6 +5,32 @@ const KEY_GUARDIAN = 'aym_guardian_confirmed_v1';
 const KEY_SAFETY_CONSENT = 'aym_safety_consent_v1';
 const KEY_SAFETY_CONSENT_DATE = 'aym_safety_consent_date_v1';
 
+export type SetupRole = 'guardian' | 'nonguardian' | 'institution';
+const KEY_SETUP_ROLE = 'aym_setup_role_v1';
+const KEY_PENDING_TAKEOVER = 'aym_pending_takeover_v1';
+
+export function getSetupRole(): SetupRole | null {
+  const val = localStorage.getItem(KEY_SETUP_ROLE);
+  if (val === 'guardian' || val === 'nonguardian' || val === 'institution') return val;
+  return null;
+}
+
+export function setSetupRole(role: SetupRole): void {
+  localStorage.setItem(KEY_SETUP_ROLE, role);
+}
+
+export function isPendingTakeover(): boolean {
+  return localStorage.getItem(KEY_PENDING_TAKEOVER) === 'true';
+}
+
+export function setPendingTakeover(value: boolean): void {
+  if (value) {
+    localStorage.setItem(KEY_PENDING_TAKEOVER, 'true');
+  } else {
+    localStorage.removeItem(KEY_PENDING_TAKEOVER);
+  }
+}
+
 export function isGuardianConfirmed(): boolean {
   return localStorage.getItem(KEY_GUARDIAN) === 'true';
 }

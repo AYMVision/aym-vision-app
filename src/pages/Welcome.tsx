@@ -1,7 +1,6 @@
 // src/pages/Welcome.tsx
 import React, { useMemo, useRef, useState } from 'react';
 import Layout from '../components/Layout';
-import BetaBanner from '../components/BetaBanner';
 import PwaTransferBanner from '../components/PwaTransferBanner';
 import { TransferStaleBanner } from '../components/TransferStaleWarning';
 import { assetUrl } from '../common/assetUrl';
@@ -376,7 +375,6 @@ function isUnlockedByChain(
 
   return (
     <Layout>
-      <BetaBanner />
       <div className="w-full max-w-6xl px-4 sm:px-6 lg:px-8 py-6 sm:py-10">
         <PwaTransferBanner />
         <TransferStaleBanner />
