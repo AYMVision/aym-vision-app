@@ -46,7 +46,7 @@ const c01 = C('sp0e04c01', 0, 'Amic 1', 'Zwei Stühle zu wenig', [
 
   S('sp0e04c01_klassenchat_aufbau', [
     classChat('Klasse 7b'),
-    img(ch.yasmin, B('christmas_01-512.webp'), '13:18'),
+    img(ch.yasmin, B('sp0e05c01_01-512.webp'), '13:18'),
     m(ch.dominik, 'Ich bin wieder der einzige der hilft. Wie immer.', '13:19'),
     m(ch.chioma, 'Ausgerechnet du! 😂', '13:19'),
     m(ch.carlos, 'Und die Girlande hängt schief.', '13:20'),
@@ -207,7 +207,7 @@ const c02 = C('sp0e04c02', 1, 'Amic 2', 'Achtundneunzig Prozent Weihnachten', [
     m(ch.lisa, 'Was?', '15:15'),
     m(ch.lukas, 'Unsere KI erkennt Muster. Was wirklich zu Weihnachten gehört, kann sie nicht wissen.', '15:15'),
     m(ch.dominik, 'Ok, Herr Professor.', '15:15'),
-    img(ch.carlos, B('christmas_02-512.webp'), '15:16'),
+    img(ch.carlos, B('sp0e05c02_01-512.webp'), '15:16'),
   ]),
 
   S('sp0e04c02_klassenchat_feuerwehrauto', [
@@ -418,7 +418,7 @@ const c03 = C('sp0e04c03', 2, 'Amic 3', 'Ein geheimer Weihnachtswunsch', [
     m(ch.finn, 'aber nicht lachen', '21:50'),
     m(ch.mia, 'Versprochen.', '21:51'),
     m(ch.finn, 'ist ein weihnachtswunsch', '21:51'),
-    img(ch.finn, B('christmas_03-512.webp'), '21:51'),
+    img(ch.finn, B('sp0e05c03_01-512.webp'), '21:51'),
     m(ch.finn, 'ist bisschen kindisch oder', '21:51'),
     m(ch.mia, 'Überhaupt nicht.', '21:52'),
     m(ch.finn, 'ich weiß ja, dass es nicht klappt. aber wünschen darf man sichs ja', '21:52'),
@@ -530,7 +530,7 @@ const c04 = C('sp0e04c04', 3, 'Amic 4', 'Auf die Plätze, fertig, Weihnachtsfeie
   ]),
 
   S('sp0e04c04_systemsteuerung', [
-    sysImg(B('sp0e04c04_01-512.webp')),
+    sysImg(B('sp0e05c04_01-512.webp')),
   ]),
 
   S('sp0e04c04_privat_mia_finn_gitarre', [
@@ -590,7 +590,7 @@ const c05 = C('sp0e04c05', 4, 'Amic 5', 'Genau richtig', [
     m(ch.lisa, 'Und jetzt lässt er sie nicht mehr los.', '16:53'),
     m(ch.yasmin, 'Ich hab sofort ein Foto gemacht.', '16:53'),
     m(ch.lisa, 'Zeig mal!', '16:54'),
-    img(ch.yasmin, B('sp0e04c05_01-512.webp'), '16:54'),
+    img(ch.yasmin, B('sp0e05c05_01-512.webp'), '16:54'),
     m(ch.lisa, 'OHHH 🥹', '16:54'),
     m(ch.lisa, 'Das musst du posten!', '16:54'),
     m(ch.yasmin, 'Nee.', '16:55'),
@@ -640,7 +640,7 @@ const c05 = C('sp0e04c05', 4, 'Amic 5', 'Genau richtig', [
   ]),
 
   S('sp0e04c05_systembild', [
-    sysImg(B('sp0e04c05_02-512.webp')),
+    sysImg(B('sp0e05c05_02-512.webp')),
   ]),
 
   S('sp0e04c05_switch_amy', [
