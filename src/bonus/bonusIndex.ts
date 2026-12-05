@@ -293,6 +293,7 @@ const OTHER_BONUS_ITEMS: BonusItem[] = [
     mediaType: 'text',
     bodyKind: 'md',
     bodySrc: 'media/newspaper/articles/carlos-lukas-ki-im-muell/article',
+    coverImage: 'media/newspaper/articles/ki_muell/cover-512.webp',
     released: true,
     unlockedBy: { type: 'chapter', id: 'sp0e04c05' },
     order: 6,

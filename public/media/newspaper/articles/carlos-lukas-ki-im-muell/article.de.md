@@ -23,6 +23,8 @@ Wie soll das gehen?
 
 ## SEITE 2 – Die KI als Müll-Detektiv
 
+![Die KI als Müll-Detektiv](media/newspaper/articles/ki_muell/Artikel2-512.webp)
+
 So kann eine moderne Sortieranlage arbeiten:
 **Kamera:** Sie nimmt die Gegenstände auf dem Förderband auf.
 **Bilder-KI:** Sie erkennt gelernte Muster und ordnet die Gegenstände ein.
@@ -35,6 +37,8 @@ Deshalb braucht die KI viele unterschiedliche Trainingsbilder. Genau wie unser W
 ---
 
 ## SEITE 3 – Warum nicht einfach ChatGPT?
+
+![Warum nicht einfach ChatGPT?](media/newspaper/articles/ki_muell/Artikel3-512.webp)
 
 ChatGPT kann Bilder analysieren, Fragen beantworten, Texte schreiben und vieles mehr.
 Unsere kleine Bilder-KI kann dagegen nur wenige Dinge unterscheiden.

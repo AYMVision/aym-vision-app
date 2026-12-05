@@ -47,7 +47,7 @@ const c01 = C('sp0e04c01', 0, 'Amic 1', 'Zwei Stühle zu wenig', [
   S('sp0e04c01_klassenchat_aufbau', [
     classChat('Klasse 7b'),
     divider('13:18 Uhr'),
-    img(ch.yasmin, B('sp0e04c01_01-512.webp'), '13:18'),
+    img(ch.yasmin, B('christmas_01-512.webp'), '13:18'),
     m(ch.dominik, 'Ich bin wieder der einzige der hilft. Wie immer.'),
     m(ch.chioma, 'Ausgerechnet du! 😂'),
     m(ch.carlos, 'Und die Girlande hängt schief.'),
@@ -212,7 +212,7 @@ const c02 = C('sp0e04c02', 1, 'Amic 2', 'Achtundneunzig Prozent Weihnachten', [
     m(ch.lisa, 'Was?', '15:15'),
     m(ch.lukas, 'Unsere KI erkennt Muster. Was wirklich zu Weihnachten gehört, kann sie nicht wissen.', '15:15'),
     m(ch.dominik, 'Ok, Herr Professor.', '15:15'),
-    img(ch.carlos, B('sp0e04c02_01-512.webp'), '15:16'),
+    img(ch.carlos, B('christmas_02-512.webp'), '15:16'),
   ]),
 
   S('sp0e04c02_klassenchat_feuerwehrauto', [
@@ -429,7 +429,7 @@ const c03 = C('sp0e04c03', 2, 'Amic 3', 'Ein geheimer Weihnachtswunsch', [
     m(ch.finn, 'aber nicht lachen', '21:50'),
     m(ch.mia, 'Versprochen.', '21:51'),
     m(ch.finn, 'ist ein weihnachtswunsch', '21:51'),
-    img(ch.finn, B('sp0e04c03_01-512.webp'), '21:51'),
+    img(ch.finn, B('christmas_03-512.webp'), '21:51'),
     m(ch.finn, 'ist bisschen kindisch oder', '21:51'),
     m(ch.mia, 'Überhaupt nicht.', '21:52'),
     m(ch.finn, 'ich weiß ja, dass es nicht klappt. aber wünschen darf man sichs ja', '21:52'),
