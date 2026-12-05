@@ -356,9 +356,11 @@ const unlockedEntries = useMemo(() => {
                 <span className={['inline-flex items-center rounded-full px-3 py-1 text-xs font-extrabold', style.chip].join(' ')}>
                   📖 {t('diaries.bookTag', { defaultValue: 'Tagebuch' })}
                 </span>
-                <span className="inline-flex items-center rounded-full px-3 py-1 text-xs font-semibold bg-white border border-black/5 text-slate-700">
-                  ✨ {t('diaries.bookTag2', { defaultValue: 'nur auf deinem Gerät – wir sehen es nicht' })}
-                </span>
+                {diaryId === 'diary_me' && (
+                  <span className="inline-flex items-center rounded-full px-3 py-1 text-xs font-semibold bg-white border border-black/5 text-slate-700">
+                    ✨ {t('diaries.bookTag2', { defaultValue: 'nur auf deinem Gerät – wir sehen es nicht' })}
+                  </span>
+                )}
               </div>
             </div>
           </div>
