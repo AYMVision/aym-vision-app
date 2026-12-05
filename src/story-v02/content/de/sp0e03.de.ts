@@ -575,6 +575,15 @@ const c05 = C('sp0e03c05', 4, 'Amic 5', 'Für deinen ist Platz', [
     m(ch.amy, '💡 Hier findet ihr Ideen für eure Gruppe. Sucht gemeinsam aus, was zu euch passt:\n\n– Jede Aufgabe ist freiwillig. Auch eine Zusage darf man ändern.\n– Wer aussetzt, kann beim nächsten Mal wieder mitmachen.\n– Ein Nein braucht keine Erklärung. Niemand wird überredet oder ausgelacht.\n– Aufgaben werden rechtzeitig angekündigt. Für Antworten bleibt genug Zeit.\n– Niemand muss ständig erreichbar sein. Chats dürfen [[gruppen-stummschalten]].\n– Training, Familienzeit, Schlaf und andere Verabredungen werden respektiert.\n– Aufgaben kosten nichts und brauchen keine besondere Ausrüstung.\n– Niemand wird in Gefahr gebracht, erschreckt oder bloßgestellt.\n– Niemand muss sich fotografieren lassen oder etwas Privates erzählen.\n– Bilder, Aufnahmen und persönliche Nachrichten anderer werden nur mit deren Einverständnis geteilt.\n– Punkte und erledigte Aufgaben bestimmen nicht, wer der bessere Freund ist.\n– Alle dürfen Ideen einbringen und Regeln infrage stellen.\n– Wenn sich jemand unwohl fühlt, wird die Aufgabe unterbrochen und gemeinsam verändert.\n– Bei Gefahr wird Hilfe geholt – auch wenn jemand aus Angst um Geheimhaltung bittet.'),
   ]),
 
+  S('sp0e03c05_artikel_chioma_freundschaft', [
+    bonusLink(
+      'chioma-news-freundschaft-auf-dem-pruefstand',
+      'Chioma: „Freundschaft auf dem Prüfstand"',
+      '/newspaper/chioma-news-freundschaft-auf-dem-pruefstand',
+      'Artikel lesen →',
+    ),
+  ]),
+
 ]);
 
 // ─────────────────────────────────────────────────────────────────────────────

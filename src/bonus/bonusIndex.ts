@@ -262,6 +262,18 @@ const OTHER_BONUS_ITEMS: BonusItem[] = [
     order: 3,
   },
 
+  // --- sp0e03c05: Chioma – Freundschaft auf dem Prüfstand ---
+  {
+    bonusId: 'chioma-news-freundschaft-auf-dem-pruefstand',
+    category: 'newspaper',
+    mediaType: 'text',
+    bodyKind: 'md',
+    bodySrc: 'media/newspaper/articles/chioma-news-freundschaft-auf-dem-pruefstand/article',
+    released: true,
+    unlockedBy: { type: 'chapter', id: 'sp0e03c05' },
+    order: 4,
+  },
+
   {
     bonusId: 'chioma-news-stimmen-im-netz',
     category: 'newspaper',
