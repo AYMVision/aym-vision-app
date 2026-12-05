@@ -274,6 +274,30 @@ const OTHER_BONUS_ITEMS: BonusItem[] = [
     order: 4,
   },
 
+  // --- sp0e04c01: Carlos – KI selbst trainieren ---
+  {
+    bonusId: 'carlos-ki-selbst-trainieren',
+    category: 'newspaper',
+    mediaType: 'text',
+    bodyKind: 'md',
+    bodySrc: 'media/newspaper/articles/carlos-ki-selbst-trainieren/article',
+    released: true,
+    unlockedBy: { type: 'chapter', id: 'sp0e04c01' },
+    order: 5,
+  },
+
+  // --- sp0e04c05: Carlos & Lukas – KI im Müll ---
+  {
+    bonusId: 'carlos-lukas-ki-im-muell',
+    category: 'newspaper',
+    mediaType: 'text',
+    bodyKind: 'md',
+    bodySrc: 'media/newspaper/articles/carlos-lukas-ki-im-muell/article',
+    released: true,
+    unlockedBy: { type: 'chapter', id: 'sp0e04c05' },
+    order: 6,
+  },
+
   {
     bonusId: 'chioma-news-stimmen-im-netz',
     category: 'newspaper',
