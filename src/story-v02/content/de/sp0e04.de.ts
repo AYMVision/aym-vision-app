@@ -46,7 +46,7 @@ const c01 = C('sp0e04c01', 0, 'Amic 1', 'Zwei Stühle zu wenig', [
 
   S('sp0e04c01_klassenchat_aufbau', [
     classChat('Klasse 7b'),
-    img(ch.yasmin, B('sp0e05c01_01-512.webp'), '13:18'),
+    sysImg(B('sp0e05c01_01-512.webp')),
     m(ch.dominik, 'Ich bin wieder der einzige der hilft. Wie immer.', '13:19'),
     m(ch.chioma, 'Ausgerechnet du! 😂', '13:19'),
     m(ch.carlos, 'Und die Girlande hängt schief.', '13:20'),
