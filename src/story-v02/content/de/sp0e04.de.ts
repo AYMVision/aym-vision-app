@@ -8,7 +8,7 @@ import {
   m, img, sysImg, typing, divider, bonusLink, amyTip,
   privateChat, classChat, amyChat,
   OR, AR, IT, AF, CH,
-  optSegs, opt,
+  optSegs,
   S, C,
 } from '../storyBuilder';
 
@@ -25,41 +25,39 @@ const c01 = C('sp0e04c01', 0, 'Amic 1', 'Zwei Stühle zu wenig', [
   S('sp0e04c01_klassenchat_stuehle', [
     classChat('Klasse 7b'),
     divider('Montag · 07:48 Uhr'),
-    m(ch.chioma, 'Es fehlen noch zwei.'),
-    m(ch.finn, 'zwei was?'),
-    m(ch.dominik, 'Gehirnzellen? Davon fehlen dir doch mehr. 😂'),
-    m(ch.chioma, '🤨 Es fehlen zwei Stühle. Frau Schubert meint, wir brauchen 40 für unsere Weihnachtsfeier. Wir haben nur 38.'),
-    m(ch.finn, 'dann müssen halt zwei stehen'),
-    m(ch.mia, 'Weihnachten im Stehen?'),
-    m(ch.chioma, 'Carlos und Dominik suchen grad im Keller. Kann jemand im Nebenraum nachsehen?'),
-    m(ch.carlos, 'Im Keller sind keine. Nur alles voller Spinnweben.'),
-    m(ch.lisa, 'Sind es wirklich nur 38? Habt ihr auch richtig gezählt?'),
-    m(ch.dominik, 'Nein, Lisa. Wir haben gewürfelt.'),
-    m(ch.lisa, 'Ich frag ja nur.'),
-    m(ch.finn, 'bei uns zuhause fehlen nie stühle'),
-    m(ch.finn, 'sind immer zu viele. kommt ja eh niemand mal zu besuch'),
-    m(ch.dominik, 'Ich wein gleich. 😭'),
-    m(ch.chioma, 'wieso eigentlich ausgerechnet 40?'),
-    m(ch.chioma, 'Naja, Frau Schubert rechnet damit, dass viele Schüler ihre Eltern oder Großeltern mitbringen.'),
-    m(ch.finn, 'verstehe'),
+    m(ch.chioma, 'Es fehlen noch zwei.', '07:48'),
+    m(ch.finn, 'zwei was?', '07:48'),
+    m(ch.dominik, 'Gehirnzellen? Davon fehlen dir doch mehr. 😂', '07:49'),
+    m(ch.chioma, '🤨 Es fehlen zwei Stühle. Frau Schubert meint, wir brauchen 40 für unsere Weihnachtsfeier. Wir haben nur 38.', '07:49'),
+    m(ch.finn, 'dann müssen halt zwei stehen', '07:50'),
+    m(ch.mia, 'Weihnachten im Stehen?', '07:50'),
+    m(ch.chioma, 'Carlos und Dominik suchen grad im Keller. Kann jemand im Nebenraum nachsehen?', '07:51'),
+    m(ch.carlos, 'Im Keller sind keine. Nur alles voller Spinnweben.', '07:52'),
+    m(ch.lisa, 'Sind es wirklich nur 38? Habt ihr auch richtig gezählt?', '07:53'),
+    m(ch.dominik, 'Nein, Lisa. Wir haben gewürfelt.', '07:53'),
+    m(ch.lisa, 'Ich frag ja nur.', '07:54'),
+    m(ch.finn, 'bei uns zuhause fehlen nie stühle', '07:55'),
+    m(ch.finn, 'sind immer zu viele. kommt ja eh niemand mal zu besuch', '07:55'),
+    m(ch.dominik, 'Ich wein gleich. 😭', '07:56'),
+    m(ch.chioma, 'wieso eigentlich ausgerechnet 40?', '07:57'),
+    m(ch.chioma, 'Naja, Frau Schubert rechnet damit, dass viele Schüler ihre Eltern oder Großeltern mitbringen.', '07:57'),
+    m(ch.finn, 'verstehe', '07:58'),
   ]),
 
   S('sp0e04c01_klassenchat_aufbau', [
     classChat('Klasse 7b'),
-    divider('13:18 Uhr'),
     img(ch.yasmin, B('christmas_01-512.webp'), '13:18'),
-    m(ch.dominik, 'Ich bin wieder der einzige der hilft. Wie immer.'),
-    m(ch.chioma, 'Ausgerechnet du! 😂'),
-    m(ch.carlos, 'Und die Girlande hängt schief.'),
-    m(ch.dominik, 'Das ist volle Absicht: Dynamik!'),
-    m(ch.lisa, 'Das Foto ist toll. Das kommt in den Schulfeed! 😍'),
-    m(ch.finn, 'bloß nicht!'),
-    m(ch.lisa, 'Ist ja gut. Dann poste ich es halt nicht.'),
+    m(ch.dominik, 'Ich bin wieder der einzige der hilft. Wie immer.', '13:19'),
+    m(ch.chioma, 'Ausgerechnet du! 😂', '13:19'),
+    m(ch.carlos, 'Und die Girlande hängt schief.', '13:20'),
+    m(ch.dominik, 'Das ist volle Absicht: Dynamik!', '13:20'),
+    m(ch.lisa, 'Das Foto ist toll. Das kommt in den Schulfeed! 😍', '13:21'),
+    m(ch.finn, 'bloß nicht!', '13:21'),
+    m(ch.lisa, 'Ist ja gut. Dann poste ich es halt nicht.', '13:22'),
   ]),
 
   S('sp0e04c01_privat_mia_finn_tom', [
     privateChat('Mia', 'Finn', 'Tom'),
-    divider('14:06 Uhr'),
     m(ch.mia, 'Skatepark nachher? Ich bin um halb vier da.', '14:06'),
     m(ch.tom, 'Bin dabei. Hab endlich neue Rollen.', '14:06'),
     m(ch.finn, 'weiß nicht', '14:06'),
@@ -74,7 +72,6 @@ const c01 = C('sp0e04c01', 0, 'Amic 1', 'Zwei Stühle zu wenig', [
 
   S('sp0e04c01_privat_mia_finn_1', [
     privateChat('Mia', 'Finn'),
-    divider('14:12 Uhr'),
     m(ch.mia, 'Bist du schlecht drauf wegen der Stühle heute Morgen?', '14:12'),
     m(ch.finn, 'vergiss es', '14:12'),
     m(ch.mia, 'Ok. Musst ja nichts erzählen.', '14:13'),
@@ -112,7 +109,6 @@ const c01 = C('sp0e04c01', 0, 'Amic 1', 'Zwei Stühle zu wenig', [
 
   S('sp0e04c01_klassenchat_planung', [
     classChat('Klasse 7b'),
-    divider('17:04 Uhr'),
     m(ch.chioma, 'Hat jetzt irgendwer die Einladungen fertig?', '17:04'),
     m(ch.chioma, 'Igor?', '17:04'),
     m(ch.igor, 'Ich kümmere mich doch um die Päckchen für die Winterhilfe!', '17:05'),
@@ -126,7 +122,6 @@ const c01 = C('sp0e04c01', 0, 'Amic 1', 'Zwei Stühle zu wenig', [
 
   S('sp0e04c01_klassenchat_chatgpt', [
     classChat('Klasse 7b'),
-    divider('17:24 Uhr'),
     m(ch.carlos, 'Ich hab grad mal mit Frau Schubert gesprochen. Sie sagt, mit ihr zusammen dürfen uns für Einladungen und Zeitplan Hilfe von ChatGPT holen.', '17:24'),
     m(ch.aylin, 'Super!', '17:25'),
     m(ch.chioma, 'Das könnte die Rettung sein. Aber… Kennst du dich denn damit aus? Ich befürchte, wenn es um Technik geht, ist die Schubert keine große Hilfe.', '17:25'),
@@ -178,7 +173,7 @@ const c01 = C('sp0e04c01', 0, 'Amic 1', 'Zwei Stühle zu wenig', [
 
   S('sp0e04c01_privat_carlos_user', [
     privateChat('Carlos', 'Du'),
-    m(ch.carlos, 'Hast du auch Lust, ein KI-Bildermodell auszuprobieren? Dann schau doch mal hier:'),
+    m(ch.carlos, 'Hast du auch Lust, ein KI-Bildermodell auszuprobieren? Dann schau doch mal hier:', '17:52'),
     bonusLink('carlos-ki-selbst-trainieren', 'KI selbst trainieren', '/newspaper/carlos-ki-selbst-trainieren', 'Artikel öffnen →'),
   ]),
 
@@ -233,7 +228,6 @@ const c02 = C('sp0e04c02', 1, 'Amic 2', 'Achtundneunzig Prozent Weihnachten', [
     m(ch.lisa, 'Ja! Grüne und goldene Weihnachtssachen.', '15:21'),
     m(ch.yasmin, 'Und rote Gegenstände, die nicht zu Weihnachten gehören.', '15:22'),
     m(ch.chioma, 'Von wegen weniger Arbeit. 😮‍💨', '15:22'),
-    divider('15:34 Uhr'),
     m(ch.carlos, 'Es hat geklappt, ein anderes Feuerwehrauto im Test bekommt jetzt nur noch 12 Prozent Weihnachten.', '15:34'),
     m(ch.lisa, 'Wir haben es geschafft!', '15:34'),
     m(ch.chioma, 'Für das Feuerwehr-Foto jedenfalls.', '15:35'),
@@ -261,7 +255,6 @@ const c02 = C('sp0e04c02', 1, 'Amic 2', 'Achtundneunzig Prozent Weihnachten', [
 
   S('sp0e04c02_privat_mia_finn_2', [
     privateChat('Mia', 'Finn'),
-    divider('15:46 Uhr'),
     m(ch.mia, 'Kommst du gleich zum Skatepark?', '15:46'),
     m(ch.finn, 'bin heute irgendwie müde', '15:46'),
     m(ch.mia, 'Schlecht geschlafen?', '15:47'),
@@ -296,7 +289,6 @@ const c02 = C('sp0e04c02', 1, 'Amic 2', 'Achtundneunzig Prozent Weihnachten', [
 
   S('sp0e04c02_klassenchat_chatgpt_vergleich', [
     classChat('Klasse 7b'),
-    divider('18:31 Uhr'),
     m(ch.carlos, 'Zu unserem Problem mit KI und Weihnachten.', '18:31'),
     m(ch.igor, 'Carlos und ich haben uns nochmal mit Frau Schubert zusammen gesetzt und zum Vergleich ChatGPT gefragt, was zu Weihnachten gehört.', '18:32'),
     m(ch.lisa, 'Und?', '18:32'),
@@ -366,12 +358,10 @@ const c03 = C('sp0e04c03', 2, 'Amic 3', 'Ein geheimer Weihnachtswunsch', [
     m(ch.markus, 'Warum nicht einfach unseren ganzen Klassenchat reinkopieren? Da steht alles.', '15:40'),
     m(ch.chioma, 'Auf keinen Fall! Da stehen auch private Sachen drinnen, das können wir nicht bringen.', '15:41'),
     m(ch.carlos, 'Keine Sorge. Wir geben nur die Aufgaben und Zeiten ein.', '15:41'),
-    divider('16:06 Uhr'),
     m(ch.carlos, 'Fertig!', '16:06'),
     m(ch.chioma, 'Jetzt schon?', '16:06'),
     m(ch.carlos, 'Weihnachtswald als Deko, Mitmachstand, zusätzliche Aktionen. Mengen für das Buffet. Weihnachts-Songs. Aufgaben sind auch schon verteilt.', '16:07'),
     m(ch.lisa, 'Klingt gut!', '16:07'),
-    divider('16:19 Uhr'),
     m(ch.carlos, 'Die KI hat auch Vorschläge für persönliche Weihnachtskarten gemacht.', '16:19'),
     m(ch.carlos, 'Hab euch die Datei per E-Mail geschickt.', '16:19'),
     m(ch.lukas, '😀 Für Chioma steht: „Bring auch im nächsten Jahr dein Leuchten in die Welt."', '16:20'),
@@ -420,7 +410,6 @@ const c03 = C('sp0e04c03', 2, 'Amic 3', 'Ein geheimer Weihnachtswunsch', [
 
   S('sp0e04c03_privat_mia_finn_wunsch', [
     privateChat('Mia', 'Finn'),
-    divider('21:48 Uhr'),
     m(ch.mia, 'Noch wach?', '21:48'),
     m(ch.finn, 'ich versuch die weihnachtskarte zu schreiben', '21:49'),
     m(ch.finn, 'gar nicht so leicht. hab schon vier versuche zerknüllt. vielleicht war ki doch keine so schlechte idee', '21:49'),
@@ -487,9 +476,7 @@ const c04 = C('sp0e04c04', 3, 'Amic 4', 'Auf die Plätze, fertig, Weihnachtsfeie
 
   S('sp0e04c04_klassenchat_feier', [
     classChat('Klasse 7b'),
-    divider('15:56 Uhr'),
     m(ch.chioma, 'Wir haben es geschafft! 😀', '15:56'),
-    divider('16:12 Uhr'),
     m(ch.igor, 'Die Päckchen für die Hilfsaktion wurden gerade abgeholt. Haben sich riesig gefreut! 🎉', '16:12'),
     m(ch.chioma, 'Kommt mal zum KI-Stand! Hier ist richtig was los! 🥳', '16:12'),
     m(ch.carlos, 'Eine Fünftklässlerin hat gerade einen roten Turnschuh getestet.', '16:13'),
@@ -521,7 +508,6 @@ const c04 = C('sp0e04c04', 3, 'Amic 4', 'Auf die Plätze, fertig, Weihnachtsfeie
 
   S('sp0e04c04_privat_mia_finn_feier', [
     privateChat('Mia', 'Finn'),
-    divider('16:13 Uhr'),
     m(ch.mia, 'Bin gerade mit Papa am Eingang. Wo bist du?', '16:13'),
     m(ch.finn, 'hinterm stand', '16:13'),
     m(ch.mia, 'Alles okay?', '16:14'),
@@ -539,7 +525,6 @@ const c04 = C('sp0e04c04', 3, 'Amic 4', 'Auf die Plätze, fertig, Weihnachtsfeie
 
   S('sp0e04c04_privat_mia_tom', [
     privateChat('Mia', 'Tom'),
-    divider('16:44 Uhr'),
     m(ch.mia, 'Hast du Finns Mutter gesehen? Sie wollte längst hier sein, mit…', '16:44'),
     m(ch.mia, 'Warte, ich glaube ich sehe sie schon.', '16:44'),
   ]),
@@ -550,7 +535,6 @@ const c04 = C('sp0e04c04', 3, 'Amic 4', 'Auf die Plätze, fertig, Weihnachtsfeie
 
   S('sp0e04c04_privat_mia_finn_gitarre', [
     privateChat('Mia', 'Finn'),
-    divider('16:46 Uhr'),
     m(ch.finn, 'jonas spielt richtig gut gitarre', '16:46'),
     m(ch.mia, 'Ich weiß. Ich sitze mit Papa hinten, ist schon richtig voll.', '16:47'),
     m(ch.finn, 'zwei stühle bleiben eh wieder leer', '16:47'),
@@ -565,8 +549,8 @@ const c04 = C('sp0e04c04', 3, 'Amic 4', 'Auf die Plätze, fertig, Weihnachtsfeie
 
   S('sp0e04c04_klassenchat_finn_geht', [
     classChat('Klasse 7b'),
-    m(ch.finn, 'ok leute, ich werd hier nicht mehr gebraucht, ich verdrück mich'),
-    m(ch.mia, 'Warte!'),
+    m(ch.finn, 'ok leute, ich werd hier nicht mehr gebraucht, ich verdrück mich', '16:48'),
+    m(ch.mia, 'Warte!', '16:48'),
   ]),
 
 ]);
@@ -579,7 +563,6 @@ const c05 = C('sp0e04c05', 4, 'Amic 5', 'Genau richtig', [
 
   S('sp0e04c05_klassenchat_finn_warte', [
     classChat('Klasse 7b'),
-    divider('16:48 Uhr'),
     m(ch.finn, 'worauf soll ich noch warten?', '16:48'),
     m(ch.mia, 'Em… Auf mich! Em, ich will meine Karte.', '16:49'),
     m(ch.finn, 'die liegt doch in der briefbox. ich will los', '16:49'),
@@ -600,7 +583,6 @@ const c05 = C('sp0e04c05', 4, 'Amic 5', 'Genau richtig', [
 
   S('sp0e04c05_privat_yasmin_lisa', [
     privateChat('Yasmin', 'Lisa'),
-    divider('16:52 Uhr'),
     m(ch.yasmin, 'OH MEIN GOTT 😭', '16:52'),
     m(ch.lisa, 'Hast du das gesehen??', '16:52'),
     m(ch.yasmin, 'Sooo süüüß ❤️', '16:53'),
@@ -618,7 +600,6 @@ const c05 = C('sp0e04c05', 4, 'Amic 5', 'Genau richtig', [
 
   S('sp0e04c05_privat_mia_finn_oma_opa', [
     privateChat('Mia', 'Finn'),
-    divider('17:36 Uhr'),
     m(ch.mia, 'Und? Wieder ansprechbar? 😄', '17:36'),
     m(ch.finn, 'ich fass es nicht', '17:37'),
     m(ch.finn, 'oma und opa sind echt hier', '17:37'),
@@ -639,7 +620,6 @@ const c05 = C('sp0e04c05', 4, 'Amic 5', 'Genau richtig', [
 
   S('sp0e04c05_privat_mia_finn_plaetzchen', [
     privateChat('Mia', 'Finn'),
-    divider('19:09 Uhr'),
     m(ch.finn, 'mein opa fragt, wer das mädchen mit der mütze ist und ob du morgen zu tee und keksen vorbei kommst', '19:09'),
     m(ch.finn, 'oma hat die besten plätzchen der welt mitgebracht', '19:09'),
     m(ch.mia, 'Klar, gerne. 😊', '19:10'),
