@@ -44,7 +44,7 @@ const c01 = C('sp0e03c01', 0, 'Amic 1', 'Der fünfte Stern', [
     classChat('Klasse 7b'),
     m(ch.lisa, '[[freundschaftsquiz]]: Wie gut kennst du mich?', '15:30'),
     img(ch.lisa, B('sp0e03c01_02-512.webp'), '15:30'),
-    m(ch.yasmin, '9 von 10', '15:35', { reactions: [] }),
+    m(ch.yasmin, '9 von 10 🎉', '15:35', { reactions: [] }),
     m(ch.dominik, 'Lisas Fanclub kennt natürlich alles.', '15:36'),
     m(ch.markus, 'Autogramm schon abgeholt?', '15:36'),
     m(ch.yasmin, '@Markus: Damit, wie man jemandem in den A.... kriecht, kennst du dich doch am besten aus.', '15:37'),
@@ -61,7 +61,9 @@ const c01 = C('sp0e03c01', 0, 'Amic 1', 'Der fünfte Stern', [
   }),
 
   S('sp0e03c01_privat_yasmin_user_erklärung', [
-    m(ch.yasmin, 'Bei uns schickt die gerade jeder rum. Heute hat Lisa eine verschickt, dafür musste sie zuerst Fragen über sich beantworten. Das Quiz hat sie dann an mich und andere Freunde geschickt. Wir bekommen einen Punkt für jede Antwort, die mit der von Lisa übereinstimmt. Klingt ja erstmal ganz süß. Aber ganz ehrlich? Ich hab immer einen riesigen Stress, ob die anderen mehr Punkte haben als ich. Oder ich Fragen falsch beantworte. Dann fühle ich mich wie eine schlechtere Freundin. Ist das dumm?'),
+    m(ch.yasmin, 'Bei uns schickt die gerade jeder rum. Heute hat Lisa eine verschickt, dafür musste sie zuerst Fragen über sich beantworten. Das Quiz hat sie dann an mich und andere Freunde geschickt. Wir bekommen einen Punkt für jede Antwort, die mit der von Lisa übereinstimmt. Klingt ja erstmal ganz süß. Aber ganz ehrlich?'),
+        m(ch.yasmin, 'Ich hab immer einen riesigen Stress, ob die anderen mehr Punkte haben als ich. Oder ich Fragen falsch beantworte.'),
+            m(ch.yasmin, 'Dann fühle ich mich wie eine schlechtere Freundin. Ist das dumm?'),
   ]),
 
   inp('sp0e03c01_input_quiz2', 'stories:sp0e03.c01.input.quiz2', {
@@ -161,10 +163,6 @@ const c01 = C('sp0e03c01', 0, 'Amic 1', 'Der fünfte Stern', [
   ),
 
   AR('sp0e03c01_ar_freundschaft', 'sp0e03c01_or_freundschaft'),
-
-  S('sp0e03c01_amy_tipp_quiz', [
-    m(ch.amy, '💡 Über ein Quiz könnt ihr gemeinsam lachen. Die Punkte zeigen einfach, welche Antworten übereinstimmen. Sie sind keine Noten für eure Freundschaft.'),
-  ]),
 
 ]);
 
