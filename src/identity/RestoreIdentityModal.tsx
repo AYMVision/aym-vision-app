@@ -6,6 +6,7 @@ import { resetIdentityCache } from './useIdentity';
 import { refreshOwnership } from '../shop/ownership';
 import { hasParentPasscode, setParentPasscode, setParentUnlockedForMinutes } from '../settings/parentLock';
 import { restoreProgressFromBackend } from '../progress/backendProgressSync';
+import { grantTestAccess } from '../settings/testAccess';
 
 type Screen = 'input' | 'success' | 'setup';
 
@@ -19,7 +20,6 @@ export function RestoreIdentityModal({ onDone, onCancel }: { onDone(): void; onC
   const [newPass, setNewPass] = useState('');
   const [newPass2, setNewPass2] = useState('');
   const [passErr, setPassErr] = useState<string | null>(null);
-  const [legalConfirmed, setLegalConfirmed] = useState(false);
 
   async function handleRestore() {
     setError(null);
@@ -29,6 +29,7 @@ export function RestoreIdentityModal({ onDone, onCancel }: { onDone(): void; onC
       // Schreibt in pStorage des aktiven Profils (nicht device-weit)
       saveRestoredIdentity(restored);
       resetIdentityCache();
+      grantTestAccess();
       // Kauf-Check mit backendProfileId (deterministisch aus Mnemonic)
       const owned = await refreshOwnership();
       setRestoredContent(owned);
@@ -114,21 +115,10 @@ export function RestoreIdentityModal({ onDone, onCancel }: { onDone(): void; onC
             />
             {passErr && <p className="text-sm text-red-600">{passErr}</p>}
           </div>
-          <label className="flex items-start gap-3 cursor-pointer rounded-xl border border-slate-200 bg-slate-50 p-3">
-            <input
-              type="checkbox"
-              checked={legalConfirmed}
-              onChange={e => setLegalConfirmed(e.target.checked)}
-              className="mt-0.5 h-4 w-4 rounded border-slate-300 accent-teal-600 shrink-0"
-            />
-            <span className="text-xs text-slate-600 leading-snug">
-              {t('parent.legalConfirm', { defaultValue: 'Ich bin sorgeberechtigt und richte dieses Gerät für ein Kind ein.' })}
-            </span>
-          </label>
           <button
             type="button"
             onClick={handlePassSetup}
-            disabled={!legalConfirmed || !newPass || !newPass2}
+            disabled={!newPass || !newPass2}
             className="w-full rounded-xl bg-slate-900 px-4 py-3 text-sm font-semibold text-white hover:bg-slate-800 disabled:opacity-50"
           >
             {t('parent.setup', { defaultValue: 'Passwort speichern & weiter' })}

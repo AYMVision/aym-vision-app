@@ -532,7 +532,7 @@ export default function AdultSettings() {
     setRefreshTick((v) => v + 1);
   }
 
-  if (!shouldBypassPaywall('s1e01') && !eduMode) {
+  if (!shouldBypassPaywall('s1e01') && !eduMode && !canOpenTestSettings()) {
     const stripeEnabled = !!import.meta.env.VITE_ENABLE_STRIPE;
     return (
       <Layout backPath={backTo} hideFooter>

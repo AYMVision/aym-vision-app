@@ -23,8 +23,6 @@ import ModalShell from './components/ModalShell';
 import LandscapeOverlay from './components/LandscapeOverlay';
 import PwaUpdateBanner from './components/PwaUpdateBanner';
 import { clearAmicBadge } from './notifications/reminderService';
-import { grantTestAccess } from './settings/testAccess';
-
 // Eager — always needed immediately
 import Welcome from './pages/Welcome.tsx';
 import NotFound from './pages/NotFound.tsx';
@@ -325,20 +323,6 @@ function App() {
 
   // Badge beim App-Öffnen löschen
   useEffect(() => { clearAmicBadge() }, [])
-
-  // Admin-Zugang via URL-Parameter ?admin=KEY
-  useEffect(() => {
-    const key = import.meta.env.VITE_ADMIN_KEY as string | undefined;
-    if (!key) return;
-    const params = new URLSearchParams(window.location.search);
-    if (params.get('admin') === key) {
-      grantTestAccess();
-      // Parameter aus der URL entfernen ohne Reload
-      const url = new URL(window.location.href);
-      url.searchParams.delete('admin');
-      window.history.replaceState({}, '', url.toString());
-    }
-  }, [])
 
   useEffect(() => {
     updateSWRef.current = registerSW({

@@ -1027,7 +1027,7 @@ function isUnlockedByChain(
       )}
 
       {canOpenTestSettings() && (
-        <div className="fixed bottom-20 right-4 z-40">
+        <div className="fixed bottom-24 right-4 z-40">
           <Link
             to="/voucher-admin"
             className="flex items-center gap-1.5 rounded-full bg-slate-800/80 px-3 py-1.5 text-xs font-semibold text-white backdrop-blur hover:bg-slate-700 transition-colors shadow-lg"
