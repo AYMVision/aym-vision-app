@@ -24,7 +24,17 @@ function LexikonTermCard({ entry, onClick }: { entry: LexikonEntry; onClick: () 
   );
 }
 
-function LexikonTermModal({ entry, onClose }: { entry: LexikonEntry; onClose: () => void }) {
+function LexikonTermModal({
+  entry,
+  onClose,
+  allEntries = [],
+  onNavigate,
+}: {
+  entry: LexikonEntry;
+  onClose: () => void;
+  allEntries?: LexikonEntry[];
+  onNavigate?: (id: string) => void;
+}) {
   const { t } = useTranslation('lexikon');
   const touchStartY = React.useRef<number | null>(null);
 
@@ -87,6 +97,33 @@ function LexikonTermModal({ entry, onClose }: { entry: LexikonEntry; onClose: ()
               <p className="text-sm text-amber-900 leading-snug">{entry.didYouKnow}</p>
             </div>
           )}
+
+          {/* Related entries */}
+          {entry.relatedIds && entry.relatedIds.length > 0 && onNavigate && (() => {
+            const related = entry.relatedIds!
+              .map(id => allEntries.find(e => e.id === id))
+              .filter(Boolean) as LexikonEntry[];
+            if (related.length === 0) return null;
+            return (
+              <div className="mt-4">
+                <p className="text-xs font-semibold uppercase tracking-widest text-slate-400 mb-2">
+                  {t('modal.related', { defaultValue: 'Mehr dazu' })}
+                </p>
+                <div className="flex flex-wrap gap-2">
+                  {related.map(r => (
+                    <button
+                      key={r.id}
+                      type="button"
+                      onClick={() => onNavigate(r.id)}
+                      className="inline-flex items-center gap-1.5 rounded-full border border-teal-200 bg-teal-50 px-3 py-1.5 text-sm font-semibold text-teal-700 hover:bg-teal-100 transition-colors"
+                    >
+                      📖 {r.title} →
+                    </button>
+                  ))}
+                </div>
+              </div>
+            );
+          })()}
         </div>
       </div>
     </div>
@@ -152,7 +189,12 @@ export default function Lexikon() {
       </div>
 
       {openEntry && (
-        <LexikonTermModal entry={openEntry} onClose={() => setOpenEntry(null)} />
+        <LexikonTermModal
+          entry={openEntry}
+          onClose={() => setOpenEntry(null)}
+          allEntries={entries}
+          onNavigate={(id) => setOpenEntry(entries.find(e => e.id === id) ?? null)}
+        />
       )}
     </Layout>
   );

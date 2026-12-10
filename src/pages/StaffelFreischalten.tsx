@@ -1,13 +1,16 @@
 // src/pages/StaffelFreischalten.tsx
-// Auswahl-Screen: Staffel-Code einlösen ODER Staffel kaufen.
+// Auswahl-Screen: Staffel-Code einlösen ODER Staffel kaufen ODER Kauf wiederherstellen.
 // Wird vom Paywall-Button in StoryV02 aufgerufen.
 
+import { useState } from 'react';
 import { useNavigate, Link } from 'react-router-dom';
+import { RestoreIdentityModal } from '../identity/RestoreIdentityModal';
 
 const stripeEnabled = !!import.meta.env.VITE_ENABLE_STRIPE;
 
 export default function StaffelFreischalten() {
   const navigate = useNavigate();
+  const [showRestore, setShowRestore] = useState(false);
 
   return (
     <div className="min-h-screen bg-gradient-to-br from-teal-50 via-white to-white flex flex-col items-center justify-start px-4 py-10">
@@ -59,6 +62,18 @@ export default function StaffelFreischalten() {
           <p className="text-xs text-slate-400 text-center leading-relaxed">
             ✓ 5 Episoden · 49 Spieltage à ca. 5 Min. · Einmalkauf — kein Abo
           </p>
+
+          <button
+            type="button"
+            onClick={() => setShowRestore(true)}
+            className="flex items-center justify-between w-full rounded-2xl border border-slate-200 bg-white px-5 py-4 text-slate-600 font-semibold hover:bg-slate-50 transition-colors"
+          >
+            <span>🔑 Bereits gekauft? Wiederherstellen</span>
+            <span>→</span>
+          </button>
+          <p className="text-xs text-slate-400 text-center leading-relaxed">
+            Gerät gewechselt oder App neu installiert? Mit den 24 Sicherheitswörtern Kauf wiederherstellen.
+          </p>
         </div>
 
         <button
@@ -70,6 +85,13 @@ export default function StaffelFreischalten() {
         </button>
 
       </div>
+
+      {showRestore && (
+        <RestoreIdentityModal
+          onDone={() => { setShowRestore(false); navigate(-1); }}
+          onCancel={() => setShowRestore(false)}
+        />
+      )}
     </div>
   );
 }

@@ -13,4 +13,6 @@ export interface LexikonEntry {
   didYouKnow?: string;
   /** chapterId after which this entry becomes visible, e.g. 's1e03c03' */
   firstAppearance?: string;
+  /** IDs of related lexikon entries shown as chips at the bottom of the detail view */
+  relatedIds?: string[];
 }
