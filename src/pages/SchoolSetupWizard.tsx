@@ -10,6 +10,7 @@ import { saveSettings, loadSettings } from '../settings/appSettings';
 import { setConsent } from '../analytics/consent';
 import { aymFetch } from '../identity/handshake';
 import { parseVoucherInput } from '../shop/qrScanner';
+import { isIndividualSchoolCodes } from '../settings/schoolVoucherMode';
 
 type Step = 'legal' | 'code' | 'access' | 'done';
 
@@ -36,7 +37,11 @@ function activateEducationMode() {
 
 function getStartStep(): Step {
   if (!isParentSetupDone()) return 'legal';
-  if (!loadSettings().schoolVoucherId) return 'access';
+  if (isIndividualSchoolCodes()) {
+    if (!loadSettings().educationMode) return 'access';
+  } else if (!loadSettings().schoolVoucherId) {
+    return 'access';
+  }
   if (!hasParentPasscode()) return 'code';
   return 'done';
 }
@@ -223,6 +228,38 @@ export default function SchoolSetupWizard() {
   }
 
   // ── Zugang ─────────────────────────────────────────────────────────────────
+  // Einzel-Codes: kein Sammel-Code nötig — jedes Kind scannt beim Anlegen
+  // seines Profils eine eigene QR-Karte.
+  if (step === 'access' && isIndividualSchoolCodes()) {
+    return (
+      <div className="min-h-screen bg-gradient-to-br from-teal-50 via-white to-white flex flex-col items-center justify-start px-4 py-10">
+        <div className="w-full max-w-md space-y-5">
+          <CloseButton onClose={close} />
+          <div className="text-center">
+            <div className="text-4xl mb-2">🎟️</div>
+            <h1 className="text-2xl font-extrabold text-slate-900">Schulmodus aktivieren</h1>
+          </div>
+          <div className="rounded-2xl border border-teal-200 bg-teal-50 p-4 space-y-2 text-sm text-teal-900 leading-relaxed">
+            <p>
+              <strong>Jedes Kind bekommt eine eigene Code-Karte</strong> mit QR-Code.
+            </p>
+            <p>
+              Beim Anlegen eines Kinderprofils wird die Karte gescannt (oder der Code abgetippt).
+              Damit ist das Profil freigeschaltet. Jede Karte funktioniert nur einmal.
+            </p>
+          </div>
+          <button
+            type="button"
+            onClick={() => { activateEducationMode(); setStep('code'); }}
+            className="w-full py-3 rounded-2xl bg-teal-600 text-white font-extrabold text-sm hover:bg-teal-700 transition-colors"
+          >
+            Schulmodus aktivieren →
+          </button>
+        </div>
+      </div>
+    );
+  }
+
   if (step === 'access') {
     if (voucherSuccess) {
       return (

@@ -5,6 +5,59 @@ import { aymFetch } from '../identity/handshake';
 import { isParentUnlocked, hasParentPasscode, verifyParentPasscode, setParentPasscode, setParentUnlockedForMinutes } from '../settings/parentLock';
 import { canOpenTestSettings } from '../settings/testAccess';
 import { getAdminVerified } from '../settings/adminCheck';
+import { isIndividualSchoolCodes } from '../settings/schoolVoucherMode';
+import QRCode from 'qrcode';
+
+function escapeHtml(s: string): string {
+  return s.replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]!));
+}
+
+// Öffnet eine Druckseite mit einer QR-Karte pro Code (zum Ausschneiden).
+async function printQrCards(codes: { id: string }[], note: string): Promise<string | null> {
+  const win = window.open('', '_blank');
+  if (!win) return 'Das Druckfenster wurde blockiert. Bitte Pop-ups für diese Seite erlauben.';
+  win.document.write('<p style="font-family:sans-serif">QR-Karten werden erstellt…</p>');
+  try {
+    const qrs = await Promise.all(
+      codes.map((c) => QRCode.toDataURL(c.id, { width: 360, margin: 1, errorCorrectionLevel: 'M' })),
+    );
+    const title = note.trim() ? escapeHtml(note.trim()) : '';
+    const cards = codes.map((c, i) => `
+      <div class="card">
+        <div class="brand">Amy Surfwing</div>
+        <div class="sub">Dein Zugangscode</div>
+        <img src="${qrs[i]}" alt="QR-Code" />
+        <div class="code">${escapeHtml(c.id)}</div>
+        ${title ? `<div class="note">${title}</div>` : ''}
+        <div class="name">Name: ______________________</div>
+      </div>`).join('');
+    win.document.open();
+    win.document.write(`<!doctype html><html lang="de"><head><meta charset="utf-8">
+      <title>Code-Karten${title ? ' – ' + title : ''}</title>
+      <style>
+        * { box-sizing: border-box; }
+        body { font-family: system-ui, -apple-system, "Segoe UI", Roboto, sans-serif; margin: 12mm; color: #0f172a; }
+        .hint { font-size: 13px; color: #475569; margin-bottom: 10mm; }
+        .grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 6mm; }
+        .card { border: 1px dashed #94a3b8; border-radius: 4mm; padding: 5mm; text-align: center; break-inside: avoid; page-break-inside: avoid; }
+        .brand { font-weight: 800; font-size: 15px; }
+        .sub { font-size: 11px; color: #475569; margin-bottom: 2mm; }
+        img { width: 38mm; height: 38mm; image-rendering: pixelated; }
+        .code { font-family: ui-monospace, Menlo, monospace; font-size: 8.5px; word-break: break-all; margin-top: 1mm; }
+        .note { font-size: 10px; color: #475569; margin-top: 1.5mm; }
+        .name { font-size: 11px; margin-top: 3mm; text-align: left; }
+        @media print { .hint { display: none; } body { margin: 8mm; } }
+      </style></head><body>
+      <div class="hint">${codes.length} Karten. Drucken mit <strong>Strg/Cmd + P</strong>, dann entlang der gestrichelten Linien ausschneiden. Jede Karte gilt für genau ein Kind.</div>
+      <div class="grid">${cards}</div>
+      </body></html>`);
+    win.document.close();
+    return null;
+  } catch {
+    win.close();
+    return 'QR-Karten konnten nicht erstellt werden.';
+  }
+}
 
 const CONTENT_OPTIONS = [
   { id: 's1', label: 'Staffel 1 (s1) — Einzelkauf, alle 5 Episoden' },
@@ -75,7 +128,8 @@ export default function VoucherAdmin() {
     setVouchers([]);
     setBusy(true);
     try {
-      const body = JSON.stringify({ contentId, count, note: note.trim() || null, ...(maxUses > 1 ? { maxUses } : {}) });
+      const effectiveMaxUses = isIndividualSchoolCodes() ? 1 : maxUses;
+      const body = JSON.stringify({ contentId, count, note: note.trim() || null, ...(effectiveMaxUses > 1 ? { maxUses: effectiveMaxUses } : {}) });
       const res = await aymFetch('/api/v1/extension/aym-vision/voucher/create', {
         method: 'POST',
         body,
@@ -228,19 +282,26 @@ export default function VoucherAdmin() {
             />
           </div>
 
-          <div>
-            <label className="block text-xs font-semibold text-slate-500 mb-1">
-              Sammelkontingent <span className="font-normal text-slate-400">(Einlösungen pro Code — 1 = Einzelcode)</span>
-            </label>
-            <input
-              type="number"
-              min={1}
-              max={500}
-              value={maxUses}
-              onChange={(e) => setMaxUses(Math.max(1, Math.min(500, Number(e.target.value))))}
-              className="w-full rounded-xl border border-slate-300 px-4 py-3 text-sm outline-none focus:border-sky-400 focus:ring-2 focus:ring-sky-100"
-            />
-          </div>
+          {isIndividualSchoolCodes() ? (
+            <div className="rounded-xl border border-amber-100 bg-amber-50 px-3 py-2 text-xs text-amber-800 leading-relaxed">
+              <strong>Schulen: ein Code pro Kind.</strong> Anzahl = Zahl der Kinder plus 2–3 Reserve.
+              Danach „Als QR-Karten drucken“ und die Karten der Lehrkraft geben.
+            </div>
+          ) : (
+            <div>
+              <label className="block text-xs font-semibold text-slate-500 mb-1">
+                Sammelkontingent <span className="font-normal text-slate-400">(Einlösungen pro Code — 1 = Einzelcode)</span>
+              </label>
+              <input
+                type="number"
+                min={1}
+                max={500}
+                value={maxUses}
+                onChange={(e) => setMaxUses(Math.max(1, Math.min(500, Number(e.target.value))))}
+                className="w-full rounded-xl border border-slate-300 px-4 py-3 text-sm outline-none focus:border-sky-400 focus:ring-2 focus:ring-sky-100"
+              />
+            </div>
+          )}
 
           <div>
             <label className="block text-xs font-semibold text-slate-500 mb-1">
@@ -282,13 +343,25 @@ export default function VoucherAdmin() {
                   <p className="text-xs text-slate-400 italic mt-0.5">{vouchers[0].note}</p>
                 )}
               </div>
-              <button
-                type="button"
-                onClick={copyAll}
-                className="text-xs font-semibold text-teal-700 hover:text-teal-900"
-              >
-                {copied === 'all' ? 'Kopiert ✓' : 'Alle kopieren'}
-              </button>
+              <div className="flex items-center gap-3">
+                <button
+                  type="button"
+                  onClick={async () => {
+                    const err = await printQrCards(vouchers, vouchers[0]?.note ?? note);
+                    if (err) setError(err);
+                  }}
+                  className="text-xs font-semibold text-teal-700 hover:text-teal-900"
+                >
+                  🖨️ Als QR-Karten drucken
+                </button>
+                <button
+                  type="button"
+                  onClick={copyAll}
+                  className="text-xs font-semibold text-teal-700 hover:text-teal-900"
+                >
+                  {copied === 'all' ? 'Kopiert ✓' : 'Alle kopieren'}
+                </button>
+              </div>
             </div>
 
             <div className="divide-y divide-slate-100">
@@ -338,11 +411,11 @@ export default function VoucherAdmin() {
                   <p className="text-xs text-slate-400">Keine aktiven Codes.</p>
                 ) : (
                   <div className="divide-y divide-slate-100 rounded-xl border border-slate-100 overflow-hidden">
-                    <div className="grid grid-cols-[1fr_1fr_auto_auto_auto_auto] gap-3 px-3 py-1.5 bg-slate-50 text-xs font-semibold text-slate-500">
-                      <span>UUID</span><span>Wofür</span><span>Lizenzen</span><span>Staffel</span><span>Erstellt</span><span />
+                    <div className="grid grid-cols-[1fr_1fr_auto_auto_auto_auto_auto] gap-3 px-3 py-1.5 bg-slate-50 text-xs font-semibold text-slate-500">
+                      <span>UUID</span><span>Wofür</span><span>Lizenzen</span><span>Staffel</span><span>Erstellt</span><span /><span />
                     </div>
                     {activeVouchers.map((v) => (
-                      <div key={v.id} className="grid grid-cols-[1fr_1fr_auto_auto_auto_auto] gap-3 px-3 py-2 items-center">
+                      <div key={v.id} className="grid grid-cols-[1fr_1fr_auto_auto_auto_auto_auto] gap-3 px-3 py-2 items-center">
                         <span className="font-mono text-xs text-slate-700 break-all">{v.id}</span>
                         <span className="text-xs text-slate-500 italic">{v.note || '—'}</span>
                         <span className="text-xs font-mono text-teal-700 whitespace-nowrap">
@@ -356,6 +429,17 @@ export default function VoucherAdmin() {
                           className="shrink-0 text-xs font-semibold text-teal-600 hover:text-teal-800"
                         >
                           {copied === v.id ? '✓' : 'Kopieren'}
+                        </button>
+                        <button
+                          type="button"
+                          title="Als QR-Karte drucken"
+                          onClick={async () => {
+                            const err = await printQrCards([v], v.note ?? '');
+                            if (err) setListError(err);
+                          }}
+                          className="shrink-0 text-xs font-semibold text-teal-600 hover:text-teal-800"
+                        >
+                          🖨️
                         </button>
                       </div>
                     ))}
