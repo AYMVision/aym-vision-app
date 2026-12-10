@@ -3,10 +3,9 @@ import { useMemo, useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import {
   hasParentPasscode,
-  isParentUnlocked,
+  lockParentNow,
   resetParentPasscode,
   setParentPasscode,
-  setParentUnlockedForMinutes,
   verifyParentPasscode,
 } from '../settings/parentLock';
 import { loadIdentity } from '../identity/storage';
@@ -66,12 +65,8 @@ export default function ParentGateDialog({ open, onClose, onUnlocked }: Props) {
     setErr(null);
     setBusy(true);
     try {
-      if (isParentUnlocked()) {
-        onUnlocked();
-        close();
-        return;
-      }
-
+      // Streng: Das Passwort wird immer abgefragt. Es gibt keine offene
+      // Zeitspanne mehr, in der z. B. ein Kind ohne Passwort weiterkommt.
       if (!hasPass || recoveryVerified) {
         if (pass !== pass2) {
           setErr(t('parent.errorMismatch'));
@@ -82,7 +77,8 @@ export default function ParentGateDialog({ open, onClose, onUnlocked }: Props) {
           setErr(t('parent.errorTooShort'));
           return;
         }
-        setParentUnlockedForMinutes(10);
+        // Freigabe nur für genau diesen Vorgang (onUnlocked), danach gesperrt
+        lockParentNow();
         onUnlocked();
         close();
         return;
@@ -94,7 +90,7 @@ export default function ParentGateDialog({ open, onClose, onUnlocked }: Props) {
         setErr(t('parent.errorWrong'));
         return;
       }
-      setParentUnlockedForMinutes(10);
+      lockParentNow();
       onUnlocked();
       close();
     } finally {

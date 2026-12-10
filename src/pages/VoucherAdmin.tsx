@@ -68,7 +68,7 @@ export default function VoucherAdmin() {
           return;
         }
         setParentPasscode(passcode);
-        setParentUnlockedForMinutes(60);
+        setParentUnlockedForMinutes(10);
         forceRender((v) => v + 1);
       } else {
         const ok = verifyParentPasscode(passcode);
@@ -76,7 +76,7 @@ export default function VoucherAdmin() {
           setPasscodeError('Falscher Passcode.');
           return;
         }
-        setParentUnlockedForMinutes(60);
+        setParentUnlockedForMinutes(10);
         forceRender((v) => v + 1);
       }
       setPasscode('');

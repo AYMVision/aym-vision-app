@@ -1,7 +1,8 @@
 import './polyfills';
 import { createContext, lazy, Suspense, useEffect, useRef, useState } from 'react';
 import { QueryClient, QueryClientProvider } from '@tanstack/react-query';
-import { HashRouter as Router, Routes, Route, useLocation, useParams } from 'react-router-dom';
+import { HashRouter as Router, Routes, Route, useLocation, useParams, useNavigate } from 'react-router-dom';
+import { lockParentNow, isParentUnlocked } from './settings/parentLock';
 import type { Location } from 'react-router-dom';
 
 // Exposes whether a modal overlay is currently open (backgroundLocation is set).
@@ -9,7 +10,9 @@ import type { Location } from 'react-router-dom';
 export const BackgroundLocationContext = createContext<Location | null | undefined>(undefined);
 
 import { registerSW } from 'virtual:pwa-register';
-import { ProfileProvider } from './profile/useProfile';
+import { ProfileProvider, useProfile } from './profile/useProfile';
+import { ProfileGateScreen } from './profile/ProfileGate';
+import { needsProfileGate, isExempt } from './profile/profileGateRules';
 import { initSoundPlayer } from './common/soundPlayer';
 import { needsMigration, migrateToMultiProfile } from './profile/profileIndex';
 import { initIdentity } from './identity/useIdentity';
@@ -185,6 +188,52 @@ function AppRoutes() {
     _paq.push(['trackPageView']);
   }, [location.pathname]);
 
+  // Verwaltungspasswort streng: Freigabe gilt nur auf der Seite, auf der das
+  // Passwort eingegeben wurde. Bei jedem Seitenwechsel wird sofort gesperrt —
+  // noch vor dem Rendern der neuen Seite, damit sie nie offen angezeigt wird.
+  const lastPathRef = useRef(location.pathname);
+  if (lastPathRef.current !== location.pathname) {
+    lastPathRef.current = location.pathname;
+    lockParentNow();
+  }
+
+  // Nach 5 Minuten ohne Aktivität: Verwaltung sperren und zur Startseite
+  const navigate = useNavigate();
+  useEffect(() => {
+    const ADMIN_IDLE_MS = 5 * 60 * 1000;
+    let timer: ReturnType<typeof setTimeout> | null = null;
+    const onIdle = () => {
+      if (!isParentUnlocked()) return;
+      lockParentNow();
+      navigate('/');
+    };
+    const reset = () => {
+      if (timer) clearTimeout(timer);
+      timer = setTimeout(onIdle, ADMIN_IDLE_MS);
+    };
+    const events = ['touchstart', 'scroll', 'click', 'keydown', 'mousemove'] as const;
+    reset();
+    events.forEach((e) => window.addEventListener(e, reset, { passive: true }));
+    return () => {
+      if (timer) clearTimeout(timer);
+      events.forEach((e) => window.removeEventListener(e, reset));
+    };
+  }, [navigate]);
+
+  // App-weite Profilsperre: ohne angemeldetes Profil (bei mehreren Profilen
+  // oder PIN) nur die Profilauswahl zeigen. Wird erst durch eine abgeschlossene
+  // Auswahl aufgehoben (nicht schon, wenn beim Anlegen kurz ein Profil aktiv ist).
+  const { activeProfileId } = useProfile();
+  const [gated, setGated] = useState(() => needsProfileGate(location.pathname));
+  useEffect(() => {
+    if (needsProfileGate(location.pathname)) setGated(true);
+    else if (isExempt(location.pathname)) setGated(false);
+  }, [location.pathname, activeProfileId]);
+
+  if (gated) {
+    return <ProfileGateScreen onUnlocked={() => setGated(false)} />;
+  }
+
   return (
     <BackgroundLocationContext.Provider value={backgroundLocation ?? null}>
     <Suspense fallback={null}>
@@ -316,6 +365,10 @@ if (needsMigration()) {
 
 // Keypair erzeugen oder laden — fire-and-forget, kein Render-Block.
 initIdentity();
+
+// Beim App-Start ist die Verwaltung immer gesperrt (keine Freigabe aus einer
+// früheren Sitzung übernehmen).
+lockParentNow();
 
 function App() {
   const updateSWRef = useRef<((reloadPage?: boolean) => Promise<void>) | null>(null);

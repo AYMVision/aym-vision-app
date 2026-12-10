@@ -15,6 +15,7 @@ import { redeemForActiveProfile, redeemOutcomeMessage } from '../shop/redeemForA
 import VoucherCodeEntry from '../shop/VoucherCodeEntry';
 import { getActiveProfileId } from '../profile/profileStorage';
 import { updateProfileMeta, setProfilePin } from '../profile/profileIndex';
+import ParentGateDialog from '../components/ParentGateDialog';
 
 type Step = 'legal' | 'code' | 'access' | 'done';
 
@@ -82,6 +83,9 @@ export default function SchoolSetupWizard() {
   const [firstSkipped, setFirstSkipped] = useState(false);
   // Nur direkt nach dem Einlösen des Einrichtungs-Codes das erste Profil benennen
   const [setupCodeRedeemed, setSetupCodeRedeemed] = useState(false);
+  // "Fertig"-Bildschirm auf einem schon eingerichteten Gerät nur nach
+  // Verwaltungspasswort zeigen (oder direkt nach dem Festlegen in dieser Sitzung)
+  const [doneUnlocked, setDoneUnlocked] = useState(false);
 
   const close = () => navigate(-1);
 
@@ -96,6 +100,7 @@ export default function SchoolSetupWizard() {
       }
       activateEducationMode();
       setSetupCodeRedeemed(true);
+      setDoneUnlocked(true);
       setStep(hasParentPasscode() ? 'done' : 'code');
     } finally {
       setVoucherBusy(false);
@@ -134,6 +139,7 @@ export default function SchoolSetupWizard() {
       const ok = await setParentPasscode(codeInput);
       if (!ok) { setCodeError(t('parent.errorTooShort')); return; }
       setParentUnlockedForMinutes(10);
+      setDoneUnlocked(true);
       setStep('done');
     } finally {
       setCodeBusy(false);
@@ -430,6 +436,24 @@ export default function SchoolSetupWizard() {
             {voucherError && <p className="text-xs text-red-600">{voucherError}</p>}
           </div>
         </div>
+      </div>
+    );
+  }
+
+  // ── Schon eingerichtetes Gerät: erst Verwaltungspasswort ──────────────────
+  if (step === 'done' && !doneUnlocked) {
+    return (
+      <div className="min-h-screen bg-gradient-to-br from-teal-50 via-white to-white flex flex-col items-center justify-start px-4 py-10">
+        <div className="w-full max-w-md text-center space-y-2">
+          <div className="text-4xl">🔒</div>
+          <h1 className="text-2xl font-extrabold text-slate-900">Gerät ist bereits eingerichtet</h1>
+          <p className="text-sm text-slate-500">Bitte das Verwaltungspasswort eingeben.</p>
+        </div>
+        <ParentGateDialog
+          open
+          onClose={close}
+          onUnlocked={() => setDoneUnlocked(true)}
+        />
       </div>
     );
   }

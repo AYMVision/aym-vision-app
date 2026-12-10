@@ -17,7 +17,8 @@ import { canStartNextNewChapterToday } from '../gating/gateEngine';
 import type { StoryChapterV02 } from '../story-v02/types/storyTypes';
 import { assetUrl } from '../common/assetUrl';
 import { useProfile } from '../profile/useProfile';
-import { loadProfilesIndex } from '../profile/profileIndex';
+import { loadProfilesIndex, verifyProfilePin } from '../profile/profileIndex';
+import { isEducationMode } from '../settings/appSettings';
 import { getActiveProfileId } from '../profile/profileStorage';
 import AvatarLookCircle from '../components/AvatarLookCircle';
 import ProfileSwitcherModal from '../components/ProfileSwitcherModal';
@@ -108,13 +109,18 @@ export default function StoryEpisodeOverview() {
     return 'de';
   })();
 
-  // "Wer spielt?" — einmal pro Session bei Mehrfachprofilen
+  // "Wer spielt?" — bei Mehrfachprofilen. Familien: einmal pro Session.
+  // Schulmodus: bei jedem Öffnen (Kinder teilen sich ein Gerät).
   const { profile } = useProfile();
   const [showWhoPlays, setShowWhoPlays] = useState(() => {
     if (loadProfilesIndex().length <= 1) return false;
+    if (isEducationMode()) return true;
     return !sessionStorage.getItem('aym_who_plays_confirmed');
   });
   const [showSwitcher, setShowSwitcher] = useState(false);
+  const [whoPin, setWhoPin] = useState('');
+  const [whoPinAsk, setWhoPinAsk] = useState(false);
+  const [whoPinError, setWhoPinError] = useState(false);
 
   // Aktuelles aktives Profil — wird bei jedem Re-render (nach reloadProfile) neu gelesen
   const activeProfileId = getActiveProfileId();
@@ -122,9 +128,33 @@ export default function StoryEpisodeOverview() {
   const overlayAvatarId = activeProfileMeta?.avatarBaseId ?? profile.avatarBaseId ?? 'kid_01';
   const overlayName = activeProfileMeta?.displayName ?? profile.chatName ?? 'du';
 
-  function handleConfirmProfile() {
+  function confirmProfile() {
     sessionStorage.setItem('aym_who_plays_confirmed', '1');
     setShowWhoPlays(false);
+    setWhoPinAsk(false);
+    setWhoPin('');
+  }
+
+  // "Ja" bei einem Profil mit PIN → PIN verlangen, sonst direkt bestätigen
+  function handleConfirmProfile() {
+    if (activeProfileMeta?.pinHash) {
+      setWhoPin('');
+      setWhoPinError(false);
+      setWhoPinAsk(true);
+      return;
+    }
+    confirmProfile();
+  }
+
+  async function handleWhoPinSubmit(pin: string) {
+    if (!activeProfileMeta) return;
+    const ok = await verifyProfilePin(activeProfileMeta.id, pin);
+    if (ok) {
+      confirmProfile();
+    } else {
+      setWhoPinError(true);
+      setWhoPin('');
+    }
   }
 
   const episodeMeta = courseId ? getEpisodeMetaByCourseId(courseId) : null;
@@ -386,13 +416,34 @@ export default function StoryEpisodeOverview() {
                     Tippe auf "Ja" oder wechsle dein Profil.
                   </div>
                 </div>
-                <button
-                  type="button"
-                  onClick={handleConfirmProfile}
-                  className="w-full rounded-2xl bg-[var(--color-teal-600)] px-4 py-3 text-sm font-semibold text-white hover:bg-[var(--color-teal-700)] transition-colors"
-                >
-                  Ja, los! →
-                </button>
+                {whoPinAsk ? (
+                  <div className="space-y-2">
+                    <input
+                      type="password"
+                      inputMode="numeric"
+                      autoFocus
+                      maxLength={4}
+                      value={whoPin}
+                      placeholder="PIN"
+                      onChange={(e) => {
+                        const v = e.target.value.replace(/\D/g, '').slice(0, 4);
+                        setWhoPin(v);
+                        setWhoPinError(false);
+                        if (v.length === 4) void handleWhoPinSubmit(v);
+                      }}
+                      className="w-full rounded-2xl border border-slate-300 px-4 py-3 text-center text-lg tracking-[0.5em] focus:outline-none focus:ring-2 focus:ring-teal-300"
+                    />
+                    {whoPinError && <div className="text-sm text-red-500">Falscher PIN</div>}
+                  </div>
+                ) : (
+                  <button
+                    type="button"
+                    onClick={handleConfirmProfile}
+                    className="w-full rounded-2xl bg-[var(--color-teal-600)] px-4 py-3 text-sm font-semibold text-white hover:bg-[var(--color-teal-700)] transition-colors"
+                  >
+                    Ja, los! →
+                  </button>
+                )}
                 <button
                   type="button"
                   onClick={() => setShowSwitcher(true)}
@@ -406,7 +457,11 @@ export default function StoryEpisodeOverview() {
           {showSwitcher && (
             <ProfileSwitcherModal
               onClose={() => setShowSwitcher(false)}
-              onSwitched={() => setShowSwitcher(false)}
+              onSwitched={() => {
+                // Profil wurde gerade (mit PIN) gewählt → nicht noch einmal fragen
+                setShowSwitcher(false);
+                confirmProfile();
+              }}
             />
           )}
         </>
