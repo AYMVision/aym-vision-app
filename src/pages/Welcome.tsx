@@ -1,5 +1,5 @@
 // src/pages/Welcome.tsx
-import React, { useMemo, useRef, useState } from 'react';
+import React, { useEffect, useMemo, useRef, useState } from 'react';
 import Layout from '../components/Layout';
 import PwaTransferBanner from '../components/PwaTransferBanner';
 import { TransferStaleBanner } from '../components/TransferStaleWarning';
