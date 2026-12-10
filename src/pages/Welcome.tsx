@@ -16,6 +16,7 @@ import { shouldBypassAll } from '../gating/entitlements';
 import { shouldSkipOnboarding } from '../common/firstRun';
 import { loadProfilesIndex } from '../profile/profileIndex';
 import { getActiveProfileId } from '../profile/profileStorage';
+import { isEducationMode } from '../settings/appSettings';
 import ProfileSwitcherModal from '../components/ProfileSwitcherModal';
 import { loadStore } from '../analytics/analyticsStore';
 import { BONUS_INDEX } from '../bonus/bonusIndex';
@@ -194,9 +195,9 @@ function isUnlockedByChain(
   // Reaktiv: neu berechnen wenn sich das aktive Profil ändert (z.B. nach Profilwechsel)
   const isFirstTime = useMemo(() => !shouldSkipOnboarding(), [profile]);
 
-  // Gesperrter Zustand: Profile existieren, aber keines ist aktiv → Auswahl zeigen
+  // Gesperrter Zustand: im Schulmodus Profile existieren, aber keines ist aktiv → Auswahl zeigen
   const [showLockSwitcher, setShowLockSwitcher] = useState(
-    () => loadProfilesIndex().length > 0 && !getActiveProfileId()
+    () => isEducationMode() && loadProfilesIndex().length > 0 && !getActiveProfileId()
   );
   const [quickVoucher, setQuickVoucher] = useState('');
   const [showRestore, setShowRestore] = useState(false);

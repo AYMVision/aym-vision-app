@@ -737,6 +737,18 @@ export default function AdultSettings() {
               </div>
             )}
 
+            {needsSetup && !fromRecovery && (
+              <div className="mt-5 border-t border-slate-100 pt-4">
+                <button
+                  type="button"
+                  onClick={() => setShowRestoreModal(true)}
+                  className="text-sm font-semibold text-teal-700 hover:underline"
+                >
+                  Schon eingerichtet? Mit 24 Sicherheitswörtern wiederherstellen →
+                </button>
+              </div>
+            )}
+
             {!needsSetup && showRecoveryAdult && (
               <div className="mt-5 border-t border-slate-100 pt-4 space-y-3">
                 <p className="text-sm font-semibold text-slate-900">Mit 24 Sicherheitswörtern zurücksetzen</p>
@@ -772,6 +784,12 @@ export default function AdultSettings() {
             )}
           </div>
         </div>
+        {showRestoreModal && (
+          <RestoreIdentityModal
+            onDone={() => setShowRestoreModal(false)}
+            onCancel={() => setShowRestoreModal(false)}
+          />
+        )}
       </Layout>
     );
   }
