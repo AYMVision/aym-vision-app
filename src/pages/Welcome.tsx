@@ -17,7 +17,7 @@ import { shouldSkipOnboarding } from '../common/firstRun';
 import { loadProfilesIndex } from '../profile/profileIndex';
 import { getActiveProfileId } from '../profile/profileStorage';
 import { isEducationMode } from '../settings/appSettings';
-import { canOpenTestSettings } from '../settings/testAccess';
+import { getAdminVerified, checkAdminAccess } from '../settings/adminCheck';
 import ProfileSwitcherModal from '../components/ProfileSwitcherModal';
 import { loadStore } from '../analytics/analyticsStore';
 import { BONUS_INDEX } from '../bonus/bonusIndex';
@@ -202,6 +202,11 @@ function isUnlockedByChain(
   );
   const [quickVoucher, setQuickVoucher] = useState('');
   const [showRestore, setShowRestore] = useState(false);
+  const [isAdmin, setIsAdmin] = useState(() => getAdminVerified());
+
+  useEffect(() => {
+    checkAdminAccess().then(ok => { if (ok) setIsAdmin(true); });
+  }, []);
 
   // Personalisierte Begrüßung
   const greeting = (() => {
@@ -1026,7 +1031,7 @@ function isUnlockedByChain(
         />
       )}
 
-      {canOpenTestSettings() && (
+      {isAdmin && (
         <div className="fixed bottom-24 right-4 z-40">
           <Link
             to="/voucher-admin"

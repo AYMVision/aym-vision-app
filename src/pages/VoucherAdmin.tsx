@@ -4,6 +4,7 @@ import Layout from '../components/Layout';
 import { aymFetch } from '../identity/handshake';
 import { isParentUnlocked, hasParentPasscode, verifyParentPasscode, setParentPasscode, setParentUnlockedForMinutes } from '../settings/parentLock';
 import { canOpenTestSettings } from '../settings/testAccess';
+import { getAdminVerified } from '../settings/adminCheck';
 
 const CONTENT_OPTIONS = [
   { id: 's1', label: 'Staffel 1 (s1) — Einzelkauf, alle 5 Episoden' },
@@ -134,7 +135,7 @@ export default function VoucherAdmin() {
     catch { return iso; }
   }
 
-  if (!isParentUnlocked() && !canOpenTestSettings()) {
+  if (!isParentUnlocked() && !canOpenTestSettings() && !getAdminVerified()) {
     const needsSetup = !hasParentPasscode();
     return (
       <Layout backPath="/adult-settings" hideFooter>
