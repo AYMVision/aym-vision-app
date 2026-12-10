@@ -532,9 +532,10 @@ export default function AdultSettings() {
     setRefreshTick((v) => v + 1);
   }
 
-  if (!shouldBypassPaywall('s1e01') && !eduMode && !canOpenTestSettings()) {
+  if (!shouldBypassPaywall('s1e01') && !eduMode) {
     const stripeEnabled = !!import.meta.env.VITE_ENABLE_STRIPE;
     return (
+      <>
       <Layout backPath={backTo} hideFooter>
         <div className="mx-auto max-w-xl px-4 py-10">
           <div className="rounded-2xl border-2 border-teal-200 bg-teal-50 p-6 sm:p-8">
@@ -606,7 +607,17 @@ export default function AdultSettings() {
               </p>
             </div>
 
-            <div className="mt-6 text-center">
+            <div className="mt-4 border-t border-slate-100 pt-4">
+              <button
+                type="button"
+                onClick={() => setShowRestoreModal(true)}
+                className="w-full text-center text-sm text-slate-500 hover:text-slate-700"
+              >
+                🔑 Bereits gekauft? Mit 24 Sicherheitswörtern einloggen →
+              </button>
+            </div>
+
+            <div className="mt-4 text-center">
               <Link
                 to={backTo}
                 className="text-sm text-slate-500 hover:text-slate-700"
@@ -617,6 +628,13 @@ export default function AdultSettings() {
           </div>
         </div>
       </Layout>
+      {showRestoreModal && (
+        <RestoreIdentityModal
+          onDone={() => { setShowRestoreModal(false); setRefreshTick(v => v + 1); }}
+          onCancel={() => setShowRestoreModal(false)}
+        />
+      )}
+      </>
     );
   }
 

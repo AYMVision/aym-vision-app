@@ -6,7 +6,6 @@ import { resetIdentityCache } from './useIdentity';
 import { refreshOwnership } from '../shop/ownership';
 import { hasParentPasscode, setParentPasscode, setParentUnlockedForMinutes } from '../settings/parentLock';
 import { restoreProgressFromBackend } from '../progress/backendProgressSync';
-import { grantTestAccess } from '../settings/testAccess';
 
 type Screen = 'input' | 'success' | 'setup';
 
@@ -29,7 +28,6 @@ export function RestoreIdentityModal({ onDone, onCancel }: { onDone(): void; onC
       // Schreibt in pStorage des aktiven Profils (nicht device-weit)
       saveRestoredIdentity(restored);
       resetIdentityCache();
-      grantTestAccess();
       // Kauf-Check mit backendProfileId (deterministisch aus Mnemonic)
       const owned = await refreshOwnership();
       setRestoredContent(owned);
