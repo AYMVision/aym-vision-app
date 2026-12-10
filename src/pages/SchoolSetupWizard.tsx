@@ -58,6 +58,8 @@ export default function SchoolSetupWizard() {
 
   const [step, setStep] = useState<Step>(getStartStep);
   const [legalChecked, setLegalChecked] = useState(false);
+  const [agbChecked, setAgbChecked] = useState(false);
+  const individual = isIndividualSchoolCodes();
 
   const [codeInput, setCodeInput] = useState('');
   const [codeRepeat, setCodeRepeat] = useState('');
@@ -173,33 +175,76 @@ export default function SchoolSetupWizard() {
               {t('schoolWizard.legal.title')}
             </h1>
             <p className="mt-2 text-sm text-slate-500 leading-relaxed">
-              {t('schoolWizard.legal.subtitle')}
+              {individual
+                ? 'Code von der Code-Karte eingeben und Verwaltungspasswort festlegen. Dauert nur wenige Minuten.'
+                : t('schoolWizard.legal.subtitle')}
             </p>
           </div>
 
           <div className="rounded-2xl border border-slate-100 bg-white shadow-sm p-4 space-y-3">
-            <div className="flex items-start gap-3">
-              <span className="text-lg shrink-0">🔑</span>
-              <div>
-                <div className="text-sm font-semibold text-slate-900">
-                  {t('schoolWizard.legal.step1Title')}
+            {individual ? (
+              <>
+                <div className="flex items-start gap-3">
+                  <span className="text-lg shrink-0">🎟️</span>
+                  <div>
+                    <div className="text-sm font-semibold text-slate-900">Code eingeben</div>
+                    <div className="text-xs text-slate-500">
+                      Einen Code von den Code-Karten scannen oder abtippen. Er gilt für das erste Kinderprofil auf diesem Gerät.
+                    </div>
+                  </div>
                 </div>
-                <div className="text-xs text-slate-500">
-                  {t('schoolWizard.legal.step1Body')}
+                <div className="flex items-start gap-3">
+                  <span className="text-lg shrink-0">🔑</span>
+                  <div>
+                    <div className="text-sm font-semibold text-slate-900">Verwaltungspasswort festlegen</div>
+                    <div className="text-xs text-slate-500">
+                      Am besten auf allen Geräten der Klasse gleich — damit legen Sie später weitere Kinderprofile an.
+                    </div>
+                  </div>
                 </div>
-              </div>
-            </div>
-            <div className="flex items-start gap-3">
-              <span className="text-lg shrink-0">🎟️</span>
-              <div>
-                <div className="text-sm font-semibold text-slate-900">
-                  {t('schoolWizard.legal.step2Title')}
+              </>
+            ) : (
+              <>
+                <div className="flex items-start gap-3">
+                  <span className="text-lg shrink-0">🔑</span>
+                  <div>
+                    <div className="text-sm font-semibold text-slate-900">
+                      {t('schoolWizard.legal.step1Title')}
+                    </div>
+                    <div className="text-xs text-slate-500">
+                      {t('schoolWizard.legal.step1Body')}
+                    </div>
+                  </div>
                 </div>
-                <div className="text-xs text-slate-500">
-                  {t('schoolWizard.legal.step2Body')}
+                <div className="flex items-start gap-3">
+                  <span className="text-lg shrink-0">🎟️</span>
+                  <div>
+                    <div className="text-sm font-semibold text-slate-900">
+                      {t('schoolWizard.legal.step2Title')}
+                    </div>
+                    <div className="text-xs text-slate-500">
+                      {t('schoolWizard.legal.step2Body')}
+                    </div>
+                  </div>
                 </div>
-              </div>
-            </div>
+              </>
+            )}
+          </div>
+
+          {/* Datenschutz-Hinweis (wie beim Einlösen für Familien) */}
+          <div className="rounded-2xl border border-sky-100 bg-sky-50 p-4 text-xs text-sky-900 leading-relaxed space-y-1.5">
+            <p>
+              🔖 Der Abschluss jedes Kapitels wird wie ein Lesezeichen auf unseren Servern gespeichert —
+              damit bei Geräteverlust oder -wechsel genau dort weitergemacht werden kann. Jedes Kinderprofil
+              erhält dazu 24 Sicherungswörter, die den Zugang sichern (als Sicherungsblatt im Verwaltungsbereich).
+            </p>
+            <p>
+              Mit der Einrichtung nehmen Sie unsere{' '}
+              <a href="#/datenschutzhinweise" target="_blank" rel="noopener noreferrer" className="font-semibold underline">
+                Datenschutzhinweise
+              </a>{' '}
+              zur Kenntnis.
+            </p>
           </div>
 
           <label className="flex items-start gap-3 rounded-2xl border border-slate-200 bg-slate-50 p-4 cursor-pointer">
@@ -210,13 +255,37 @@ export default function SchoolSetupWizard() {
               className="mt-0.5 h-4 w-4 rounded border-slate-300 accent-teal-600 shrink-0"
             />
             <span className="text-sm text-slate-700 leading-snug">
-              {t('schoolWizard.legal.legalConfirm')}
+              {individual
+                ? 'Ich richte dieses Gerät im Auftrag einer Bildungseinrichtung ein.'
+                : t('schoolWizard.legal.legalConfirm')}
+            </span>
+          </label>
+
+          <label className="flex items-start gap-3 rounded-2xl border border-slate-200 bg-slate-50 p-4 cursor-pointer">
+            <input
+              type="checkbox"
+              checked={agbChecked}
+              onChange={e => setAgbChecked(e.target.checked)}
+              className="mt-0.5 h-4 w-4 rounded border-slate-300 accent-teal-600 shrink-0"
+            />
+            <span className="text-sm text-slate-700 leading-snug">
+              Ich habe die{' '}
+              <a
+                href="#/agb"
+                target="_blank"
+                rel="noopener noreferrer"
+                onClick={(e) => e.stopPropagation()}
+                className="font-semibold text-teal-700 underline"
+              >
+                Allgemeinen Geschäftsbedingungen
+              </a>{' '}
+              gelesen und akzeptiere sie.
             </span>
           </label>
 
           <button
             type="button"
-            disabled={!legalChecked}
+            disabled={!legalChecked || !agbChecked}
             onClick={advanceToAccess}
             className="w-full py-3 rounded-2xl bg-teal-600 text-white font-extrabold text-sm hover:bg-teal-700 disabled:opacity-40 transition-colors"
           >

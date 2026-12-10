@@ -2,7 +2,7 @@
 // Löst einen Gutschein-Code für das gerade aktive Profil ein.
 // Einlösen = prüfen: Der Server sucht den Code, schaltet frei und löscht ihn.
 
-import { loadIdentity } from '../identity/storage';
+import { ensureIdentity } from '../identity/storage';
 import { initIdentity } from '../identity/useIdentity';
 import { aymFetch } from '../identity/handshake';
 import { refreshOwnership } from './ownership';
@@ -15,8 +15,10 @@ export type RedeemOutcome =
 
 export async function redeemForActiveProfile(voucherId: string): Promise<RedeemOutcome> {
   try {
-    const identity = loadIdentity() ?? (await initIdentity());
-    if (!identity) return { kind: 'network' };
+    // Identität (24 Wörter) wird seit 27.11. nicht mehr automatisch angelegt,
+    // sondern erst beim Kauf/Einlösen — hier also sicherstellen, dass es sie gibt.
+    const identity = await ensureIdentity();
+    await initIdentity(); // Cache für useIdentity() aktualisieren
     const { deriveBackendProfileId } = await import('../identity/keys');
     const backendProfileId = deriveBackendProfileId(identity.mnemonic);
     const body = JSON.stringify({ voucherId, profileId: backendProfileId, termsVersion: null });
@@ -28,7 +30,9 @@ export async function redeemForActiveProfile(voucherId: string): Promise<RedeemO
     }
     if (res.status === 404) return { kind: 'invalid' };
     return { kind: 'error', status: res.status };
-  } catch {
+  } catch (e) {
+    // Den echten Grund in die Konsole schreiben, damit Fehler auffindbar sind
+    console.error('[redeemForActiveProfile]', e);
     return { kind: 'network' };
   }
 }
