@@ -11,7 +11,7 @@ import { PurchaseOnboarding } from './PurchaseOnboarding';
 
 type Screen =
   | { kind: 'processing' }
-  | { kind: 'success' }
+  | { kind: 'success'; invoiceUrl?: string }
   | { kind: 'error'; messageKey: string }
   | { kind: 'backup' }
   | { kind: 'onboarding' };
@@ -57,9 +57,10 @@ export default function StripePurchaseReturn() {
           return;
         }
 
+        const data = await res.json() as { invoiceUrl?: string };
         await refreshOwnership();
         await ensureIdentity();
-        setScreen({ kind: 'success' });
+        setScreen({ kind: 'success', invoiceUrl: data.invoiceUrl ?? undefined });
       } catch {
         setScreen({ kind: 'error', messageKey: 'shop.return.errorGeneral' });
       }
@@ -101,6 +102,16 @@ export default function StripePurchaseReturn() {
             <div className="text-6xl">🎉</div>
             <h1 className="text-2xl font-extrabold text-slate-900">{t('shop.return.successTitle')}</h1>
             <p className="text-slate-600">{t('shop.return.successText')}</p>
+            {screen.invoiceUrl && (
+              <a
+                href={screen.invoiceUrl}
+                target="_blank"
+                rel="noopener noreferrer"
+                className="block w-full py-3 bg-slate-100 text-slate-700 font-bold rounded-xl hover:bg-slate-200 active:scale-[0.97] transition-all text-center"
+              >
+                Rechnung herunterladen →
+              </a>
+            )}
             <button
               type="button"
               onClick={() => setScreen({ kind: 'backup' })}

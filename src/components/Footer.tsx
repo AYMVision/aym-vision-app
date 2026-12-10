@@ -16,10 +16,7 @@ const Footer: React.FC = () => {
         <span className="hidden sm:inline text-slate-200">|</span>
         <Link to="/faq" className="hover:text-[var(--color-teal-600)] transition-colors">FAQ</Link>
         {!isStandalone && (
-          <>
-            <Link to="/fuer-schulen" className="hover:text-[var(--color-teal-600)] transition-colors">Für Schulen</Link>
-            <Link to="/fuer-organisationen" className="hover:text-[var(--color-teal-600)] transition-colors">Für Organisationen</Link>
-          </>
+          <Link to="/fuer-organisationen" className="hover:text-[var(--color-teal-600)] transition-colors">Für Organisationen</Link>
         )}
         <a href="mailto:hello@amysurfwing.de" className="hover:text-[var(--color-teal-600)] transition-colors">Kontakt</a>
       </div>

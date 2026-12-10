@@ -18,6 +18,8 @@ import AvatarLookCircle from '../components/AvatarLookCircle';
 import ProfileSwitcherModal from './ProfileSwitcherModal';
 
 import { useProfile } from '../profile/useProfile';
+import { useInactivityLogout } from '../profile/useInactivityLogout';
+import { isEducationMode } from '../settings/appSettings';
 import { useRewardFx } from '../progress/rewardFx';
 import { loadProfilesIndex } from '../profile/profileIndex';
 import SmartImage from './SmartImage';
@@ -65,7 +67,8 @@ const { t: tCommon } = useTranslation('common');
 
 
   // Profile (Avatar + Coins)
-  const { profile } = useProfile();
+  const { profile, reloadProfile, activeProfileId } = useProfile();
+  useInactivityLogout(reloadProfile, activeProfileId);
   const coins = profile.wallet.coins;
 
   // Reward FX targets (Coin-Fly Animation)
@@ -98,6 +101,7 @@ const desktopLinks = useMemo(
     { to: '/', label: tNav('home') as string },
     { to: '/stories', label: tNav('stories') as string },
     { to: '/parents', label: tNav('parents') as string },
+    { to: isEducationMode() ? '/adult-settings' : '/fuer-schulen', label: tNav('schools', { defaultValue: 'Für Schulen' }) as string },
     { to: '/about', label: tNav('about') as string },
     { to: '/concept', label: tNav('concept') as string },
   ],
@@ -119,6 +123,7 @@ const mobilePrimaryLinks = useMemo(
 const mobileSecondaryLinks = useMemo(
   () => [
     { to: '/parents', label: tNav('parents') as string },
+    { to: isEducationMode() ? '/adult-settings' : '/fuer-schulen', label: tNav('schools', { defaultValue: 'Für Schulen' }) as string },
     { to: '/about', label: tNav('about') as string },
     { to: '/concept', label: tNav('concept') as string },
   ],

@@ -61,8 +61,9 @@ const StudioStoriesPage   = lazy(() => import('./pages/StudioStoriesPage'));
 const StudioEducatorsPage = lazy(() => import('./pages/StudioEducatorsPage'));
 const SeasonFinale        = lazy(() => import('./pages/SeasonFinale'));
 const Zertifikat          = lazy(() => import('./pages/Zertifikat'));
-const ParentSetupWizard     = lazy(() => import('./pages/ParentSetupWizard'));
-const RedeemVoucher         = lazy(() => import('./shop/RedeemVoucher'));
+const ParentSetupWizard       = lazy(() => import('./pages/ParentSetupWizard'));
+const RedeemVoucher           = lazy(() => import('./shop/RedeemVoucher'));
+const StaffelFreischalten     = lazy(() => import('./pages/StaffelFreischalten'));
 const StripePurchaseReturn  = lazy(() => import('./shop/StripePurchaseReturn'));
 const VoucherAdmin          = lazy(() => import('./pages/VoucherAdmin'));
 const TommiAward            = lazy(() => import('./pages/TommiAward'));
@@ -116,7 +117,7 @@ function getMatomoPageInfo(pathname: string): { title: string; url: string } {
   if (pathname === '/avatar') return { title: `${base} – Avatar`, url: `${origin}/avatar` };
   if (pathname === '/album') return { title: `${base} – Sticker-Album`, url: `${origin}/album` };
   if (pathname === '/parents') return { title: `${base} – Für Eltern`, url: `${origin}/parents` };
-  if (pathname === '/parent-setup') return { title: `${base} – Verwaltungsbereich einrichten`, url: `${origin}/parent-setup` };
+  if (pathname === '/adult-setup') return { title: `${base} – Verwaltungsbereich einrichten`, url: `${origin}/adult-setup` };
   if (pathname === '/schule-einrichten') return { title: `${base} – Einrichtung für Schulen`, url: `${origin}/schule-einrichten` };
   if (pathname === '/privacy') return { title: `${base} – Datenschutz`, url: `${origin}/privacy` };
   if (pathname === '/impressum') return { title: `${base} – Impressum`, url: `${origin}/impressum` };
@@ -133,6 +134,7 @@ function getMatomoPageInfo(pathname: string): { title: string; url: string } {
   if (pathname === '/widerruf') return { title: `${base} – Widerruf`, url: `${origin}/widerruf` };
   if (pathname === '/systemvoraussetzungen') return { title: `${base} – Systemvoraussetzungen`, url: `${origin}/systemvoraussetzungen` };
   if (pathname === '/hilfe') return { title: `${base} – Hilfe & Notfallkontakte`, url: `${origin}/hilfe` };
+  if (pathname === '/staffel-freischalten') return { title: `${base} – Staffel 1 freischalten`, url: `${origin}/staffel-freischalten` };
   if (pathname === '/checkout/staffel-1') return { title: `${base} – Checkout Staffel 1`, url: `${origin}/checkout/staffel-1` };
   if (pathname === '/fuer-schulen') return { title: `${base} – Für Schulen`, url: `${origin}/fuer-schulen` };
   if (pathname === '/fuer-organisationen') return { title: `${base} – Für Organisationen`, url: `${origin}/fuer-organisationen` };
@@ -201,7 +203,7 @@ function AppRoutes() {
         <Route path="/adult-settings" element={<AdultSettings />} />
 
         <Route path="/parents" element={<ForParents />} />
-        <Route path="/parent-setup" element={<ParentSetupWizard />} />
+        <Route path="/adult-setup" element={<ParentSetupWizard />} />
         <Route path="/concept" element={<Concept />} />
         <Route path="/privacy" element={<Privacy />} />
         <Route path="/impressum" element={<Impressum />} />
@@ -241,6 +243,7 @@ function AppRoutes() {
         <Route path="/widerruf" element={<Widerruf />} />
         <Route path="/systemvoraussetzungen" element={<Systemvoraussetzungen />} />
         <Route path="/hilfe" element={<Hilfe />} />
+        <Route path="/staffel-freischalten" element={<StaffelFreischalten />} />
         <Route path="/checkout/staffel-1" element={<CheckoutStaffel1 />} />
         <Route path="/fuer-schulen" element={<FuerSchulen />} />
         <Route path="/schule-einrichten" element={<SchoolSetupWizard />} />

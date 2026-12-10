@@ -493,7 +493,7 @@ export default function Onboarding() {
         {step === 'landing' && (
           <LandingStep
             onStart={() => setStep('info')}
-            onParent={() => navigate('/parent-setup')}
+            onParent={() => navigate('/adult-setup')}
           />
         )}
         {step === 'welcome' && <WelcomeStep onNext={() => setStep('info')} />}

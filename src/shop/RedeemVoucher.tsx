@@ -149,7 +149,7 @@ export default function RedeemVoucher() {
       const identity = await ensureIdentity();
       const { deriveBackendProfileId } = await import('../identity/keys');
       const backendProfileId = deriveBackendProfileId(identity.mnemonic);
-      const body = JSON.stringify({ voucherId, profileId: backendProfileId });
+      const body = JSON.stringify({ voucherId, profileId: backendProfileId, termsVersion: '2026-01' });
       const res = await aymFetch('/api/v1/extension/aym-vision/voucher/redeem', {
         method: 'POST',
         body,

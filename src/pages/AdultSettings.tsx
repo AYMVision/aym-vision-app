@@ -157,6 +157,16 @@ function AccordionSection({
   );
 }
 
+function getPinLockInfo(profileId: string): { locked: boolean; secondsLeft: number } {
+  try {
+    const raw = localStorage.getItem(`aym_pin_fail_${profileId}`);
+    if (!raw) return { locked: false, secondsLeft: 0 };
+    const data = JSON.parse(raw) as { attempts: number; lockedUntil: number };
+    const secondsLeft = Math.ceil((data.lockedUntil - Date.now()) / 1000);
+    return secondsLeft > 0 ? { locked: true, secondsLeft } : { locked: false, secondsLeft: 0 };
+  } catch { return { locked: false, secondsLeft: 0 }; }
+}
+
 function ProfileManagementSection() {
   const [profiles, setProfiles] = useState<ProfileMeta[]>(() => loadProfilesIndex());
   const [deletingId, setDeletingId] = useState<string | null>(null);
@@ -174,12 +184,14 @@ function ProfileManagementSection() {
 
   function handleClearPin(id: string) {
     clearProfilePin(id);
+    localStorage.removeItem(`aym_pin_fail_${id}`);
     setProfiles(loadProfilesIndex());
   }
 
   async function handleSetPin(id: string) {
     if (newPin.length < 4) { setPinMsg('Mindestens 4 Ziffern.'); return; }
     await setProfilePin(id, newPin);
+    localStorage.removeItem(`aym_pin_fail_${id}`);
     setProfiles(loadProfilesIndex());
     setPinTarget(null);
     setNewPin('');
@@ -195,7 +207,9 @@ function ProfileManagementSection() {
         Hier kannst du die Kinder-Profile auf diesem Gerät verwalten, PINs zurücksetzen oder Profile löschen.
       </p>
       <div className="space-y-3">
-        {profiles.map((p) => (
+        {profiles.map((p) => {
+          const lockInfo = getPinLockInfo(p.id);
+          return (
           <div key={p.id} className="rounded-xl border border-violet-100 bg-white p-4">
             <div className="flex items-center gap-3">
               <AvatarLookCircle avatarBaseId={p.avatarBaseId} size={40} alt={p.displayName} className="border border-slate-100 flex-shrink-0" />
@@ -206,7 +220,14 @@ function ProfileManagementSection() {
                     <span className="text-xs font-normal text-violet-600 bg-violet-100 rounded-full px-2 py-0.5">aktiv</span>
                   )}
                 </div>
-                {p.pinHash && <div className="text-xs text-slate-400">🔒 PIN gesetzt</div>}
+                {p.pinHash && !lockInfo.locked && <div className="text-xs text-slate-400">🔒 PIN gesetzt</div>}
+                {lockInfo.locked && (
+                  <div className="text-xs text-red-600 font-semibold">
+                    ⛔ Gesperrt — noch {lockInfo.secondsLeft < 60
+                      ? `${lockInfo.secondsLeft} s`
+                      : `${Math.ceil(lockInfo.secondsLeft / 60)} Min.`}
+                  </div>
+                )}
               </div>
             </div>
 
@@ -260,7 +281,8 @@ function ProfileManagementSection() {
               </div>
             )}
           </div>
-        ))}
+          );
+        })}
       </div>
     </div>
   );
@@ -510,7 +532,7 @@ export default function AdultSettings() {
     setRefreshTick((v) => v + 1);
   }
 
-  if (!shouldBypassPaywall('s1e01')) {
+  if (!shouldBypassPaywall('s1e01') && !eduMode) {
     const stripeEnabled = !!import.meta.env.VITE_ENABLE_STRIPE;
     return (
       <Layout backPath={backTo} hideFooter>

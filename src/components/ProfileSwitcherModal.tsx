@@ -1,7 +1,7 @@
 // src/components/ProfileSwitcherModal.tsx
 // Bottom-Sheet Modal für Profilwechsel innerhalb der App.
 
-import { useState } from 'react';
+import { useState, useEffect } from 'react';
 import { useNavigate } from 'react-router-dom';
 import AvatarLookCircle from './AvatarLookCircle';
 import {
@@ -14,11 +14,32 @@ import {
 } from '../profile/profileIndex';
 import { useProfile } from '../profile/useProfile';
 import { initIdentity } from '../identity/useIdentity';
+import { isEducationMode, loadSettings } from '../settings/appSettings';
+import { loadIdentity } from '../identity/storage';
+import { aymFetch } from '../identity/handshake';
+import { refreshOwnership } from '../shop/ownership';
+import ParentGateDialog from './ParentGateDialog';
+
+// PIN-Fehlversuch-Tracking: nach 5 Versuchen 30s Sperre, nach 10 Versuchen 5 Min.
+function getPinFailData(profileId: string): { attempts: number; lockedUntil: number } {
+  try {
+    const raw = localStorage.getItem(`aym_pin_fail_${profileId}`);
+    return raw ? JSON.parse(raw) : { attempts: 0, lockedUntil: 0 };
+  } catch { return { attempts: 0, lockedUntil: 0 }; }
+}
+function setPinFailData(profileId: string, data: { attempts: number; lockedUntil: number }) {
+  localStorage.setItem(`aym_pin_fail_${profileId}`, JSON.stringify(data));
+}
+function clearPinFailData(profileId: string) {
+  localStorage.removeItem(`aym_pin_fail_${profileId}`);
+}
 
 type Phase =
   | 'list'
   | 'pin'
+  | 'licenseConfirm'
   | 'newProfile'
+  | 'licenseSuccess'
   | 'newProfilePinAsk'
   | 'newProfilePinEnter'
   | 'newProfilePinConfirm';
@@ -41,14 +62,28 @@ export default function ProfileSwitcherModal({ onClose, onSwitched }: Props) {
   const [newPin, setNewPin] = useState('');
   const [newPinFirst, setNewPinFirst] = useState('');
   const [pinMismatch, setPinMismatch] = useState(false);
+  const [adminGateOpen, setAdminGateOpen] = useState(false);
+  const [licenseRemaining, setLicenseRemaining] = useState<number | null>(null);
+  const [licenseBusy, setLicenseBusy] = useState(false);
+  const [licenseError, setLicenseError] = useState<string | null>(null);
+  const [lockSecondsLeft, setLockSecondsLeft] = useState(0);
+
+  useEffect(() => {
+    if (lockSecondsLeft <= 0) return;
+    const id = setTimeout(() => setLockSecondsLeft((s) => Math.max(0, s - 1)), 1000);
+    return () => clearTimeout(id);
+  }, [lockSecondsLeft]);
 
   // ── existing profile login ────────────────────────────────────────────────
 
   function handleSelect(p: ProfileMeta) {
     if (p.pinHash) {
+      const failData = getPinFailData(p.id);
+      const remaining = Math.ceil((failData.lockedUntil - Date.now()) / 1000);
       setSelectedProfile(p);
       setPin('');
       setPinError(false);
+      setLockSecondsLeft(remaining > 0 ? remaining : 0);
       setPhase('pin');
     } else {
       switchToProfile(p.id);
@@ -59,7 +94,7 @@ export default function ProfileSwitcherModal({ onClose, onSwitched }: Props) {
   }
 
   function handlePinDigit(digit: string) {
-    if (!selectedProfile || pin.length >= 4) return;
+    if (!selectedProfile || pin.length >= 4 || lockSecondsLeft > 0) return;
     const next = pin + digit;
     setPin(next);
     setPinError(false);
@@ -67,11 +102,19 @@ export default function ProfileSwitcherModal({ onClose, onSwitched }: Props) {
       setTimeout(async () => {
         const ok = await verifyProfilePin(selectedProfile.id, next);
         if (ok) {
+          clearPinFailData(selectedProfile.id);
           switchToProfile(selectedProfile.id);
           initIdentity();
           reloadProfile();
           onSwitched();
         } else {
+          const data = getPinFailData(selectedProfile.id);
+          const attempts = data.attempts + 1;
+          let lockedUntil = 0;
+          if (attempts >= 10) lockedUntil = Date.now() + 5 * 60 * 1000;
+          else if (attempts >= 5) lockedUntil = Date.now() + 30 * 1000;
+          setPinFailData(selectedProfile.id, { attempts, lockedUntil });
+          if (lockedUntil > 0) setLockSecondsLeft(Math.ceil((lockedUntil - Date.now()) / 1000));
           setPinError(true);
           setPin('');
         }
@@ -92,6 +135,60 @@ export default function ProfileSwitcherModal({ onClose, onSwitched }: Props) {
     setNewPinFirst('');
     setPinMismatch(false);
     setPhase('newProfilePinAsk');
+  }
+
+  async function handleConfirmNameEdu() {
+    const name = newName.trim();
+    if (!name) return;
+    setLicenseBusy(true);
+    setLicenseError(null);
+    try {
+      const meta = createProfile(name);
+      switchToProfile(meta.id);
+      initIdentity();
+      setNewCreatedId(meta.id);
+
+      const schoolVoucherId = loadSettings().schoolVoucherId;
+      if (schoolVoucherId) {
+        const { deriveBackendProfileId } = await import('../identity/keys');
+        const currentIdentity = loadIdentity();
+        if (currentIdentity) {
+          const backendProfileId = deriveBackendProfileId(currentIdentity.mnemonic);
+          const body = JSON.stringify({ voucherId: schoolVoucherId, profileId: backendProfileId, termsVersion: null });
+          const res = await aymFetch('/api/v1/extension/aym-vision/voucher/redeem', { method: 'POST', body });
+          if (res.ok) {
+            const data = await res.json();
+            setLicenseRemaining(typeof data.remainingUses === 'number' ? data.remainingUses : null);
+            await refreshOwnership();
+            setNewPin('');
+            setNewPinFirst('');
+            setPinMismatch(false);
+            setPhase('licenseSuccess');
+            return;
+          } else if (res.status === 409) {
+            // already owned by this profile — still OK
+            await refreshOwnership();
+            setLicenseRemaining(null);
+            setNewPin('');
+            setNewPinFirst('');
+            setPinMismatch(false);
+            setPhase('licenseSuccess');
+            return;
+          } else if (res.status === 404) {
+            setLicenseError('Alle Lizenzen sind vergeben. Bitte neuen Code im Verwaltungsbereich hinterlegen.');
+            setPhase('list');
+            return;
+          }
+        }
+      }
+      // No school voucher configured — proceed without license redemption
+      setNewPin('');
+      setNewPinFirst('');
+      setPinMismatch(false);
+      setPhase('newProfilePinAsk');
+    } finally {
+      setLicenseBusy(false);
+    }
   }
 
   function handleSkipPin() {
@@ -182,6 +279,7 @@ export default function ProfileSwitcherModal({ onClose, onSwitched }: Props) {
   }
 
   return (
+    <>
     <div className="fixed inset-0 z-50 flex items-end justify-center">
       {/* Backdrop */}
       <div className="absolute inset-0 bg-black/40" onClick={onClose} />
@@ -214,11 +312,22 @@ export default function ProfileSwitcherModal({ onClose, onSwitched }: Props) {
 
               <button
                 type="button"
-                onClick={() => { setNewName(''); setPhase('newProfile'); }}
+                onClick={() => {
+                  setNewName('');
+                  setLicenseError(null);
+                  if (isEducationMode()) {
+                    setAdminGateOpen(true);
+                  } else {
+                    setPhase('newProfile');
+                  }
+                }}
                 className="w-full rounded-2xl border-2 border-dashed border-slate-200 py-3 text-sm font-medium text-slate-500 hover:border-violet-300 hover:text-violet-600 transition-colors"
               >
                 + Neues Profil
               </button>
+              {licenseError && (
+                <p className="text-xs text-red-600 text-center">{licenseError}</p>
+              )}
             </div>
           </>
         )}
@@ -235,12 +344,17 @@ export default function ProfileSwitcherModal({ onClose, onSwitched }: Props) {
             </div>
 
             <PinDots value={pin} error={pinError} />
-            {pinError && <div className="text-sm text-red-500">Falscher PIN</div>}
-
-            <Numpad
-              onDigit={handlePinDigit}
-              onBack={() => { setPin((p) => p.slice(0, -1)); setPinError(false); }}
-            />
+            {pinError && lockSecondsLeft === 0 && <div className="text-sm text-red-500">Falscher PIN</div>}
+            {lockSecondsLeft > 0 ? (
+              <div className="rounded-xl bg-red-50 border border-red-200 px-4 py-3 text-sm text-red-700 font-semibold text-center">
+                Zu viele Versuche — warte {lockSecondsLeft} s
+              </div>
+            ) : (
+              <Numpad
+                onDigit={handlePinDigit}
+                onBack={() => { setPin((p) => p.slice(0, -1)); setPinError(false); }}
+              />
+            )}
 
             <button
               type="button"
@@ -248,6 +362,56 @@ export default function ProfileSwitcherModal({ onClose, onSwitched }: Props) {
               className="text-sm text-slate-400 hover:text-slate-600"
             >
               ← Zurück
+            </button>
+          </div>
+        )}
+
+        {/* ── edu: license confirm ── */}
+        {phase === 'licenseConfirm' && (
+          <div className="space-y-4">
+            <div className="text-4xl text-center">🎟️</div>
+            <h2 className="text-base font-bold text-slate-900 text-center">Neues Profil anlegen?</h2>
+            <p className="text-sm text-slate-500 text-center leading-snug">
+              Dieser Schritt verbraucht eine Lizenz des Schul-Codes.
+            </p>
+            <button
+              type="button"
+              onClick={() => setPhase('newProfile')}
+              className="w-full rounded-2xl bg-teal-600 px-4 py-3 text-sm font-semibold text-white hover:bg-teal-700 transition-colors"
+            >
+              Fortfahren
+            </button>
+            <button
+              type="button"
+              onClick={() => setPhase('list')}
+              className="w-full text-sm text-slate-400 hover:text-slate-600 text-center"
+            >
+              Abbrechen
+            </button>
+          </div>
+        )}
+
+        {/* ── edu: license success ── */}
+        {phase === 'licenseSuccess' && (
+          <div className="text-center space-y-4">
+            <div className="text-4xl">✅</div>
+            <div className="font-bold text-slate-900">Profil angelegt ✓</div>
+            {licenseRemaining !== null && (
+              <div className="text-sm text-slate-500">
+                Noch {licenseRemaining} Lizenz{licenseRemaining !== 1 ? 'en' : ''} verfügbar
+              </div>
+            )}
+            <button
+              type="button"
+              onClick={() => {
+                setNewPin('');
+                setNewPinFirst('');
+                setPinMismatch(false);
+                setPhase('newProfilePinAsk');
+              }}
+              className="w-full rounded-2xl bg-violet-600 px-4 py-3 text-sm font-semibold text-white hover:bg-violet-700 transition-colors"
+            >
+              Weiter →
             </button>
           </div>
         )}
@@ -268,11 +432,14 @@ export default function ProfileSwitcherModal({ onClose, onSwitched }: Props) {
             />
             <button
               type="button"
-              onClick={handleConfirmName}
-              disabled={!newName.trim()}
+              onClick={() => {
+                if (isEducationMode()) void handleConfirmNameEdu();
+                else handleConfirmName();
+              }}
+              disabled={!newName.trim() || licenseBusy}
               className="w-full rounded-2xl bg-violet-600 px-4 py-3 text-sm font-semibold text-white hover:bg-violet-700 disabled:opacity-40 transition-colors"
             >
-              Weiter →
+              {licenseBusy ? '…' : 'Weiter →'}
             </button>
             <button
               type="button"
@@ -289,9 +456,17 @@ export default function ProfileSwitcherModal({ onClose, onSwitched }: Props) {
           <div className="text-center space-y-4">
             <div className="text-4xl">🔑</div>
             <div>
-              <div className="font-bold text-slate-900">Möchtest du einen PIN?</div>
+              <div className="font-bold text-slate-900">
+                {isEducationMode() ? 'PIN vergeben (Pflicht)' : 'Möchtest du einen PIN?'}
+              </div>
               <div className="text-sm text-slate-500 mt-1">Damit kommt niemand anderes in dein Profil.</div>
-              <div className="text-xs text-slate-400 mt-1">Sorgeberechtigte können deinen PIN jederzeit einsehen und anpassen.</div>
+              {isEducationMode() ? (
+                <div className="text-xs text-teal-700 bg-teal-50 rounded-xl px-3 py-2 mt-2">
+                  Im Schulbetrieb ist ein PIN für jedes Profil erforderlich.
+                </div>
+              ) : (
+                <div className="text-xs text-slate-400 mt-1">Sorgeberechtigte können deinen PIN jederzeit einsehen und anpassen.</div>
+              )}
             </div>
             <button
               type="button"
@@ -300,13 +475,15 @@ export default function ProfileSwitcherModal({ onClose, onSwitched }: Props) {
             >
               PIN setzen
             </button>
-            <button
-              type="button"
-              onClick={handleSkipPin}
-              className="w-full rounded-2xl border border-slate-200 bg-white px-4 py-3 text-sm font-semibold text-slate-600 hover:bg-slate-50 transition-colors"
-            >
-              Jetzt nicht
-            </button>
+            {!isEducationMode() && (
+              <button
+                type="button"
+                onClick={handleSkipPin}
+                className="w-full rounded-2xl border border-slate-200 bg-white px-4 py-3 text-sm font-semibold text-slate-600 hover:bg-slate-50 transition-colors"
+              >
+                Jetzt nicht
+              </button>
+            )}
           </div>
         )}
 
@@ -346,5 +523,15 @@ export default function ProfileSwitcherModal({ onClose, onSwitched }: Props) {
         )}
       </div>
     </div>
+
+    <ParentGateDialog
+      open={adminGateOpen}
+      onClose={() => setAdminGateOpen(false)}
+      onUnlocked={() => {
+        setAdminGateOpen(false);
+        setPhase('licenseConfirm');
+      }}
+    />
+    </>
   );
 }

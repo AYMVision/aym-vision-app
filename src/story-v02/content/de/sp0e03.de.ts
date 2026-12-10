@@ -61,15 +61,26 @@ const c01 = C('sp0e03c01', 0, 'Amic 1', 'Der fünfte Stern', [
   }),
 
   S('sp0e03c01_privat_yasmin_user_erklärung', [
-    m(ch.yasmin, 'Bei uns schickt die gerade jeder rum. Heute hat Lisa eine verschickt, dafür musste sie zuerst Fragen über sich beantworten. Das Quiz hat sie dann an mich und andere Freunde geschickt. Wir bekommen einen Punkt für jede Antwort, die mit der von Lisa übereinstimmt. Klingt ja erstmal ganz süß. Aber ganz ehrlich?'),
+    m(ch.yasmin, 'Bei uns schickt die gerade jeder rum. Klingt ja erstmal ganz süß. Aber ganz ehrlich?'),
         m(ch.yasmin, 'Ich hab immer einen riesigen Stress, ob die anderen mehr Punkte haben als ich. Oder ich Fragen falsch beantworte.'),
             m(ch.yasmin, 'Dann fühle ich mich wie eine schlechtere Freundin. Ist das dumm?'),
   ]),
 
-  inp('sp0e03c01_input_quiz2', 'stories:sp0e03.c01.input.quiz2', {
-    topics: ['reflect-understand'],
-    promptSpeakerId: 'yasmin',
-  }),
+  S('sp0e03c01_switch_amy', [
+    amyChat(),
+  ]),
+
+  OR('sp0e03c01_or_freundschaft',
+    'Yasmin macht sich Sorgen, ob andere die besseren Freunde sind, wenn sie mehr Quizpunkte haben. Was ist für dich an einer Freundschaft wichtig?',
+    {
+      topics: ['reflect-understand'],
+      category: 'PERSPECTIVE',
+      bypassAi: true,
+      fixedAmyReply: 'Für mich ist Freundschaft wie ein guter Ast. Man muss nicht immer draufsitzen, aber es ist gut zu wissen, dass er da ist.',
+    },
+  ),
+
+  AR('sp0e03c01_ar_freundschaft', 'sp0e03c01_or_freundschaft'),
 
   S('sp0e03c01_klassenchat_challenge_start', [
     classChat('Klasse 7b'),
@@ -118,7 +129,7 @@ const c01 = C('sp0e03c01', 0, 'Amic 1', 'Der fünfte Stern', [
 
   S('sp0e03c01_amy_challenge_figur', [
     amyChat(),
-    m(ch.amy, 'Was wärst du gern auf einem fiktiven Weihnachts-Gruppenbild? Denk dir eine Figur aus und gib ihr ein besonderes Merkmal. Ein Schneemann mit Kopfhörern? Ein Rentier auf Rollschuhen?'),
+    m(ch.amy, 'Was wärst du gern auf einem fiktiven Weihnachts-Gruppenbild? Denk dir eine Figur aus und gib ihr ein besonderes Merkmal.'),
   ]),
 
   inp('sp0e03c01_input_figur', 'stories:sp0e03.c01.input.figur', {
@@ -145,24 +156,9 @@ const c01 = C('sp0e03c01', 0, 'Amic 1', 'Der fünfte Stern', [
     m(ch.lisa, '@Carlos: Den musst du uns jetzt aber trotzdem backen!', '16:24'),
     m(ch.lukas, 'Lisa hat recht. Wer uns virtuelle Kekse vorsetzt, schuldet uns echte.', '16:25'),
     m(ch.yasmin, 'Ich find das Bild trotzdem süß. Ich poste es gleich in meinen Status. ❤️', '16:25'),
-    m(ch.carlos, '„Schreib [[ki-bild]] dazu. Sonst wollen nachher alle Kekse. 😂', '16:25'),
+    m(ch.carlos, 'Schreib [[ki-bild]] dazu. Sonst wollen nachher alle Kekse. 😂', '16:25'),
   ]),
 
-  S('sp0e03c01_switch_amy', [
-    amyChat(),
-  ]),
-
-  OR('sp0e03c01_or_freundschaft',
-    'Yasmin macht sich Sorgen, ob andere die besseren Freunde sind, wenn sie mehr Quizpunkte haben. Was ist für dich an einer Freundschaft wichtig?',
-    {
-      topics: ['reflect-understand'],
-      category: 'PERSPECTIVE',
-      bypassAi: true,
-      fixedAmyReply: 'Für mich ist Freundschaft wie ein guter Ast. Man muss nicht immer draufsitzen, aber es ist gut zu wissen, dass er da ist.',
-    },
-  ),
-
-  AR('sp0e03c01_ar_freundschaft', 'sp0e03c01_or_freundschaft'),
 
 ]);
 
@@ -320,13 +316,13 @@ const c03 = C('sp0e03c03', 2, 'Amic 3', 'Bewerbung um Freundschaft', [
   AR('sp0e03c03_ar_yasmin_nachricht', 'sp0e03c03_or_yasmin_nachricht'),
 
   S('sp0e03c03_amy_tipp_nachricht', [
-    m(ch.amy, '💡 Stell dir vor, dir wäre die Nachricht im falschen Chat gelandet. Was würdest du jetzt gern von den anderen lesen? Das kann dir helfen, eigene Worte für Yasmin zu finden. Ein kurzer, freundlicher Satz kann schon viel bedeuten.'),
+    m(ch.amy, 'Ich würde mir vorstellen, meine Nachricht wäre im falschen Chat gelandet. Dann überlege ich, was ich gerne hören würde.'),
   ]),
 
   S('sp0e03c03_gruppe_finale_ankuendigung', [
     privateChat('Gruppe', 'Weihnachtscrew'),
     divider('später'),
-    m(ch.lisa, 'Jetzt kommt das große Finale. 💙 Hab die vier Sterne heute Morgen vom Fenster abgehängt. Challenge-Finale: Jeder hängt seinen an die Tanne am Schlittenhügel im Wald. Bis 18 Uhr.', '15:00'),
+    m(ch.lisa, 'Jetzt kommt das große Finale. 💙 Jeder hängt einen Stern mit seinem Namen an die Tanne am Schlittenhügel im Wald. Bis 18 Uhr.', '15:00'),
     m(ch.yasmin, 'Diesmal fehlt meiner nicht wieder. Die Weihnachtscrew rockt!', '15:02'),
     m(ch.tom, 'Bist du nicht bei deiner Oma?', '15:03'),
     m(ch.yasmin, 'Der erzähle ich schon irgendwas.', '15:04'),
@@ -391,7 +387,7 @@ const c04 = C('sp0e03c04', 3, 'Amic 4', 'Bleib da', [
   ]),
 
   OR('sp0e03c04_or_verletzt',
-    'Stell dir vor, ein Freund oder eine Freundin schreibt dir, er oder sie sei verletzt. Hat aber Angst davor, Ärger zu bekommen. Was würdest du antworten? Schreibe in deiner Nachricht auch, wie du Hilfe holen würdest.',
+    'Stell dir vor, ein Freund oder eine Freundin schreibt dir, er oder sie sei verletzt. Hat aber Angst davor, Ärger zu bekommen. Was würdest du antworten?',
     {
       topics: ['talk-act'],
       category: 'ACTION',
@@ -454,6 +450,10 @@ const c04 = C('sp0e03c04', 3, 'Amic 4', 'Bleib da', [
     m(ch.yasmin, 'Kennst du solche Situationen auch, in denen du dich ausgeschlossen fühlst?'),
   ]),
 
+  inp('sp0e03c04_input_ausgeschlossen', 'stories:sp0e03.c04.input.ausgeschlossen', {
+    topics: ['reflect-understand'],
+    promptSpeakerId: 'yasmin',
+  }),
 
 ]);
 
@@ -525,9 +525,9 @@ const c05 = C('sp0e03c05', 4, 'Amic 5', 'Für deinen ist Platz', [
     divider('Alle wieder zu Hause'),
     m(ch.yasmin, 'Meine Mutter hat ein Bild von uns gemacht.', '21:10'),
     img(ch.yasmin, B('sp0e03c05_02-512.webp'), '21:10'),
-    m(ch.dominik, '@Markus, hast du deinen Stern aus den Mathehausaufgaben gebastelt?', '21:12'),
+    m(ch.dominik, '@Markus: hast du deinen Stern aus den Mathehausaufgaben gebastelt?', '21:12'),
     m(ch.markus, 'Schuldig. 😬', '21:12'),
-    m(ch.chioma, '@Yasmin, morgen um 11 steht noch?', '21:13'),
+    m(ch.chioma, '@Yasmin: morgen um 11 steht noch?', '21:13'),
     m(ch.yasmin, 'Ja. Diesmal wirklich.', '21:13'),
     m(ch.igor, 'Der geflickte Stern gefällt mir.', '21:14'),
     m(ch.yasmin, 'Das ist meiner.', '21:14'),
@@ -570,7 +570,7 @@ const c05 = C('sp0e03c05', 4, 'Amic 5', 'Für deinen ist Platz', [
   AF('sp0e03c05_amy_feedback_regel', 'sp0e03c05_item_regel'),
 
   S('sp0e03c05_amy_tipp_regeln', [
-    m(ch.amy, '💡 Hier findet ihr Ideen für eure Gruppe. Sucht gemeinsam aus, was zu euch passt:\n\n– Jede Aufgabe ist freiwillig. Auch eine Zusage darf man ändern.\n– Wer aussetzt, kann beim nächsten Mal wieder mitmachen.\n– Ein Nein braucht keine Erklärung. Niemand wird überredet oder ausgelacht.\n– Aufgaben werden rechtzeitig angekündigt. Für Antworten bleibt genug Zeit.\n– Niemand muss ständig erreichbar sein. Chats dürfen [[gruppen-stummschalten]].\n– Training, Familienzeit, Schlaf und andere Verabredungen werden respektiert.\n– Aufgaben kosten nichts und brauchen keine besondere Ausrüstung.\n– Niemand wird in Gefahr gebracht, erschreckt oder bloßgestellt.\n– Niemand muss sich fotografieren lassen oder etwas Privates erzählen.\n– Bilder, Aufnahmen und persönliche Nachrichten anderer werden nur mit deren Einverständnis geteilt.\n– Punkte und erledigte Aufgaben bestimmen nicht, wer der bessere Freund ist.\n– Alle dürfen Ideen einbringen und Regeln infrage stellen.\n– Wenn sich jemand unwohl fühlt, wird die Aufgabe unterbrochen und gemeinsam verändert.\n– Bei Gefahr wird Hilfe geholt – auch wenn jemand aus Angst um Geheimhaltung bittet.'),
+    m(ch.amy, 'Sucht gemeinsam aus, was zu euch passt.'),
   ]),
 
   S('sp0e03c05_artikel_chioma_freundschaft', [

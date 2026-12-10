@@ -639,7 +639,7 @@ export default function Profile() {
           </div>
         )}
 
-        {/* Profil sperren — nur bei mehreren Profilen oder gesetztem PIN */}
+        {/* Abmelden — nur bei mehreren Profilen oder gesetztem PIN */}
         {(profiles.length > 1 || !!activeProfile?.pinHash) && (
           <button
             type="button"
@@ -650,8 +650,8 @@ export default function Profile() {
             }}
             className="mt-2 w-full flex items-center justify-center gap-2 rounded-2xl border border-slate-200 bg-white px-4 py-3 text-sm font-semibold text-slate-500 hover:bg-slate-50 hover:text-slate-700 transition-colors"
           >
-            <span>🔒</span>
-            <span>Profil sperren</span>
+            <span>🚪</span>
+            <span>Abmelden</span>
           </button>
         )}
 

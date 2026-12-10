@@ -9,10 +9,6 @@ import { setGuardianConfirmed, setSetupRole, setPendingTakeover } from '../setti
 type Status = 'loading' | 'ready' | 'error';
 type BuyerType = 'guardian' | 'nonguardian' | 'self' | 'org' | null;
 
-function isValidEmail(value: string): boolean {
-  return /^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(value.trim());
-}
-
 export default function CheckoutStaffel1() {
   const navigate = useNavigate();
   const { t } = useTranslation('marketing');
@@ -20,18 +16,13 @@ export default function CheckoutStaffel1() {
   const [status, setStatus] = useState<Status>('loading');
   const [stripeUrl, setStripeUrl] = useState('');
 
-  const [email, setEmail] = useState('');
-  const [emailTouched, setEmailTouched] = useState(false);
-  const [newsletter, setNewsletter] = useState(false);
   const [agbAccepted, setAgbAccepted] = useState(false);
   const [widerrufAccepted, setWiderrufAccepted] = useState(false);
   const [ageConfirmed, setAgeConfirmed] = useState(false);
   const [guardianCheckbox, setGuardianCheckbox] = useState(false);
 
-  const emailError = emailTouched && !isValidEmail(email);
   const canSubmit =
     status === 'ready' &&
-    isValidEmail(email) &&
     agbAccepted &&
     widerrufAccepted &&
     ageConfirmed &&
@@ -57,16 +48,7 @@ export default function CheckoutStaffel1() {
   }, []);
 
   function handleSubmit() {
-    if (!canSubmit) {
-      setEmailTouched(true);
-      return;
-    }
-    // TODO: Backend-Integration (wenn Backend bereit):
-    // await fetch('/api/v1/extension/aym-vision/checkout/prepare', {
-    //   method: 'POST',
-    //   body: JSON.stringify({ email: email.trim(), newsletter }),
-    // });
-    // E-Mail wird nach Zahlungsabschluss über Stripe-Webhook + Backend versendet.
+    if (!canSubmit) return;
     if (buyerType === 'guardian') {
       setGuardianConfirmed(true);
       setSetupRole('guardian');
@@ -77,8 +59,6 @@ export default function CheckoutStaffel1() {
     } else if (buyerType === 'self') {
       setGuardianConfirmed(false);
     }
-    sessionStorage.setItem('aym_checkout_email', email.trim());
-    sessionStorage.setItem('aym_checkout_newsletter', String(newsletter));
     window.location.href = stripeUrl;
   }
 
@@ -221,52 +201,6 @@ export default function CheckoutStaffel1() {
           <p className="mt-0.5 text-xs text-slate-500">
             inkl. 19 % MwSt. (3,83 €) · einmalig
           </p>
-        </section>
-
-        {/* E-Mail & Newsletter */}
-        <section className="bg-white rounded-2xl border border-slate-100 shadow-sm p-5 sm:p-6 space-y-4">
-          <div>
-            <label htmlFor="checkout-email" className="block text-sm font-semibold text-slate-900">
-              E-Mail-Adresse <span className="text-red-500">*</span>
-            </label>
-            <p className="mt-0.5 text-xs text-slate-500">
-              Für die Kaufbestätigung und Widerrufsbelehrung.
-            </p>
-            <input
-              id="checkout-email"
-              type="email"
-              autoComplete="email"
-              value={email}
-              onChange={e => setEmail(e.target.value)}
-              onBlur={() => setEmailTouched(true)}
-              placeholder="deine@email.de"
-              className={`mt-2 w-full rounded-xl border px-3 py-2.5 text-sm focus:outline-none focus:ring-2 focus:ring-teal-300 ${
-                emailError
-                  ? 'border-red-400 bg-red-50'
-                  : 'border-slate-300'
-              }`}
-            />
-            {emailError && (
-              <p className="mt-1 text-xs text-red-600">
-                Bitte gib eine gültige E-Mail-Adresse ein.
-              </p>
-            )}
-          </div>
-
-          <label className="flex items-start gap-3 cursor-pointer">
-            <input
-              type="checkbox"
-              checked={newsletter}
-              onChange={e => setNewsletter(e.target.checked)}
-              className="mt-0.5 h-4 w-4 shrink-0 rounded border-slate-300 text-teal-600 focus:ring-teal-300"
-            />
-            <span className="text-xs text-slate-600 leading-relaxed">
-              Ja, ich möchte gelegentlich Neuigkeiten, Tipps und Updates von AYM Vision erhalten.{' '}
-              <span className="text-slate-400">
-                (optional · jederzeit widerrufbar · du erhältst zuerst eine Bestätigungsmail)
-              </span>
-            </span>
-          </label>
         </section>
 
         {/* Rechtliche Hinweise */}

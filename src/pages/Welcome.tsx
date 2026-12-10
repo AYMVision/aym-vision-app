@@ -803,7 +803,7 @@ function isUnlockedByChain(
                 onChange={e => setTommiCode(e.target.value)}
                 onKeyDown={e => {
                   if (e.key === 'Enter' && tommiCode.trim())
-                    navigate(`/parent-setup?code=${encodeURIComponent(tommiCode.trim())}&context=tommi`);
+                    navigate(`/adult-setup?code=${encodeURIComponent(tommiCode.trim())}&context=tommi`);
                 }}
                 placeholder="Zugangscode eingeben"
                 className="flex-1 border border-violet-200 rounded-xl px-3 py-2.5 text-sm font-mono bg-white focus:outline-none focus:ring-2 focus:ring-violet-300"
@@ -815,7 +815,7 @@ function isUnlockedByChain(
               <button
                 type="button"
                 disabled={!tommiCode.trim()}
-                onClick={() => navigate(`/parent-setup?code=${encodeURIComponent(tommiCode.trim())}&context=tommi`)}
+                onClick={() => navigate(`/adult-setup?code=${encodeURIComponent(tommiCode.trim())}&context=tommi`)}
                 className="inline-flex items-center gap-2 rounded-xl px-5 py-2.5 text-sm font-semibold text-white bg-violet-600 hover:bg-violet-700 disabled:opacity-40 transition-colors"
               >
                 🎟️ App starten →
@@ -974,7 +974,7 @@ function isUnlockedByChain(
                   value={quickVoucher}
                   onChange={e => setQuickVoucher(e.target.value)}
                   onKeyDown={e => {
-                    if (e.key === 'Enter') navigate(`/parent-setup${quickVoucher.trim() ? `?code=${encodeURIComponent(quickVoucher.trim())}` : ''}`);
+                    if (e.key === 'Enter') navigate(`/adult-setup${quickVoucher.trim() ? `?code=${encodeURIComponent(quickVoucher.trim())}` : ''}`);
                   }}
                   placeholder="AYM-XXXX-XXXX"
                   className="flex-1 min-w-0 border border-slate-200 rounded-xl px-3 py-2 text-sm font-mono focus:outline-none focus:ring-2 focus:ring-teal-300"
@@ -982,7 +982,7 @@ function isUnlockedByChain(
                 />
                 <button
                   type="button"
-                  onClick={() => navigate(`/parent-setup${quickVoucher.trim() ? `?code=${encodeURIComponent(quickVoucher.trim())}` : ''}`)}
+                  onClick={() => navigate(`/adult-setup${quickVoucher.trim() ? `?code=${encodeURIComponent(quickVoucher.trim())}` : ''}`)}
                   className="shrink-0 rounded-xl bg-teal-600 px-4 py-2 text-sm font-extrabold text-white hover:bg-teal-700 transition-colors"
                 >
                   →

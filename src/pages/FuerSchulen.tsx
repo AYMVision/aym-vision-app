@@ -53,8 +53,8 @@ export default function FuerSchulen() {
                 <Link to="/anfrage" className="inline-flex items-center justify-center rounded-2xl px-7 py-3.5 text-base font-bold bg-[var(--color-teal-600)] text-white hover:bg-[var(--color-teal-700)] transition-colors shadow-md">
                   {t('schools.ctaButton')}
                 </Link>
-                <Link to="/concept" className="inline-flex items-center justify-center rounded-2xl px-5 py-2.5 font-semibold bg-white border border-slate-200 text-slate-800 hover:border-slate-300 transition-colors">
-                  {t('schools.ctaSecondary')}
+                <Link to="/schule-einrichten" className="inline-flex items-center justify-center rounded-2xl px-5 py-2.5 font-semibold bg-white border border-slate-200 text-slate-800 hover:border-slate-300 transition-colors">
+                  Geräte einrichten
                 </Link>
               </div>
             </div>

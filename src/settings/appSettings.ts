@@ -8,6 +8,7 @@ export type AppSettings = {
   educationMode: boolean;
   unlockPerWeek: number;
   dailyLockEnabled: boolean;
+  schoolVoucherId: string | null;
 };
 
 const KEY = 'aym_settings_v1';
@@ -19,6 +20,7 @@ const DEFAULTS: AppSettings = {
   educationMode: false,
   unlockPerWeek: 0,
   dailyLockEnabled: true,
+  schoolVoucherId: null,
 };
 
 export function loadSettings(): AppSettings {
@@ -58,6 +60,11 @@ export function loadSettings(): AppSettings {
         typeof parsed.dailyLockEnabled === 'boolean'
           ? parsed.dailyLockEnabled
           : DEFAULTS.dailyLockEnabled,
+
+      schoolVoucherId:
+        typeof parsed.schoolVoucherId === 'string'
+          ? parsed.schoolVoucherId
+          : null,
     };
   } catch {
     return { ...DEFAULTS };

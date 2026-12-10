@@ -1,18 +1,15 @@
 // src/pages/SchoolSetupWizard.tsx
-// Schul-Setup: Legal → Code → Zugang → Fertig
+// Schul-Setup: Legal → Zugang (Schulcode) → Code (Verwaltungspasswort) → Fertig
 
 import { useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import { useNavigate, useSearchParams } from 'react-router-dom';
 import { hasParentPasscode, setParentPasscode, setParentUnlockedForMinutes } from '../settings/parentLock';
 import { isParentSetupDone, markParentSetupDone } from '../common/firstRun';
-import { saveSettings } from '../settings/appSettings';
+import { saveSettings, loadSettings } from '../settings/appSettings';
 import { setConsent } from '../analytics/consent';
-import { getActiveProfileId } from '../profile/profileStorage';
 import { aymFetch } from '../identity/handshake';
 import { parseVoucherInput } from '../shop/qrScanner';
-import { loadIdentity } from '../identity/storage';
-import { refreshOwnership } from '../shop/ownership';
 
 type Step = 'legal' | 'code' | 'access' | 'done';
 
@@ -39,8 +36,9 @@ function activateEducationMode() {
 
 function getStartStep(): Step {
   if (!isParentSetupDone()) return 'legal';
+  if (!loadSettings().schoolVoucherId) return 'access';
   if (!hasParentPasscode()) return 'code';
-  return 'access';
+  return 'done';
 }
 
 export default function SchoolSetupWizard() {
@@ -61,12 +59,13 @@ export default function SchoolSetupWizard() {
   const [voucherError, setVoucherError] = useState('');
   const [voucherBusy, setVoucherBusy] = useState(false);
   const [voucherSuccess, setVoucherSuccess] = useState(false);
+  const [remainingUses, setRemainingUses] = useState<number | null>(null);
 
   const close = () => navigate(-1);
 
-  function advanceToCode() {
+  function advanceToAccess() {
     markParentSetupDone();
-    setStep('code');
+    setStep('access');
   }
 
   async function handleCodeSubmit() {
@@ -78,7 +77,7 @@ export default function SchoolSetupWizard() {
       const ok = await setParentPasscode(codeInput);
       if (!ok) { setCodeError(t('parent.errorTooShort')); return; }
       setParentUnlockedForMinutes(10);
-      setStep('access');
+      setStep('done');
     } finally {
       setCodeBusy(false);
     }
@@ -87,21 +86,18 @@ export default function SchoolSetupWizard() {
   async function handleVoucherSubmit() {
     const id = parseVoucherInput(voucherInput);
     if (!id) { setVoucherError(t('wizard.access.errorInvalid')); return; }
-    const profileId = getActiveProfileId();
-    if (!profileId) { setVoucherError(t('wizard.access.errorNoProfile')); return; }
     setVoucherBusy(true);
     setVoucherError('');
     try {
-      const { deriveBackendProfileId } = await import('../identity/keys');
-      const currentIdentity = loadIdentity();
-      if (!currentIdentity) { setVoucherError(t('wizard.access.errorNoProfile')); return; }
-      const backendProfileId = deriveBackendProfileId(currentIdentity.mnemonic);
-      const body = JSON.stringify({ voucherId: id, profileId: backendProfileId });
-      const res = await aymFetch('/api/v1/extension/aym-vision/voucher/redeem', { method: 'POST', body });
-      if (res.status === 409) { await refreshOwnership(); setVoucherSuccess(true); return; }
+      const body = JSON.stringify({ voucherId: id });
+      const res = await aymFetch('/api/v1/extension/aym-vision/voucher/validate', { method: 'POST', body });
       if (res.status === 404) { setVoucherError(t('wizard.access.errorNotFound')); return; }
       if (!res.ok) { setVoucherError(t('wizard.access.errorGeneric')); return; }
-      await refreshOwnership();
+      const data = await res.json();
+      if (!data.valid) { setVoucherError('Alle Lizenzen dieses Codes sind bereits vergeben.'); return; }
+      saveSettings({ schoolVoucherId: id });
+      activateEducationMode();
+      setRemainingUses(data.remainingUses ?? null);
       setVoucherSuccess(true);
     } catch {
       setVoucherError(t('wizard.access.errorNetwork'));
@@ -166,7 +162,7 @@ export default function SchoolSetupWizard() {
           <button
             type="button"
             disabled={!legalChecked}
-            onClick={advanceToCode}
+            onClick={advanceToAccess}
             className="w-full py-3 rounded-2xl bg-teal-600 text-white font-extrabold text-sm hover:bg-teal-700 disabled:opacity-40 transition-colors"
           >
             {t('wizard.next')}
@@ -229,17 +225,21 @@ export default function SchoolSetupWizard() {
   // ── Zugang ─────────────────────────────────────────────────────────────────
   if (step === 'access') {
     if (voucherSuccess) {
-      activateEducationMode();
       return (
         <div className="min-h-screen bg-gradient-to-br from-teal-50 via-white to-white flex flex-col items-center justify-start px-4 py-10">
           <div className="w-full max-w-md space-y-5">
             <CloseButton onClose={close} />
             <div className="text-6xl text-center">🎉</div>
             <h2 className="text-2xl font-extrabold text-slate-900 text-center">{t('wizard.voucherSuccess.title')}</h2>
-            <p className="text-sm text-slate-500 text-center">{t('wizard.voucherSuccess.subtitle')}</p>
+            {remainingUses !== null && (
+              <p className="text-sm text-teal-700 font-semibold text-center bg-teal-50 rounded-xl px-4 py-2">
+                {remainingUses} Lizenz{remainingUses !== 1 ? 'en' : ''} verfügbar
+              </p>
+            )}
+            <p className="text-sm text-slate-500 text-center">Profile werden beim Anlegen automatisch mit einer Lizenz verknüpft.</p>
             <button
               type="button"
-              onClick={() => setStep('done')}
+              onClick={() => setStep('code')}
               className="w-full py-3 rounded-2xl bg-teal-600 text-white font-extrabold text-sm hover:bg-teal-700 transition-colors"
             >
               {t('wizard.next')}
@@ -279,13 +279,6 @@ export default function SchoolSetupWizard() {
             </div>
             {voucherError && <p className="text-xs text-red-600">{voucherError}</p>}
           </div>
-          <button
-            type="button"
-            onClick={() => { activateEducationMode(); setStep('done'); }}
-            className="w-full py-2 text-sm text-slate-400 hover:text-slate-600"
-          >
-            {t('wizard.access.skip')}
-          </button>
         </div>
       </div>
     );
@@ -313,13 +306,6 @@ export default function SchoolSetupWizard() {
           className="w-full py-3 rounded-2xl bg-white border border-slate-200 text-slate-800 font-semibold text-sm hover:bg-slate-50 transition-colors"
         >
           Zum Verwaltungsbereich →
-        </button>
-        <button
-          type="button"
-          onClick={() => navigate('/stories')}
-          className="w-full py-2 text-sm text-slate-400 hover:text-slate-600 transition-colors"
-        >
-          Jetzt überspringen
         </button>
       </div>
     </div>

@@ -13,19 +13,24 @@ type ProfileContextValue = {
   setProfile: React.Dispatch<React.SetStateAction<UserProfile>>;
   updateProfile: (updater: (p: UserProfile) => UserProfile) => void;
   reloadProfile: () => void;
+  activeProfileId: string | null;
 };
 
 const ProfileContext = createContext<ProfileContextValue | null>(null);
 
 export function ProfileProvider({ children }: { children: React.ReactNode }) {
   const [profile, setProfile] = useState<UserProfile>(() => loadProfile());
+  const [activeProfileId, setActiveProfileId_] = useState<string | null>(() => getActiveProfileId());
   const prevChatNameRef = useRef<string>(profile.chatName ?? '');
 
   const updateProfile = (updater: (p: UserProfile) => UserProfile) => {
     setProfile((p) => updater(p));
   };
 
-  const reloadProfile = React.useCallback(() => setProfile(loadProfile()), []);
+  const reloadProfile = React.useCallback(() => {
+    setProfile(loadProfile());
+    setActiveProfileId_(getActiveProfileId());
+  }, []);
 
   // Debounced save + chatName → displayName sync
   useEffect(() => {
@@ -55,8 +60,8 @@ export function ProfileProvider({ children }: { children: React.ReactNode }) {
   }, [profile]);
 
   const value = useMemo(
-    () => ({ profile, setProfile, updateProfile, reloadProfile }),
-    [profile, reloadProfile]
+    () => ({ profile, setProfile, updateProfile, reloadProfile, activeProfileId }),
+    [profile, reloadProfile, activeProfileId]
   );
 
   return (

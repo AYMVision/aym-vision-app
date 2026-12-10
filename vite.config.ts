@@ -44,7 +44,7 @@ export default defineConfig(({ command }) => {
           start_url: '/',
           display: 'standalone',
           orientation: 'portrait',
-          background_color: '#ffffff',
+          background_color: '#0f766e',
           theme_color: '#0f766e',
           lang: 'de',
           icons: [

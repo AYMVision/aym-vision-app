@@ -5,12 +5,13 @@ import { aymFetch } from '../identity/handshake';
 import { isParentUnlocked, hasParentPasscode, verifyParentPasscode, setParentPasscode, setParentUnlockedForMinutes } from '../settings/parentLock';
 
 const CONTENT_OPTIONS = [
-  { id: 's1', label: 'Staffel 1 (s1) — alle 5 Episoden' },
+  { id: 's1', label: 'Staffel 1 (s1) — Einzelkauf, alle 5 Episoden' },
+  { id: 's1-educator', label: 'Sammelkontingent (Schule) — pro Kind eine Lizenz, kein Tagesgate' },
   { id: 's1-full', label: 'Staffel 1 — Voll-Zugang (kein Tagesgate, Bonus frei, bis 31.10.2026)' },
 ];
 
-type Voucher = { id: string; contentId: string; note?: string };
-type ActiveVoucher = { id: string; contentId: string; createdAt: string; note?: string };
+type Voucher = { id: string; contentId: string; note?: string; maxUses?: number };
+type ActiveVoucher = { id: string; contentId: string; createdAt: string; note?: string; maxUses?: number; usedCount?: number };
 type RedeemedVoucher = { id: string; contentId: string; redeemedAt: string; note?: string };
 
 export default function VoucherAdmin() {
@@ -23,6 +24,7 @@ export default function VoucherAdmin() {
   const [contentId, setContentId] = useState('s1');
   const [count, setCount] = useState(5);
   const [note, setNote] = useState('');
+  const [maxUses, setMaxUses] = useState(1);
   const [busy, setBusy] = useState(false);
   const [vouchers, setVouchers] = useState<Voucher[]>([]);
   const [error, setError] = useState('');
@@ -71,7 +73,7 @@ export default function VoucherAdmin() {
     setVouchers([]);
     setBusy(true);
     try {
-      const body = JSON.stringify({ contentId, count, note: note.trim() || null });
+      const body = JSON.stringify({ contentId, count, note: note.trim() || null, ...(maxUses > 1 ? { maxUses } : {}) });
       const res = await aymFetch('/api/v1/extension/aym-vision/voucher/create', {
         method: 'POST',
         body,
@@ -226,6 +228,20 @@ export default function VoucherAdmin() {
 
           <div>
             <label className="block text-xs font-semibold text-slate-500 mb-1">
+              Sammelkontingent <span className="font-normal text-slate-400">(Einlösungen pro Code — 1 = Einzelcode)</span>
+            </label>
+            <input
+              type="number"
+              min={1}
+              max={500}
+              value={maxUses}
+              onChange={(e) => setMaxUses(Math.max(1, Math.min(500, Number(e.target.value))))}
+              className="w-full rounded-xl border border-slate-300 px-4 py-3 text-sm outline-none focus:border-sky-400 focus:ring-2 focus:ring-sky-100"
+            />
+          </div>
+
+          <div>
+            <label className="block text-xs font-semibold text-slate-500 mb-1">
               Notiz <span className="font-normal text-slate-400">(optional — wofür sind diese Codes?)</span>
             </label>
             <input
@@ -320,13 +336,16 @@ export default function VoucherAdmin() {
                   <p className="text-xs text-slate-400">Keine aktiven Codes.</p>
                 ) : (
                   <div className="divide-y divide-slate-100 rounded-xl border border-slate-100 overflow-hidden">
-                    <div className="grid grid-cols-[1fr_1fr_auto_auto_auto] gap-3 px-3 py-1.5 bg-slate-50 text-xs font-semibold text-slate-500">
-                      <span>UUID</span><span>Wofür</span><span>Staffel</span><span>Erstellt</span><span />
+                    <div className="grid grid-cols-[1fr_1fr_auto_auto_auto_auto] gap-3 px-3 py-1.5 bg-slate-50 text-xs font-semibold text-slate-500">
+                      <span>UUID</span><span>Wofür</span><span>Lizenzen</span><span>Staffel</span><span>Erstellt</span><span />
                     </div>
                     {activeVouchers.map((v) => (
-                      <div key={v.id} className="grid grid-cols-[1fr_1fr_auto_auto_auto] gap-3 px-3 py-2 items-center">
+                      <div key={v.id} className="grid grid-cols-[1fr_1fr_auto_auto_auto_auto] gap-3 px-3 py-2 items-center">
                         <span className="font-mono text-xs text-slate-700 break-all">{v.id}</span>
                         <span className="text-xs text-slate-500 italic">{v.note || '—'}</span>
+                        <span className="text-xs font-mono text-teal-700 whitespace-nowrap">
+                          {(v.maxUses ?? 1) > 1 ? `${v.usedCount ?? 0}/${v.maxUses}` : '1×'}
+                        </span>
                         <span className="text-xs text-slate-600 whitespace-nowrap">{v.contentId}</span>
                         <span className="text-xs text-slate-400 whitespace-nowrap">{formatDate(v.createdAt)}</span>
                         <button

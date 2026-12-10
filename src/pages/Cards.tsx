@@ -154,12 +154,9 @@ const isCollected = isMyCard ? true : state === 'collected';
             
 {isMyCard ? (
   <span className="text-2xl">🪪</span>
-) : isLocked ? (
-  <span className="text-2xl">❓</span>
 ) : (
   (() => {
     const portrait = (character as any)?.card?.portrait as string | undefined;
-
     return portrait ? (
       <img
         alt=""
@@ -188,7 +185,7 @@ const isCollected = isMyCard ? true : state === 'collected';
   </div>
 ) : isLocked ? (
   <div className="mt-1 text-xs text-slate-600/80">
-    {t('charactersUi.lockedHint', { defaultValue: 'Wird später freigeschaltet.' })}
+    {t('charactersUi.lockedHint', { defaultValue: 'Noch nicht freigeschaltet.' })}
   </div>
 ) : (
   <div className="mt-1 text-xs text-slate-700/80">

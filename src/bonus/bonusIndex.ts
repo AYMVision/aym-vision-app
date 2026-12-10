@@ -182,7 +182,13 @@ const S2_RESERVED: Set<CharacterId> = new Set([
   'dominik', 'aylin', 'mia', 'tom', 'markus', 'elsa', 'igor', 'emma', 'farida',
 ]);
 
+// Reine Story-Charaktere (Nebenfiguren, NPCs) — erscheinen in Szenen, aber nie im Freundebuch
+const STORY_ONLY: Set<CharacterId> = new Set([
+  'digitalghost7b', 'digitalghosts7b', 'opa', 'falke27',
+]);
+
 const CHARACTER_CARDS: BonusItem[] = ALL_CHARACTER_IDS
+  .filter((characterId) => !STORY_ONLY.has(characterId))
   .map((characterId) => {
     const unlockRef = buildCharacterUnlockRef(characterId);
 
