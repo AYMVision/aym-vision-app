@@ -40,6 +40,7 @@ import { exportBackup, importBackup } from '../common/backupRestore';
 import TransferExportPanel from '../components/TransferExportPanel';
 import TransferImportPanel from '../components/TransferImportPanel';
 import { RestoreIdentityModal } from '../identity/RestoreIdentityModal';
+import BackupSheetsPanel from '../components/BackupSheetsPanel';
 import { hasDiaryPin, resetDiaryPin } from '../diary/diaryPin';
 import { getConsentStatus, setConsent } from '../analytics/consent';
 import {
@@ -1960,6 +1961,8 @@ export default function AdultSettings() {
                   </div>
                 </section>
               )}
+
+              {eduMode && <BackupSheetsPanel />}
 
               <section className="rounded-2xl border border-dashed border-slate-200 bg-slate-50 p-5">
                 <h3 className="text-base font-semibold text-slate-800">

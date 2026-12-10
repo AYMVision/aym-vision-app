@@ -432,6 +432,12 @@ export default function ProfileSwitcherModal({ onClose, onSwitched }: Props) {
                 Noch {licenseRemaining} Lizenz{licenseRemaining !== 1 ? 'en' : ''} verfügbar
               </div>
             )}
+            {isEducationMode() && (
+              <div className="rounded-xl bg-amber-50 border border-amber-100 px-3 py-2 text-xs text-amber-800 text-left leading-relaxed">
+                Sicherungsblatt nicht vergessen: Verwaltungsbereich → „Sicherungsblätter als PDF“
+                (gesammelt für alle Profile möglich).
+              </div>
+            )}
             <button
               type="button"
               onClick={() => {

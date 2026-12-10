@@ -378,6 +378,10 @@ export default function SchoolSetupWizard() {
               eingegebenen Code bereits freigeschaltet. Für jedes weitere Kind:
               „+ Neues Profil“ und einen neuen Code.
             </p>
+            <p className="mt-2 text-xs text-slate-400 leading-relaxed">
+              Tipp: Wenn alle Profile angelegt sind, im Verwaltungsbereich die
+              „Sicherungsblätter als PDF“ erstellen.
+            </p>
           </div>
           <div className="space-y-3">
             <div>
