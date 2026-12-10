@@ -11,6 +11,10 @@ import { setConsent } from '../analytics/consent';
 import { aymFetch } from '../identity/handshake';
 import { parseVoucherInput } from '../shop/qrScanner';
 import { isIndividualSchoolCodes } from '../settings/schoolVoucherMode';
+import { redeemForActiveProfile, redeemOutcomeMessage } from '../shop/redeemForActiveProfile';
+import VoucherCodeEntry from '../shop/VoucherCodeEntry';
+import { getActiveProfileId } from '../profile/profileStorage';
+import { updateProfileMeta, setProfilePin } from '../profile/profileIndex';
 
 type Step = 'legal' | 'code' | 'access' | 'done';
 
@@ -66,7 +70,53 @@ export default function SchoolSetupWizard() {
   const [voucherSuccess, setVoucherSuccess] = useState(false);
   const [remainingUses, setRemainingUses] = useState<number | null>(null);
 
+  // Erstes Kinderprofil (Einzel-Codes): Name + PIN für das Profil, das den
+  // Einrichtungs-Code bekommen hat
+  const [firstName, setFirstName] = useState('');
+  const [firstPin, setFirstPin] = useState('');
+  const [firstPinRepeat, setFirstPinRepeat] = useState('');
+  const [firstError, setFirstError] = useState('');
+  const [firstBusy, setFirstBusy] = useState(false);
+  const [firstSkipped, setFirstSkipped] = useState(false);
+  // Nur direkt nach dem Einlösen des Einrichtungs-Codes das erste Profil benennen
+  const [setupCodeRedeemed, setSetupCodeRedeemed] = useState(false);
+
   const close = () => navigate(-1);
+
+  async function handleSetupCode(voucherId: string) {
+    setVoucherBusy(true);
+    setVoucherError('');
+    try {
+      const outcome = await redeemForActiveProfile(voucherId);
+      if (outcome.kind !== 'ok') {
+        setVoucherError(redeemOutcomeMessage(outcome) ?? '');
+        return;
+      }
+      activateEducationMode();
+      setSetupCodeRedeemed(true);
+      setStep(hasParentPasscode() ? 'done' : 'code');
+    } finally {
+      setVoucherBusy(false);
+    }
+  }
+
+  async function handleFirstProfileSubmit() {
+    setFirstError('');
+    const name = firstName.trim();
+    if (!name) { setFirstError('Bitte einen Namen eingeben.'); return; }
+    if (!/^\d{4}$/.test(firstPin)) { setFirstError('Die PIN muss aus 4 Ziffern bestehen.'); return; }
+    if (firstPin !== firstPinRepeat) { setFirstError('Die PINs stimmen nicht überein.'); return; }
+    const profileId = getActiveProfileId();
+    if (!profileId) { setFirstError('Kein Profil gefunden. Bitte die Seite neu laden.'); return; }
+    setFirstBusy(true);
+    try {
+      updateProfileMeta(profileId, { displayName: name });
+      await setProfilePin(profileId, firstPin);
+      navigate('/stories');
+    } finally {
+      setFirstBusy(false);
+    }
+  }
 
   function advanceToAccess() {
     markParentSetupDone();
@@ -228,8 +278,8 @@ export default function SchoolSetupWizard() {
   }
 
   // ── Zugang ─────────────────────────────────────────────────────────────────
-  // Einzel-Codes: kein Sammel-Code nötig — jedes Kind scannt beim Anlegen
-  // seines Profils eine eigene QR-Karte.
+  // Einzel-Codes: Die Lehrkraft scannt bei der Einrichtung einen Code.
+  // Er wird sofort eingelöst (= geprüft) und gehört zum ersten Kinderprofil.
   if (step === 'access' && isIndividualSchoolCodes()) {
     return (
       <div className="min-h-screen bg-gradient-to-br from-teal-50 via-white to-white flex flex-col items-center justify-start px-4 py-10">
@@ -237,24 +287,18 @@ export default function SchoolSetupWizard() {
           <CloseButton onClose={close} />
           <div className="text-center">
             <div className="text-4xl mb-2">🎟️</div>
-            <h1 className="text-2xl font-extrabold text-slate-900">Schulmodus aktivieren</h1>
-          </div>
-          <div className="rounded-2xl border border-teal-200 bg-teal-50 p-4 space-y-2 text-sm text-teal-900 leading-relaxed">
-            <p>
-              <strong>Jedes Kind bekommt eine eigene Code-Karte</strong> mit QR-Code.
-            </p>
-            <p>
-              Beim Anlegen eines Kinderprofils wird die Karte gescannt (oder der Code abgetippt).
-              Damit ist das Profil freigeschaltet. Jede Karte funktioniert nur einmal.
+            <h1 className="text-2xl font-extrabold text-slate-900">Code eingeben</h1>
+            <p className="mt-2 text-sm text-slate-500 leading-relaxed">
+              Bitte einen Code von der Code-Karte scannen oder abtippen.
+              Er gilt für das erste Kinderprofil auf diesem Gerät.
             </p>
           </div>
-          <button
-            type="button"
-            onClick={() => { activateEducationMode(); setStep('code'); }}
-            className="w-full py-3 rounded-2xl bg-teal-600 text-white font-extrabold text-sm hover:bg-teal-700 transition-colors"
-          >
-            Schulmodus aktivieren →
-          </button>
+          <VoucherCodeEntry
+            onCode={(id) => void handleSetupCode(id)}
+            busy={voucherBusy}
+            error={voucherError || null}
+            onInputChange={() => setVoucherError('')}
+          />
         </div>
       </div>
     );
@@ -316,6 +360,79 @@ export default function SchoolSetupWizard() {
             </div>
             {voucherError && <p className="text-xs text-red-600">{voucherError}</p>}
           </div>
+        </div>
+      </div>
+    );
+  }
+
+  // ── Erstes Kinderprofil (Einzel-Codes) ────────────────────────────────────
+  if (isIndividualSchoolCodes() && setupCodeRedeemed && !firstSkipped) {
+    return (
+      <div className="min-h-screen bg-gradient-to-br from-teal-50 via-white to-white flex flex-col items-center justify-start px-4 py-10">
+        <div className="w-full max-w-sm space-y-5">
+          <div className="text-center">
+            <div className="text-4xl mb-2">✅</div>
+            <h1 className="text-2xl font-extrabold text-slate-900">Gerät ist eingerichtet</h1>
+            <p className="mt-2 text-sm text-slate-500 leading-relaxed">
+              Jetzt das <strong>erste Kinderprofil</strong> einrichten. Es ist mit dem eben
+              eingegebenen Code bereits freigeschaltet. Für jedes weitere Kind:
+              „+ Neues Profil“ und einen neuen Code.
+            </p>
+          </div>
+          <div className="space-y-3">
+            <div>
+              <label className="block text-xs text-slate-500 mb-1">Name des Profils</label>
+              <input
+                type="text"
+                value={firstName}
+                maxLength={20}
+                onChange={(e) => { setFirstName(e.target.value); setFirstError(''); }}
+                placeholder="z. B. Vorname oder Spitzname"
+                className="w-full rounded-xl border border-slate-300 px-3 py-3 text-[16px] focus:outline-none focus:ring-2 focus:ring-teal-300"
+              />
+            </div>
+            <div>
+              <label className="block text-xs text-slate-500 mb-1">PIN für das Kind (4 Ziffern)</label>
+              <input
+                type="password"
+                inputMode="numeric"
+                maxLength={4}
+                value={firstPin}
+                onChange={(e) => { setFirstPin(e.target.value.replace(/\D/g, '')); setFirstError(''); }}
+                className="w-full rounded-xl border border-slate-300 px-3 py-3 text-[16px] tracking-widest focus:outline-none focus:ring-2 focus:ring-teal-300"
+                autoComplete="off"
+              />
+            </div>
+            <div>
+              <label className="block text-xs text-slate-500 mb-1">PIN wiederholen</label>
+              <input
+                type="password"
+                inputMode="numeric"
+                maxLength={4}
+                value={firstPinRepeat}
+                onChange={(e) => { setFirstPinRepeat(e.target.value.replace(/\D/g, '')); setFirstError(''); }}
+                onKeyDown={(e) => { if (e.key === 'Enter') void handleFirstProfileSubmit(); }}
+                className="w-full rounded-xl border border-slate-300 px-3 py-3 text-[16px] tracking-widest focus:outline-none focus:ring-2 focus:ring-teal-300"
+                autoComplete="off"
+              />
+            </div>
+            {firstError && <p className="text-sm text-red-600">{firstError}</p>}
+          </div>
+          <button
+            type="button"
+            disabled={firstBusy}
+            onClick={() => void handleFirstProfileSubmit()}
+            className="w-full py-3 rounded-2xl bg-teal-600 text-white font-extrabold text-sm hover:bg-teal-700 disabled:opacity-40 transition-colors"
+          >
+            {firstBusy ? '…' : 'Profil speichern und starten →'}
+          </button>
+          <button
+            type="button"
+            onClick={() => setFirstSkipped(true)}
+            className="w-full text-sm text-slate-400 hover:text-slate-600 text-center"
+          >
+            Später einrichten
+          </button>
         </div>
       </div>
     );

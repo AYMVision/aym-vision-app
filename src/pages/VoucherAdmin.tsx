@@ -6,56 +6,18 @@ import { isParentUnlocked, hasParentPasscode, verifyParentPasscode, setParentPas
 import { canOpenTestSettings } from '../settings/testAccess';
 import { getAdminVerified } from '../settings/adminCheck';
 import { isIndividualSchoolCodes } from '../settings/schoolVoucherMode';
-import QRCode from 'qrcode';
+import { buildCodeCardsPdf, shareOrDownloadPdf } from '../shop/schoolPdf';
 
-function escapeHtml(s: string): string {
-  return s.replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]!));
-}
-
-// Öffnet eine Druckseite mit einer QR-Karte pro Code (zum Ausschneiden).
-async function printQrCards(codes: { id: string }[], note: string): Promise<string | null> {
-  const win = window.open('', '_blank');
-  if (!win) return 'Das Druckfenster wurde blockiert. Bitte Pop-ups für diese Seite erlauben.';
-  win.document.write('<p style="font-family:sans-serif">QR-Karten werden erstellt…</p>');
+// Erzeugt eine PDF mit einer QR-Karte pro Code und öffnet Teilen/Download.
+async function exportCodeCardsPdf(codes: { id: string }[]): Promise<string | null> {
+  if (codes.length === 0) return 'Keine Codes zum Exportieren.';
   try {
-    const qrs = await Promise.all(
-      codes.map((c) => QRCode.toDataURL(c.id, { width: 360, margin: 1, errorCorrectionLevel: 'M' })),
-    );
-    const title = note.trim() ? escapeHtml(note.trim()) : '';
-    const cards = codes.map((c, i) => `
-      <div class="card">
-        <div class="brand">Amy Surfwing</div>
-        <div class="sub">Dein Zugangscode</div>
-        <img src="${qrs[i]}" alt="QR-Code" />
-        <div class="code">${escapeHtml(c.id)}</div>
-        ${title ? `<div class="note">${title}</div>` : ''}
-        <div class="name">Name: ______________________</div>
-      </div>`).join('');
-    win.document.open();
-    win.document.write(`<!doctype html><html lang="de"><head><meta charset="utf-8">
-      <title>Code-Karten${title ? ' – ' + title : ''}</title>
-      <style>
-        * { box-sizing: border-box; }
-        body { font-family: system-ui, -apple-system, "Segoe UI", Roboto, sans-serif; margin: 12mm; color: #0f172a; }
-        .hint { font-size: 13px; color: #475569; margin-bottom: 10mm; }
-        .grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 6mm; }
-        .card { border: 1px dashed #94a3b8; border-radius: 4mm; padding: 5mm; text-align: center; break-inside: avoid; page-break-inside: avoid; }
-        .brand { font-weight: 800; font-size: 15px; }
-        .sub { font-size: 11px; color: #475569; margin-bottom: 2mm; }
-        img { width: 38mm; height: 38mm; image-rendering: pixelated; }
-        .code { font-family: ui-monospace, Menlo, monospace; font-size: 8.5px; word-break: break-all; margin-top: 1mm; }
-        .note { font-size: 10px; color: #475569; margin-top: 1.5mm; }
-        .name { font-size: 11px; margin-top: 3mm; text-align: left; }
-        @media print { .hint { display: none; } body { margin: 8mm; } }
-      </style></head><body>
-      <div class="hint">${codes.length} Karten. Drucken mit <strong>Strg/Cmd + P</strong>, dann entlang der gestrichelten Linien ausschneiden. Jede Karte gilt für genau ein Kind.</div>
-      <div class="grid">${cards}</div>
-      </body></html>`);
-    win.document.close();
+    const blob = await buildCodeCardsPdf(codes.map((c) => c.id));
+    const date = new Date().toISOString().slice(0, 10);
+    await shareOrDownloadPdf(blob, `Amy-Surfwing-Codes-${date}.pdf`, 'Amy Surfwing – Code-Karten');
     return null;
   } catch {
-    win.close();
-    return 'QR-Karten konnten nicht erstellt werden.';
+    return 'Die PDF konnte nicht erstellt werden. Bitte noch einmal versuchen.';
   }
 }
 
@@ -84,6 +46,7 @@ export default function VoucherAdmin() {
   const [vouchers, setVouchers] = useState<Voucher[]>([]);
   const [error, setError] = useState('');
   const [copied, setCopied] = useState<string | null>(null);
+  const [pdfBusy, setPdfBusy] = useState(false);
 
   const [listBusy, setListBusy] = useState(false);
   const [listError, setListError] = useState('');
@@ -343,26 +306,28 @@ export default function VoucherAdmin() {
                   <p className="text-xs text-slate-400 italic mt-0.5">{vouchers[0].note}</p>
                 )}
               </div>
-              <div className="flex items-center gap-3">
-                <button
-                  type="button"
-                  onClick={async () => {
-                    const err = await printQrCards(vouchers, vouchers[0]?.note ?? note);
-                    if (err) setError(err);
-                  }}
-                  className="text-xs font-semibold text-teal-700 hover:text-teal-900"
-                >
-                  🖨️ Als QR-Karten drucken
-                </button>
-                <button
-                  type="button"
-                  onClick={copyAll}
-                  className="text-xs font-semibold text-teal-700 hover:text-teal-900"
-                >
-                  {copied === 'all' ? 'Kopiert ✓' : 'Alle kopieren'}
-                </button>
-              </div>
+              <button
+                type="button"
+                onClick={copyAll}
+                className="text-xs font-semibold text-teal-700 hover:text-teal-900"
+              >
+                {copied === 'all' ? 'Kopiert ✓' : 'Alle kopieren'}
+              </button>
             </div>
+
+            <button
+              type="button"
+              disabled={pdfBusy}
+              onClick={async () => {
+                setPdfBusy(true);
+                const err = await exportCodeCardsPdf(vouchers);
+                setPdfBusy(false);
+                if (err) setError(err);
+              }}
+              className="w-full rounded-xl bg-teal-600 px-4 py-3 text-sm font-semibold text-white hover:bg-teal-700 disabled:opacity-50 transition-colors"
+            >
+              {pdfBusy ? 'PDF wird erstellt…' : `📄 Alle ${vouchers.length} als QR-Karten (PDF)`}
+            </button>
 
             <div className="divide-y divide-slate-100">
               {vouchers.map((v) => (
@@ -407,6 +372,25 @@ export default function VoucherAdmin() {
                 <div className="text-xs font-semibold text-slate-500 uppercase tracking-wide mb-2">
                   Aktiv — {activeVouchers.length} Code{activeVouchers.length !== 1 ? 's' : ''}
                 </div>
+                {(() => {
+                  const schoolCodes = activeVouchers.filter((v) => v.contentId === 's1-educator');
+                  if (schoolCodes.length === 0) return null;
+                  return (
+                    <button
+                      type="button"
+                      disabled={pdfBusy}
+                      onClick={async () => {
+                        setPdfBusy(true);
+                        const err = await exportCodeCardsPdf(schoolCodes);
+                        setPdfBusy(false);
+                        if (err) setListError(err);
+                      }}
+                      className="mb-3 w-full rounded-xl border border-teal-200 bg-teal-50 px-4 py-2.5 text-sm font-semibold text-teal-800 hover:bg-teal-100 disabled:opacity-50 transition-colors"
+                    >
+                      {pdfBusy ? 'PDF wird erstellt…' : `📄 Alle ${schoolCodes.length} offenen Schul-Codes als QR-Karten (PDF)`}
+                    </button>
+                  );
+                })()}
                 {activeVouchers.length === 0 ? (
                   <p className="text-xs text-slate-400">Keine aktiven Codes.</p>
                 ) : (
@@ -432,14 +416,14 @@ export default function VoucherAdmin() {
                         </button>
                         <button
                           type="button"
-                          title="Als QR-Karte drucken"
+                          title="Als QR-Karte (PDF)"
                           onClick={async () => {
-                            const err = await printQrCards([v], v.note ?? '');
+                            const err = await exportCodeCardsPdf([v]);
                             if (err) setListError(err);
                           }}
                           className="shrink-0 text-xs font-semibold text-teal-600 hover:text-teal-800"
                         >
-                          🖨️
+                          📄
                         </button>
                       </div>
                     ))}

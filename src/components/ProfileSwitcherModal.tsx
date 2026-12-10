@@ -1,7 +1,7 @@
 // src/components/ProfileSwitcherModal.tsx
 // Bottom-Sheet Modal für Profilwechsel innerhalb der App.
 
-import { useState, useEffect, useRef, useCallback } from 'react';
+import { useState, useEffect } from 'react';
 import { useNavigate } from 'react-router-dom';
 import AvatarLookCircle from './AvatarLookCircle';
 import {
@@ -18,8 +18,9 @@ import { isEducationMode, loadSettings } from '../settings/appSettings';
 import { loadIdentity } from '../identity/storage';
 import { aymFetch } from '../identity/handshake';
 import { refreshOwnership } from '../shop/ownership';
-import { parseVoucherInput, scanFromVideo } from '../shop/qrScanner';
 import { isIndividualSchoolCodes } from '../settings/schoolVoucherMode';
+import { redeemForActiveProfile, redeemOutcomeMessage } from '../shop/redeemForActiveProfile';
+import VoucherCodeEntry from '../shop/VoucherCodeEntry';
 import ParentGateDialog from './ParentGateDialog';
 
 // PIN-Fehlversuch-Tracking: nach 5 Versuchen 30s Sperre, nach 10 Versuchen 5 Min.
@@ -70,30 +71,6 @@ export default function ProfileSwitcherModal({ onClose, onSwitched }: Props) {
   const [licenseBusy, setLicenseBusy] = useState(false);
   const [licenseError, setLicenseError] = useState<string | null>(null);
   const [lockSecondsLeft, setLockSecondsLeft] = useState(0);
-
-  // Einzel-Code pro Kind (Schulmodus, SCHOOL_VOUCHER_MODE = 'individual')
-  const [childCodeInput, setChildCodeInput] = useState('');
-  const [scanning, setScanning] = useState(false);
-  const videoRef = useRef<HTMLVideoElement>(null);
-  const streamRef = useRef<MediaStream | null>(null);
-  const scanIntervalRef = useRef<ReturnType<typeof setInterval> | null>(null);
-
-  const stopCamera = useCallback(() => {
-    if (scanIntervalRef.current) {
-      clearInterval(scanIntervalRef.current);
-      scanIntervalRef.current = null;
-    }
-    if (streamRef.current) {
-      streamRef.current.getTracks().forEach((tr) => tr.stop());
-      streamRef.current = null;
-    }
-    setScanning(false);
-  }, []);
-
-  useEffect(() => () => stopCamera(), [stopCamera]);
-  useEffect(() => {
-    if (phase !== 'childCode') stopCamera();
-  }, [phase, stopCamera]);
 
   useEffect(() => {
     if (lockSecondsLeft <= 0) return;
@@ -176,8 +153,7 @@ export default function ProfileSwitcherModal({ onClose, onSwitched }: Props) {
       setNewCreatedId(meta.id);
 
       if (isIndividualSchoolCodes()) {
-        // Jedes Kind löst seine eigene Code-Karte ein
-        setChildCodeInput('');
+        // Jedes Kinderprofil bekommt einen eigenen Code (Lehrkraft scannt ihn ein)
         setPhase('childCode');
         return;
       }
@@ -229,18 +205,8 @@ export default function ProfileSwitcherModal({ onClose, onSwitched }: Props) {
     setLicenseBusy(true);
     setLicenseError(null);
     try {
-      const identity = loadIdentity() ?? (await initIdentity());
-      if (!identity) {
-        setLicenseError('Profil ist noch nicht bereit. Bitte kurz warten und noch einmal versuchen.');
-        return;
-      }
-      const { deriveBackendProfileId } = await import('../identity/keys');
-      const backendProfileId = deriveBackendProfileId(identity.mnemonic);
-      const body = JSON.stringify({ voucherId, profileId: backendProfileId, termsVersion: null });
-      const res = await aymFetch('/api/v1/extension/aym-vision/voucher/redeem', { method: 'POST', body });
-      if (res.ok || res.status === 409) {
-        // 409 = dieses Profil hat den Zugang schon — auch OK
-        await refreshOwnership();
+      const outcome = await redeemForActiveProfile(voucherId);
+      if (outcome.kind === 'ok') {
         setLicenseRemaining(null);
         setNewPin('');
         setNewPinFirst('');
@@ -248,48 +214,9 @@ export default function ProfileSwitcherModal({ onClose, onSwitched }: Props) {
         setPhase('licenseSuccess');
         return;
       }
-      if (res.status === 404) {
-        setLicenseError('Dieser Code ist ungültig oder wurde schon benutzt. Bitte nimm eine andere Karte oder frag deine Lehrkraft.');
-      } else {
-        setLicenseError(`Das hat nicht geklappt (Fehler ${res.status}). Bitte noch einmal versuchen.`);
-      }
-    } catch {
-      setLicenseError('Keine Verbindung zum Server. Bitte Internet prüfen und noch einmal versuchen.');
+      setLicenseError(redeemOutcomeMessage(outcome));
     } finally {
       setLicenseBusy(false);
-    }
-  }
-
-  function handleChildCodeSubmit() {
-    const id = parseVoucherInput(childCodeInput);
-    if (!id) {
-      setLicenseError('Das sieht nicht wie ein gültiger Code aus. Bitte genau abtippen oder die Karte scannen.');
-      return;
-    }
-    void redeemChildCode(id);
-  }
-
-  async function startCamera() {
-    setLicenseError(null);
-    try {
-      const stream = await navigator.mediaDevices.getUserMedia({ video: { facingMode: 'environment' } });
-      streamRef.current = stream;
-      if (videoRef.current) {
-        videoRef.current.srcObject = stream;
-        void videoRef.current.play();
-      }
-      setScanning(true);
-      scanIntervalRef.current = setInterval(async () => {
-        if (!videoRef.current || videoRef.current.readyState < 2) return;
-        const result = await scanFromVideo(videoRef.current);
-        if ('voucherId' in result) {
-          stopCamera();
-          setChildCodeInput(result.voucherId);
-          void redeemChildCode(result.voucherId);
-        }
-      }, 800);
-    } catch {
-      setLicenseError('Kamera nicht verfügbar – bitte den Code unter dem QR-Code abtippen.');
     }
   }
 
@@ -475,7 +402,7 @@ export default function ProfileSwitcherModal({ onClose, onSwitched }: Props) {
             <h2 className="text-base font-bold text-slate-900 text-center">Neues Profil anlegen?</h2>
             <p className="text-sm text-slate-500 text-center leading-snug">
               {isIndividualSchoolCodes()
-                ? 'Halte die Code-Karte für dieses Kind bereit. Sie wird gleich gescannt.'
+                ? 'Für jedes Kinderprofil wird ein eigener Code benötigt. Bitte die Code-Karte bereithalten.'
                 : 'Dieser Schritt verbraucht eine Lizenz des Schul-Codes.'}
             </p>
             <button
@@ -525,66 +452,23 @@ export default function ProfileSwitcherModal({ onClose, onSwitched }: Props) {
           <div className="space-y-4">
             <div className="text-center">
               <div className="text-3xl">🎟️</div>
-              <h2 className="mt-1 text-base font-bold text-slate-900">Code-Karte scannen</h2>
+              <h2 className="mt-1 text-base font-bold text-slate-900">Code für dieses Profil</h2>
               <p className="text-sm text-slate-500 leading-snug">
-                Jede Karte funktioniert nur einmal.
+                Bitte einen neuen Code scannen oder abtippen. Jeder Code gilt für genau ein Kinderprofil.
               </p>
             </div>
 
-            <div className="rounded-2xl overflow-hidden bg-black aspect-[4/3] relative">
-              <video ref={videoRef} className="w-full h-full object-cover" playsInline muted />
-              {!scanning && (
-                <div className="absolute inset-0 flex items-center justify-center bg-slate-800">
-                  <button
-                    type="button"
-                    onClick={() => void startCamera()}
-                    disabled={licenseBusy}
-                    className="px-5 py-3 bg-teal-500 text-white font-bold rounded-xl hover:bg-teal-600 disabled:opacity-50 transition-colors"
-                  >
-                    📷 Karte scannen
-                  </button>
-                </div>
-              )}
-              {scanning && (
-                <div className="absolute inset-0 flex items-center justify-center pointer-events-none">
-                  <div className="w-40 h-40 border-4 border-white/70 rounded-2xl" />
-                </div>
-              )}
-            </div>
-
-            <div className="text-center text-xs text-slate-400">oder Code abtippen</div>
-
-            <div className="flex gap-2">
-              <input
-                type="text"
-                value={childCodeInput}
-                onChange={(e) => { setChildCodeInput(e.target.value); setLicenseError(null); }}
-                onKeyDown={(e) => { if (e.key === 'Enter') handleChildCodeSubmit(); }}
-                placeholder="z. B. 3f2a9c1e-7b4d-…"
-                autoCapitalize="none"
-                autoCorrect="off"
-                spellCheck={false}
-                className="flex-1 min-w-0 rounded-xl border border-slate-300 px-3 py-2.5 text-[16px] font-mono focus:outline-none focus:ring-2 focus:ring-teal-300"
-              />
-              <button
-                type="button"
-                onClick={handleChildCodeSubmit}
-                disabled={!childCodeInput.trim() || licenseBusy}
-                className="shrink-0 rounded-xl bg-teal-600 px-4 py-2.5 text-sm font-bold text-white hover:bg-teal-700 disabled:opacity-40 transition-colors"
-              >
-                {licenseBusy ? '…' : 'Einlösen'}
-              </button>
-            </div>
-
-            {licenseError && (
-              <p className="text-sm text-red-600 text-center">{licenseError}</p>
-            )}
+            <VoucherCodeEntry
+              onCode={(id) => void redeemChildCode(id)}
+              busy={licenseBusy}
+              error={licenseError}
+              onInputChange={() => setLicenseError(null)}
+            />
 
             <button
               type="button"
               onClick={() => {
-                stopCamera();
-                setLicenseError('Das Profil wurde ohne Code angelegt. Den Code kannst du später im Verwaltungsbereich einlösen.');
+                setLicenseError('Das Profil wurde ohne Code angelegt. Der Code kann später im Verwaltungsbereich eingelöst werden.');
                 setPhase('list');
               }}
               className="w-full text-sm text-slate-400 hover:text-slate-600 text-center"
