@@ -3,6 +3,7 @@ import { Link } from 'react-router-dom';
 import Layout from '../components/Layout';
 import { aymFetch } from '../identity/handshake';
 import { isParentUnlocked, hasParentPasscode, verifyParentPasscode, setParentPasscode, setParentUnlockedForMinutes } from '../settings/parentLock';
+import { canOpenTestSettings } from '../settings/testAccess';
 
 const CONTENT_OPTIONS = [
   { id: 's1', label: 'Staffel 1 (s1) — Einzelkauf, alle 5 Episoden' },
@@ -133,7 +134,7 @@ export default function VoucherAdmin() {
     catch { return iso; }
   }
 
-  if (!isParentUnlocked()) {
+  if (!isParentUnlocked() && !canOpenTestSettings()) {
     const needsSetup = !hasParentPasscode();
     return (
       <Layout backPath="/adult-settings" hideFooter>
