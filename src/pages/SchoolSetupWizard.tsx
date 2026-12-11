@@ -36,7 +36,7 @@ function CloseButton({ onClose }: { onClose: () => void }) {
 }
 
 function activateEducationMode() {
-  saveSettings({ educationMode: true, dailyLockEnabled: false, unlockPerWeek: 10 });
+  saveSettings({ educationMode: true, dailyLockEnabled: false, unlockPerWeek: 5 });
   setConsent(false);
 }
 

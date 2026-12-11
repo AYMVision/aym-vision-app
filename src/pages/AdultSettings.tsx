@@ -41,6 +41,7 @@ import TransferExportPanel from '../components/TransferExportPanel';
 import TransferImportPanel from '../components/TransferImportPanel';
 import { RestoreIdentityModal } from '../identity/RestoreIdentityModal';
 import BackupSheetsPanel from '../components/BackupSheetsPanel';
+import MasterCodesSection from '../components/MasterCodesSection';
 import { hasDiaryPin, resetDiaryPin } from '../diary/diaryPin';
 import { getConsentStatus, setConsent } from '../analytics/consent';
 import {
@@ -1964,22 +1965,8 @@ export default function AdultSettings() {
 
               {eduMode && <BackupSheetsPanel />}
 
-              <section className="rounded-2xl border border-dashed border-slate-200 bg-slate-50 p-5">
-                <h3 className="text-base font-semibold text-slate-800">
-                  Staffel-Codes
-                </h3>
-                <p className="mt-1 text-sm text-slate-600">
-                  Codes erstellen und verwalten (nur auf dem Master-Gerät möglich).
-                </p>
-                <div className="mt-3">
-                  <Link
-                    to="/voucher-admin"
-                    className="text-sm font-semibold text-[var(--color-teal-700)] hover:text-[var(--color-teal-900)]"
-                  >
-                    Zur Code-Verwaltung →
-                  </Link>
-                </div>
-              </section>
+              {/* Code-Verwaltung nur auf dem Master-Gerät */}
+              <MasterCodesSection />
 
               {canOpenTestSettings() ? (
                 <section className="rounded-2xl border border-dashed border-slate-200 bg-slate-50 p-5">

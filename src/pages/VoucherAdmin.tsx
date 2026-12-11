@@ -5,6 +5,7 @@ import { aymFetch } from '../identity/handshake';
 import { isParentUnlocked, hasParentPasscode, verifyParentPasscode, setParentPasscode, setParentUnlockedForMinutes } from '../settings/parentLock';
 import { canOpenTestSettings } from '../settings/testAccess';
 import { getAdminVerified } from '../settings/adminCheck';
+import { useMasterDevice } from '../settings/useMasterDevice';
 import { isIndividualSchoolCodes } from '../settings/schoolVoucherMode';
 import { buildCodeCardsPdf, shareOrDownloadPdf } from '../shop/schoolPdf';
 
@@ -52,6 +53,9 @@ export default function VoucherAdmin() {
   const [listError, setListError] = useState('');
   const [activeVouchers, setActiveVouchers] = useState<ActiveVoucher[] | null>(null);
   const [redeemedVouchers, setRedeemedVouchers] = useState<RedeemedVoucher[] | null>(null);
+
+  // Nur das Master-Gerät darf diese Seite überhaupt sehen
+  const master = useMasterDevice();
 
   async function handleUnlock() {
     setPasscodeError('');
@@ -150,6 +154,29 @@ export default function VoucherAdmin() {
   function formatDate(iso: string): string {
     try { return new Date(iso).toLocaleDateString('de-DE', { day: '2-digit', month: '2-digit', year: 'numeric' }); }
     catch { return iso; }
+  }
+
+  // Ohne Master-Gerät: Seite gar nicht zeigen (kein Formular, keine Übersicht),
+  // auch nicht nach Eingabe des Verwaltungspassworts.
+  if (master !== 'yes') {
+    return (
+      <Layout backPath="/adult-settings" hideFooter>
+        <div className="mx-auto max-w-xl px-4 py-16 text-center">
+          {master === 'checking' ? (
+            <p className="text-sm text-slate-500">Zugriff wird geprüft…</p>
+          ) : (
+            <>
+              <div className="text-4xl">🔒</div>
+              <h1 className="mt-3 text-xl font-bold text-slate-900">Kein Zugriff</h1>
+              <p className="mt-2 text-sm text-slate-600">Diese Seite ist auf diesem Gerät nicht verfügbar.</p>
+              <Link to="/" className="mt-6 inline-block text-sm font-semibold text-teal-700 hover:text-teal-900">
+                Zur Startseite →
+              </Link>
+            </>
+          )}
+        </div>
+      </Layout>
+    );
   }
 
   if (!isParentUnlocked() && !canOpenTestSettings() && !getAdminVerified()) {
