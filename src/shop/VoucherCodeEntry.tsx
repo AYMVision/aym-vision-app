@@ -73,7 +73,7 @@ export default function VoucherCodeEntry({ onCode, busy = false, error, onInputC
 
   return (
     <div className="space-y-4">
-      <div className="rounded-2xl overflow-hidden bg-black aspect-[4/3] relative">
+      <div className="rounded-2xl overflow-hidden bg-black aspect-video max-h-[28dvh] w-full relative">
         <video ref={videoRef} className="w-full h-full object-cover" playsInline muted />
         {!scanning && (
           <div className="absolute inset-0 flex items-center justify-center bg-slate-800">
@@ -89,7 +89,7 @@ export default function VoucherCodeEntry({ onCode, busy = false, error, onInputC
         )}
         {scanning && (
           <div className="absolute inset-0 flex items-center justify-center pointer-events-none">
-            <div className="w-40 h-40 border-4 border-white/70 rounded-2xl" />
+            <div className="h-[70%] aspect-square border-4 border-white/70 rounded-2xl" />
           </div>
         )}
       </div>

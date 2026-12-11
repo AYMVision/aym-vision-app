@@ -1,5 +1,6 @@
 // src/components/ParentGateDialog.tsx
 import { useMemo, useState } from 'react';
+import { createPortal } from 'react-dom';
 import { useTranslation } from 'react-i18next';
 import {
   hasParentPasscode,
@@ -115,9 +116,10 @@ export default function ParentGateDialog({ open, onClose, onUnlocked }: Props) {
     setRecoveryVerified(true);
   };
 
-  return (
+  // Per Portal in <body>, damit Kopfleiste/Menü die Abfrage nie verdecken
+  return createPortal(
     <div className="fixed inset-0 z-[2000] flex items-center justify-center bg-black/40 px-4">
-      <div className="w-full max-w-[420px] rounded-2xl bg-white p-4 shadow-xl">
+      <div className="w-full max-w-[420px] max-h-[90dvh] overflow-y-auto rounded-2xl bg-white p-4 shadow-xl">
         <div className="text-lg font-semibold">{title}</div>
 
         {/* Recovery: 24-Wörter-Eingabe */}
@@ -239,6 +241,7 @@ export default function ParentGateDialog({ open, onClose, onUnlocked }: Props) {
           </>
         )}
       </div>
-    </div>
+    </div>,
+    document.body,
   );
 }

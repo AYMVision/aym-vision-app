@@ -2,6 +2,7 @@
 // Bottom-Sheet Modal für Profilwechsel innerhalb der App.
 
 import { useState, useEffect } from 'react';
+import { createPortal } from 'react-dom';
 import { useNavigate } from 'react-router-dom';
 import AvatarLookCircle from './AvatarLookCircle';
 import {
@@ -307,14 +308,16 @@ export default function ProfileSwitcherModal({ onClose, onSwitched }: Props) {
     );
   }
 
-  return (
+  // Per Portal direkt in <body>: so liegt das Blatt immer über Kopfleiste und
+  // unterem Menü (sonst verdeckt das Menü Fehlermeldungen und Knöpfe).
+  return createPortal(
     <>
-    <div className="fixed inset-0 z-50 flex items-end justify-center">
+    <div className="fixed inset-0 z-[1000] flex items-end justify-center">
       {/* Backdrop */}
       <div className="absolute inset-0 bg-black/40" onClick={onClose} />
 
-      {/* Sheet */}
-      <div className="relative w-full max-w-md bg-white rounded-t-3xl px-5 pt-5 pb-10 shadow-2xl">
+      {/* Sheet: höchstens 90 % der Bildschirmhöhe, scrollbar */}
+      <div className="relative w-full max-w-md max-h-[90dvh] overflow-y-auto overscroll-contain bg-white rounded-t-3xl px-5 pt-5 pb-[calc(2.5rem+env(safe-area-inset-bottom))] shadow-2xl">
         {/* Handle */}
         <div className="w-10 h-1 bg-slate-200 rounded-full mx-auto mb-5" />
 
@@ -600,6 +603,7 @@ export default function ProfileSwitcherModal({ onClose, onSwitched }: Props) {
         setPhase('licenseConfirm');
       }}
     />
-    </>
+    </>,
+    document.body,
   );
 }
