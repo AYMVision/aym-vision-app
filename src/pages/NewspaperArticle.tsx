@@ -165,11 +165,11 @@ export default function NewspaperArticle() {
           </div>
         )}
         {unlocked && item.coverImage ? (
-  <div className="mb-5 overflow-hidden rounded-[28px] border border-black/5 bg-white shadow-sm">
+  <div className="mb-5 overflow-hidden rounded-[28px] border border-black/5 bg-slate-100 shadow-sm aspect-[3/2]">
     <img
       src={assetUrl(item.coverImage)}
       alt=""
-      className="w-full h-auto max-h-[280px] object-cover object-top"
+      className="w-full h-full object-cover object-center"
       loading="lazy"
       decoding="async"
     />
