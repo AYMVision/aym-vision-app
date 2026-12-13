@@ -6,6 +6,7 @@ import type { InputStep } from '../types/storyTypes';
 import { STORY_CHARACTERS as characters } from '../../content/characters';
 import ChatMessage from '../../components/ChatMessage';
 import { detectContentFlags, isCriticalSafety, isNormViolation } from '../../ai/core/contentFlags';
+import { isSafetyCheckActive } from '../../settings/safetyConsent';
 import { CRISIS_MESSAGE, CRISIS_AMY_REPLY, ABUSE_MESSAGE, EATING_DISORDER_MESSAGE, PERSONAL_DATA_MESSAGE, NORM_VIOLATION_MESSAGE, ADULT_HINT_MESSAGE } from '../../ai/core/safetyMessages';
 
 type Props = {
@@ -116,19 +117,20 @@ export default function InputStepCard({ step, onSubmit }: Props) {
 
                   if (trimmed) {
                     const flags = detectContentFlags(trimmed);
-                    if (flags.abuseByAdult) {
+                    const safetyActive = isSafetyCheckActive();
+                    if (safetyActive && flags.abuseByAdult) {
                       setCapturedText(trimmed);
                       setCrisisMsg(ABUSE_MESSAGE);
                       setCrisis(true);
                       return;
                     }
-                    if (flags.eatingDisorder) {
+                    if (safetyActive && flags.eatingDisorder) {
                       setCapturedText(trimmed);
                       setCrisisMsg(EATING_DISORDER_MESSAGE);
                       setCrisis(true);
                       return;
                     }
-                    if (isCriticalSafety(flags)) {
+                    if (safetyActive && isCriticalSafety(flags)) {
                       setCapturedText(trimmed);
                       setCrisisMsg(CRISIS_MESSAGE);
                       setCrisis(true);

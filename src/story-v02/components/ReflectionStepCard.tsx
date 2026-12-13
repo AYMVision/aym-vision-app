@@ -8,6 +8,7 @@ import ChatMessage from '../../components/ChatMessage';
 import { runAmy } from '../../ai/orchestrator/runAmy';
 import type { AmyQuestionType } from '../../ai/core/amyQuestionType';
 import { detectContentFlags, isCriticalSafety, isNormViolation } from '../../ai/core/contentFlags';
+import { isSafetyCheckActive } from '../../settings/safetyConsent';
 import { isTrivialInput } from '../utils/isTrivialInput';
 import { trackReflectionStep } from '../../analytics/analyticsEvents';
 import {
@@ -59,22 +60,23 @@ export default function ReflectionStepCard({ step, onSubmit }: Props) {
 
     // --- Safety gate (runs before everything else, no AI needed) ---
     const flags = detectContentFlags(trimmed);
+    const safetyActive = isSafetyCheckActive();
 
-    if (flags.abuseByAdult) {
+    if (safetyActive && flags.abuseByAdult) {
       setLastSubmitted(trimmed);
       setCrisisText(ABUSE_MESSAGE);
       setPhase('crisis');
       return;
     }
 
-    if (flags.eatingDisorder) {
+    if (safetyActive && flags.eatingDisorder) {
       setLastSubmitted(trimmed);
       setCrisisText(EATING_DISORDER_MESSAGE);
       setPhase('crisis');
       return;
     }
 
-    if (isCriticalSafety(flags)) {
+    if (safetyActive && isCriticalSafety(flags)) {
       setLastSubmitted(trimmed);
       setCrisisText(CRISIS_MESSAGE);
       setPhase('crisis');
@@ -306,7 +308,7 @@ export default function ReflectionStepCard({ step, onSubmit }: Props) {
         {/* Textarea — visible during idle, retry and support_required */}
         {showTextarea ? (
           <div className="mx-auto my-3 max-w-[560px] rounded-2xl border border-violet-200 bg-violet-50 p-4 shadow-sm">
-            <textarea
+              <textarea
               value={text}
               onChange={(e) => setText(e.target.value)}
               maxLength={step.maxLength ?? 500}
