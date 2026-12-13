@@ -15,12 +15,14 @@ import { assetUrl } from '../common/assetUrl';
 
 import ParentGateDialog from '../components/ParentGateDialog';
 import { useLongPress } from '../common/useLongPress';
-import TransferExportPanel from '../components/TransferExportPanel';
+import MoveHub, { MOVE_HUB_TITLE } from '../move/MoveHub';
 import TransferStaleWarning from '../components/TransferStaleWarning';
 import { STICKER_CATALOG } from '../progress/rewardCatalog';
 import AvatarLookCircle from '../components/AvatarLookCircle';
 import { THEME_META, THEME_ORDER } from '../competencies/themeMeta';
-import ChallengeJournal from '../components/ChallengeJournal';
+import { loadChallengeStatuses } from '../story-v02/runtime/storyResponseStore';
+import { countChallenges } from '../challenges/challengeGroups';
+import ActiveChallengeBanner from '../challenges/ActiveChallengeBanner';
 import BlockchainCertCard from '../shop/BlockchainCertCard';
 import { useIdentity } from '../identity/useIdentity';
 import { isEducationMode } from '../settings/appSettings';
@@ -89,6 +91,7 @@ type ProfileLocationState = {
 
 export default function Profile() {
   const { t } = useTranslation(['profile', 'themes']);
+  const challengeCounts = countChallenges(loadChallengeStatuses());
   const { profile, updateProfile, reloadProfile } = useProfile();
 
   const navigate = useNavigate();
@@ -356,8 +359,8 @@ export default function Profile() {
         {/* Blockchain-Zertifikat-Karte */}
         <BlockchainCertCard />
 
-        {/* Challenge-Journal */}
-        <ChallengeJournal />
+        {/* Erinnerung an die angenommene Challenge */}
+        <ActiveChallengeBanner />
 
         {/* Story-Welt — volle Breite unter den beiden Kästen */}
         <div className="mt-4 p-4 rounded-2xl border border-black/5 bg-white shadow-sm">
@@ -373,7 +376,7 @@ export default function Profile() {
           </div>
 
           {/* Bonus-Kacheln */}
-          <div className="grid grid-cols-2 sm:grid-cols-5 gap-3">
+          <div className="grid grid-cols-2 sm:grid-cols-3 gap-3">
             <Link
               to="/album"
               state={{ backTo: '/profile' }}
@@ -384,6 +387,27 @@ export default function Profile() {
               <div className="mt-2 text-sm font-extrabold text-slate-900 leading-tight">
                 {t('album.title')}
               </div>
+            </Link>
+
+            <Link
+              to="/challenges"
+              state={{ backTo: '/profile' }}
+              className="rounded-2xl border border-black/5 bg-gradient-to-br from-emerald-50 via-white to-teal-50 p-4 hover:shadow-md transition"
+              aria-label={t('challenges.title', { defaultValue: 'Meine Challenges' })}
+            >
+              <div className="text-3xl">🌱</div>
+              <div className="mt-2 text-sm font-extrabold text-slate-900 leading-tight">
+                {t('challenges.title', { defaultValue: 'Meine Challenges' })}
+              </div>
+              {challengeCounts.total > 0 && (
+                <div className="mt-1 text-[11px] font-semibold text-emerald-700">
+                  {t('challenges.tileSummary', {
+                    defaultValue: '{{active}} angenommen · {{done}} ✨',
+                    active: challengeCounts.active,
+                    done: challengeCounts.done,
+                  })}
+                </div>
+              )}
             </Link>
 
             <Link
@@ -444,26 +468,21 @@ export default function Profile() {
           <TransferStaleWarning />
         </div>
 
-        {/* Transfer-Link — Spielstand sichern */}
-        <details className="mt-0 group rounded-2xl border border-slate-200 bg-white shadow-sm">
-          <summary className="flex cursor-pointer list-none items-center justify-between px-5 py-4 select-none">
-            <div className="flex items-center gap-3">
-              <span className="text-xl">🔗</span>
+        {/* 💾 Spielstand sichern & umziehen – im Schulmodus nur im Verwaltungsbereich */}
+        {!isEducationMode() && (
+          <details className="mt-0 group rounded-2xl border border-slate-200 bg-white shadow-sm">
+            <summary className="flex cursor-pointer list-none items-center justify-between px-5 py-4 select-none">
               <div>
-                <div className="text-sm font-semibold text-slate-900">
-                  {t('transfer.title')}
-                </div>
-                <div className="text-xs text-slate-500">
-                  {t('transfer.subtitle')}
-                </div>
+                <div className="text-sm font-semibold text-slate-900">{MOVE_HUB_TITLE}</div>
+                <div className="text-xs text-slate-500">Für ein neues Gerät oder die App auf dem Home-Bildschirm</div>
               </div>
+              <span className="text-slate-400 text-sm group-open:rotate-180 transition-transform">▾</span>
+            </summary>
+            <div className="border-t border-slate-100 px-5 py-5">
+              <MoveHub variant="profile" />
             </div>
-            <span className="text-slate-400 text-sm group-open:rotate-180 transition-transform">▾</span>
-          </summary>
-          <div className="border-t border-slate-100 px-5 py-5">
-            <TransferExportPanel />
-          </div>
-        </details>
+          </details>
+        )}
 
         {/* Profil wechseln */}
         {profiles.length > 0 && (

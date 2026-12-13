@@ -141,7 +141,7 @@ export default function FAQ() {
           <FaqItem question={t('faq.data.deviceSwitch.question')}>
             <p>
               {t('faq.data.deviceSwitch.answer1')}{' '}
-              <Link to="/adult-settings" state={{ openSection: 'protection' }} className="font-semibold text-[var(--color-teal-700)] underline underline-offset-2">
+              <Link to="/adult-settings" state={{ openSection: 'move' }} className="font-semibold text-[var(--color-teal-700)] underline underline-offset-2">
                 {t('faq.data.deviceSwitch.answer2')}
               </Link>
               {' '}{t('faq.data.deviceSwitch.answer3')}
@@ -169,7 +169,7 @@ export default function FAQ() {
           <FaqItem question={t('faq.data.progressTransfer.question')}>
             <p>
               {t('faq.data.progressTransfer.answer1')}{' '}
-              <Link to="/adult-settings" state={{ openSection: 'protection' }} className="font-semibold text-[var(--color-teal-700)] underline underline-offset-2">
+              <Link to="/adult-settings" state={{ openSection: 'move' }} className="font-semibold text-[var(--color-teal-700)] underline underline-offset-2">
                 {t('faq.data.progressTransfer.answer2')}
               </Link>
               {' '}{t('faq.data.progressTransfer.answer3')}

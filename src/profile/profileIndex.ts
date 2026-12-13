@@ -16,7 +16,7 @@ const INDEX_KEY = 'aym_profiles_index';
 const MIGRATED_KEY = 'aym_profiles_migrated_v1';
 
 // Alle Keys die bei der Migration in das neue Profil-Format übertragen werden
-const LEGACY_STATIC_KEYS = [
+export const LEGACY_STATIC_KEYS = [
   'aym_user_profile',
   'aym_seen_bonus_v1',
   'aym_bonus_markers_v1',
@@ -37,7 +37,7 @@ const LEGACY_STATIC_KEYS = [
   'aym_first_run_done',
 ];
 
-const LEGACY_DYNAMIC_PREFIXES = [
+export const LEGACY_DYNAMIC_PREFIXES = [
   'aym_story_progress_',
   'story-v02-amic-',
   'story-v02-session-',

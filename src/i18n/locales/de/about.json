@@ -237,25 +237,25 @@
       "label": "Daten & Datenschutz",
       "storage": {
         "question": "Was passiert mit den Daten meines Kindes?",
-        "answer": "Spielprofile werden lokal auf dem Gerät angelegt, keine Registrierung mit E-Mail oder Passwort notwendig. Spielfortschritt, Sticker, Tagebucheinträge und Einstellungen bleiben ausschließlich auf diesem Gerät. Beim Kauf oder beim Einlösen eines Staffel-Codes wird ein anonymer Identifikator an unseren Server übermittelt, um den Kaufstatus zu prüfen. Dieser Identifikator enthält keine persönlichen Daten und ist nicht auf dein Kind zurückführbar. Daten werden nicht mit Dritten geteilt."
+        "answer": "Spielprofile werden lokal auf dem Gerät angelegt, keine Registrierung mit E-Mail oder Passwort notwendig. Sticker, Tagebucheinträge und Einstellungen bleiben ausschließlich auf diesem Gerät. Abgeschlossene Kapitel werden pseudonymisiert für die Gerätewiederherstellung gesichert. Beim Kauf oder beim Einlösen eines Staffel-Codes wird ein anonymer Identifikator an unseren Server übermittelt, um den Kaufstatus zu prüfen. Dieser Identifikator enthält keine persönlichen Daten und ist nicht auf dein Kind zurückführbar. Daten werden nicht mit Dritten geteilt."
       },
       "deviceSwitch": {
         "question": "Was passiert, wenn ich das Gerät wechsle oder den Speicher lösche?",
         "answer1": "Alles ist lokal gespeichert und geht ohne Sicherung beim Gerätewechsel dauerhaft verloren. Im",
-        "answer2": "Verwaltungsbereich → Schutz & Sicherung",
-        "answer3": "erstellst du einen Spielstand-Link (überträgt Fortschritt, Sticker und Münzen — ohne Chatverläufe) oder lädst eine vollständige Sicherungsdatei herunter, die auch Chatverläufe enthält. Käufe werden unabhängig davon über die 24 Sicherungswörter wiederhergestellt."
+        "answer2": "„💾 Spielstand sichern & umziehen“",
+        "answer3": "(im Profil oder im Verwaltungsbereich) erstellst du einen Spielstand-Link (Fortschritt, Sticker und Münzen — ohne Chats und eigene Texte). Mit gekaufter Staffel oder eingelöstem Code gibt es im Verwaltungsbereich zusätzlich eine Sicherungsdatei (inkl. Chats) und ein Mitnahme-Blatt. Gekaufte Staffeln und eingelöste Codes kommen immer über die 24 Sicherungswörter auf das neue Gerät."
       },
       "iosStorage": {
         "question": "Was passiert, wenn ich die App längere Zeit nicht nutze?",
-        "answer": "Auf iPhone und iPad löscht iOS die Daten installierter Web-Apps nach ca. 7 Tagen ohne Nutzung automatisch. Erstelle regelmäßig einen Spielstand-Link oder eine Sicherungsdatei im Verwaltungsbereich, um deinen Spielstand zu schützen."
+        "answer": "Auf iPhone und iPad löscht iOS die Daten installierter Web-Apps nach ca. 7 Tagen ohne Nutzung automatisch. Erstelle unter „💾 Spielstand sichern & umziehen“ regelmäßig einen Spielstand-Link und bewahre bei gekaufter Staffel oder eingelöstem Code die 24 Wörter sicher auf."
       },
       "purchaseRestore": {
         "question": "Wie stelle ich meinen Zugang auf einem neuen Gerät wieder her?",
         "intro": "Beim Einrichten erhältst du 24 persönliche Wörter; das ist dein persönlicher Zugang. Du kannst sie kopieren oder per 'Per E-Mail an mich senden' direkt zusenden. So stellst du ihn auf einem neuen Gerät wieder her:",
         "step1": "Amy Surfwing öffnen",
-        "step2": "Auf der Startseite auf 'Zugang wiederherstellen' tippen",
-        "step3": "Die 24 Wörter eingeben",
-        "step4": "Neues Verwaltungspasswort setzen — Zugang wiederhergestellt ✓"
+        "step2": "„💾 Spielstand sichern & umziehen“ öffnen (im Profil oder im Verwaltungsbereich) und „Spielstand auf dieses Gerät übernehmen“ wählen — oder auf der Startseite „Zugang wiederherstellen“ tippen",
+        "step3": "Die Frage nach der gekauften Staffel bzw. dem eingelösten Code mit „Ja“ beantworten und die 24 Wörter eingeben oder den QR-Code vom Mitnahme-Blatt scannen",
+        "step4": "Optional Spielstand-Link oder Sicherungsdatei übernehmen und ein Verwaltungspasswort setzen ✓"
       },
       "multiProfile": {
         "question": "Was passiert, wenn ich als Familie mehrere Profile anlege?",
@@ -264,8 +264,8 @@
       "progressTransfer": {
         "question": "Wie übertrage ich den Spielfortschritt auf ein anderes Gerät?",
         "answer1": "Im",
-        "answer2": "Verwaltungsbereich → Schutz & Sicherung",
-        "answer3": "gibt es zwei Möglichkeiten: einen Spielstand-Link für Fortschritt, Sticker und Münzen (ohne Chatverläufe) oder eine vollständige Sicherungsdatei inkl. Chatverläufe. Auf dem neuen Gerät zuerst die 24 Sicherungswörter eingeben, dann Link oder Sicherungsdatei einspielen."
+        "answer2": "„💾 Spielstand sichern & umziehen“",
+        "answer3": "gibt es den Spielstand-Link für Fortschritt, Sticker und Münzen (ohne Chats). Mit gekaufter Staffel oder eingelöstem Code kommen Sicherungsdatei (inkl. Chats) und Mitnahme-Blatt dazu. Auf dem neuen Gerät führt „Spielstand auf dieses Gerät übernehmen“ Schritt für Schritt durch: zuerst die 24 Wörter, dann Link oder Sicherungsdatei."
       }
     }
   },

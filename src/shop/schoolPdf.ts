@@ -100,13 +100,21 @@ export async function buildCodeCardsPdf(codes: string[]): Promise<Blob> {
   return doc.output('blob');
 }
 
-// ── Sicherungsblätter (24 Wörter pro Profil) ────────────────────────────────
+// ── Mitnahme-Blätter (24 Wörter + Spielstand pro Profil) ─────────────────────
 
-export type BackupSheetEntry = { profileName: string; words: string[] };
+export type BackupSheetEntry = {
+  profileName: string;
+  words: string[];
+  /** Inhalt für den QR-Code „24 Wörter“ */
+  wordsQr?: string;
+  /** Spielstand-Link vom Tag des Drucks */
+  progressUrl?: string;
+};
 
 /**
- * Eine A4-Seite pro Profil mit den 24 Sicherungswörtern und einer Anleitung
- * für die Eltern. Optional mit Passwort (einfacher PDF-Schutz).
+ * Mitnahme-Blatt: eine A4-Seite pro Profil mit den 24 Sicherungswörtern,
+ * einem QR-Code mit den Wörtern, einem QR-Code mit dem Spielstand und einer
+ * Anleitung für die Eltern. Optional mit Passwort (einfacher PDF-Schutz).
  */
 export async function buildBackupSheetsPdf(entries: BackupSheetEntry[], password?: string): Promise<Blob> {
   const { jsPDF } = await import('jspdf');
@@ -122,16 +130,29 @@ export async function buildBackupSheetsPdf(entries: BackupSheetEntry[], password
   const width = A4_W - 2 * left;
   const today = new Date().toLocaleDateString('de-DE', { day: '2-digit', month: '2-digit', year: 'numeric' });
 
+  const wordQrs = await Promise.all(
+    entries.map((e) =>
+      e.wordsQr ? QRCode.toDataURL(e.wordsQr, { width: 360, margin: 1, errorCorrectionLevel: 'M' }) : Promise.resolve(null),
+    ),
+  );
+  const progressQrs = await Promise.all(
+    entries.map((e) =>
+      e.progressUrl
+        ? QRCode.toDataURL(e.progressUrl, { width: 640, margin: 1, errorCorrectionLevel: 'L' }).catch(() => null)
+        : Promise.resolve(null),
+    ),
+  );
+
   entries.forEach((entry, idx) => {
     if (idx > 0) doc.addPage();
-    let y = 24;
+    let y = 22;
 
     doc.setTextColor(15, 23, 42);
     doc.setFont('helvetica', 'bold');
     doc.setFontSize(18);
-    doc.text('Amy Surfwing – Sicherungsblatt', left, y);
+    doc.text('Amy Surfwing – Mitnahme-Blatt', left, y);
 
-    y += 9;
+    y += 8;
     doc.setFont('helvetica', 'normal');
     doc.setFontSize(11);
     doc.setTextColor(71, 85, 105);
@@ -139,12 +160,12 @@ export async function buildBackupSheetsPdf(entries: BackupSheetEntry[], password
     doc.text(`Erstellt am ${today}`, A4_W - left, y, { align: 'right' });
 
     // Wörter-Kasten
-    y += 8;
+    y += 6;
     const boxTop = y;
     const rows = 8;
     const cols = 3;
-    const rowH = 9;
-    const boxH = rows * rowH + 8;
+    const rowH = 8;
+    const boxH = rows * rowH + 7;
     doc.setDrawColor(148, 163, 184);
     doc.setFillColor(248, 250, 252);
     doc.roundedRect(left, boxTop, width, boxH, 3, 3, 'FD');
@@ -154,7 +175,7 @@ export async function buildBackupSheetsPdf(entries: BackupSheetEntry[], password
       const col = Math.floor(i / rows);
       const row = i % rows;
       const wx = left + 6 + col * colW;
-      const wy = boxTop + 9 + row * rowH;
+      const wy = boxTop + 8 + row * rowH;
       doc.setFont('helvetica', 'normal');
       doc.setFontSize(10);
       doc.setTextColor(100, 116, 139);
@@ -165,52 +186,84 @@ export async function buildBackupSheetsPdf(entries: BackupSheetEntry[], password
       doc.text(word, wx + 9, wy);
     });
 
-    y = boxTop + boxH + 12;
+    y = boxTop + boxH + 6;
+
+    doc.setFont('helvetica', 'italic');
+    doc.setFontSize(9);
+    doc.setTextColor(100, 116, 139);
+    doc.text('Die 24 Wörter sind englische Begriffe — das ist normal und kein Fehler.', left, y);
+
+    // QR-Codes
+    const wq = wordQrs[idx];
+    const pq = progressQrs[idx];
+    if (wq || pq) {
+      y += 6;
+      const qrSize = 58;
+      const half = width / 2;
+      const drawQr = (img: string, x: number, title: string, sub: string) => {
+        doc.addImage(img, 'PNG', x + (half - qrSize) / 2, y, qrSize, qrSize, undefined, 'FAST');
+        doc.setFont('helvetica', 'bold');
+        doc.setFontSize(10.5);
+        doc.setTextColor(15, 23, 42);
+        doc.text(title, x + half / 2, y + qrSize + 5, { align: 'center' });
+        doc.setFont('helvetica', 'normal');
+        doc.setFontSize(8.5);
+        doc.setTextColor(100, 116, 139);
+        doc.text(sub, x + half / 2, y + qrSize + 9.5, { align: 'center' });
+      };
+      if (wq) drawQr(wq, left, 'QR-Code „24 Wörter“', 'Geheim – ersetzt das Eintippen der Wörter');
+      if (pq) drawQr(pq, left + half, 'QR-Code „Spielstand“', `Spielstand vom ${today}`);
+      y += qrSize + 20;
+    } else {
+      y += 10;
+    }
 
     doc.setFont('helvetica', 'bold');
     doc.setFontSize(12);
     doc.setTextColor(15, 23, 42);
     doc.text('Für die Eltern: So geht es zuhause weiter', left, y);
 
-    y += 7;
+    y += 6.5;
     doc.setFont('helvetica', 'normal');
-    doc.setFontSize(10.5);
+    doc.setFontSize(10);
     doc.setTextColor(30, 41, 59);
     const steps = [
-      '1. Amy Surfwing öffnen: amysurfwing.de (im Browser oder als App).',
-      '2. Den Bereich für Erwachsene (Verwaltungsbereich) öffnen.',
-      '3. „Aus 24 Sicherungswörtern wiederherstellen“ wählen.',
-      '4. Die 24 Wörter oben genau in dieser Reihenfolge eingeben.',
-      'Danach sind Zugang und Lernfortschritt dieses Profils wieder da.',
+      '1. Amy Surfwing öffnen: amysurfwing.de (im Browser oder als App auf dem Home-Bildschirm).',
+      '2. Im Profil „Spielstand sichern & umziehen“ öffnen und „Spielstand auf dieses Gerät übernehmen“ wählen.',
+      '3. Die Frage nach der gekauften Staffel bzw. dem eingelösten Code mit „Ja“ beantworten und den QR-Code „24 Wörter“ scannen (oder die Wörter oben in dieser Reihenfolge eintippen).',
+      pq
+        ? '4. Bei „Schon gespielt?“ den Spielstand-Link wählen und den QR-Code „Spielstand“ scannen.'
+        : '4. Bei „Schon gespielt?“ auf „Überspringen“ tippen.',
+      'Danach sind Zugang und Spielstand dieses Profils auf dem Gerät.',
     ];
     steps.forEach((s) => {
       const lines = doc.splitTextToSize(s, width);
       doc.text(lines, left, y);
-      y += lines.length * 5.2 + 1.5;
+      y += lines.length * 4.8 + 1.4;
     });
 
-    y += 6;
+    y += 4;
     doc.setDrawColor(251, 191, 36);
     doc.setFillColor(255, 251, 235);
     const warn = doc.splitTextToSize(
-      'Wichtig: Wer diese 24 Wörter kennt, hat Zugriff auf dieses Profil. Bitte sicher aufbewahren, nicht fotografieren und nicht öffentlich teilen. Die Schule gibt dieses Blatt nur an die Erziehungsberechtigten weiter.',
+      'Wichtig: Wer diese 24 Wörter oder den QR-Code „24 Wörter“ hat, hat Zugriff auf dieses Profil. Bitte sicher aufbewahren, nicht fotografieren und nicht öffentlich teilen. Dieses Blatt ist nur für die Erziehungsberechtigten bestimmt.',
       width - 10,
     );
-    const warnH = warn.length * 5 + 8;
+    const warnH = warn.length * 4.6 + 7;
     doc.roundedRect(left, y, width, warnH, 3, 3, 'FD');
     doc.setFontSize(9.5);
     doc.setTextColor(146, 64, 14);
-    doc.text(warn, left + 5, y + 6.5);
+    doc.text(warn, left + 5, y + 6);
   });
 
   return doc.output('blob');
 }
 
-/** Liest Name + 24 Wörter aller Profile auf diesem Gerät. */
+/** Liest Name + 24 Wörter aller angegebenen Profile auf diesem Gerät. */
 export function collectBackupSheetEntries(
   profiles: { id: string; displayName: string }[],
-): BackupSheetEntry[] {
-  const result: BackupSheetEntry[] = [];
+): (BackupSheetEntry & { profileId: string; mnemonic: string })[] {
+  const result: (BackupSheetEntry & { profileId: string; mnemonic: string })[] = [];
   for (const p of profiles) {
     try {
       const raw = localStorage.getItem(`aym_p_${p.id}__aym_identity`);
@@ -219,7 +272,7 @@ export function collectBackupSheetEntries(
       if (typeof mnemonic !== 'string') continue;
       const words = mnemonic.trim().split(/\s+/);
       if (words.length !== 24) continue;
-      result.push({ profileName: p.displayName, words });
+      result.push({ profileId: p.id, mnemonic: mnemonic.trim(), profileName: p.displayName, words });
     } catch { /* Profil überspringen */ }
   }
   return result;

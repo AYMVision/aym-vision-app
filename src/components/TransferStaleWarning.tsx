@@ -4,12 +4,13 @@
 import { Link } from 'react-router-dom';
 import { getLastTransferExportTime } from '../common/transferLink';
 import { isStandalonePwa, isPwaFirstLaunch } from '../common/usePwaContext';
+import { isEducationMode } from '../settings/appSettings';
 
 const STALE_DAYS = 5;
 const MS_PER_DAY = 86_400_000;
 
 export default function TransferStaleWarning() {
-  if (!isStandalonePwa()) return null;
+  if (!isStandalonePwa() || isEducationMode()) return null;
 
   const lastExport = getLastTransferExportTime();
   const now = Date.now();
@@ -33,14 +34,8 @@ export default function TransferStaleWarning() {
               : `Dein letzter Spielstand-Link ist ${daysAgo} Tage alt. Erstelle einen neuen, bevor Daten gelöscht werden.`}
           </p>
           <p className="mt-1 text-xs text-amber-700">
-            Spielstand: unten einen neuen Link erstellen. Vollständige Sicherung inkl. Chatverläufe:{' '}
-            <Link
-              to="/adult-settings"
-              state={{ openSection: 'protection' }}
-              className="font-semibold underline underline-offset-2"
-            >
-              Verwaltungsbereich → Schutz &amp; Sicherung
-            </Link>
+            Unten bei „💾 Spielstand sichern &amp; umziehen“ einen neuen Spielstand-Link erstellen.
+            Mit gekaufter Staffel oder eingelöstem Code auch die 24 Wörter bereithalten.
           </p>
         </div>
       </div>
@@ -50,7 +45,7 @@ export default function TransferStaleWarning() {
 
 /** Compact version for use in the Welcome page banner area (PWA mode, has progress) */
 export function TransferStaleBanner() {
-  if (!isStandalonePwa()) return null;
+  if (!isStandalonePwa() || isEducationMode()) return null;
   if (isPwaFirstLaunch()) return null;
 
   const lastExport = getLastTransferExportTime();

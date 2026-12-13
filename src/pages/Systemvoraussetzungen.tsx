@@ -81,8 +81,8 @@ export default function Systemvoraussetzungen() {
             Auf iPhone und iPad kann iOS die Daten einer installierten Web-App nach ca.{' '}
             <strong>7 Tagen ohne Nutzung</strong> automatisch löschen. Android-Geräte
             behalten die Daten in der Regel deutlich länger. Wir empfehlen, regelmäßig
-            einen Spielstand-Link oder eine Sicherungsdatei im Verwaltungsbereich
-            zu erstellen.
+            unter „Spielstand sichern &amp; umziehen“ einen Spielstand-Link zu erstellen und –
+            bei gekaufter Staffel oder eingelöstem Code – die 24 Wörter sicher aufzubewahren.
           </p>
         </Section>
 

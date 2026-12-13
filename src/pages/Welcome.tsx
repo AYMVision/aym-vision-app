@@ -21,7 +21,7 @@ import { getAdminVerified, checkAdminAccess } from '../settings/adminCheck';
 import ProfileSwitcherModal from '../components/ProfileSwitcherModal';
 import { loadStore } from '../analytics/analyticsStore';
 import { BONUS_INDEX } from '../bonus/bonusIndex';
-import { RestoreIdentityModal } from '../identity/RestoreIdentityModal';
+import MoveWizard from '../move/MoveWizard';
 import { loadSeenBonusIds } from '../bonus/bonusSeen';
 import { isBonusUnlocked, isCharacterUnlockedByProgress } from '../bonus/bonusUnlock';
 import type { BonusProgressSnapshot } from '../bonus/bonusUnlock';
@@ -1025,10 +1025,7 @@ function isUnlockedByChain(
       )}
 
       {showRestore && (
-        <RestoreIdentityModal
-          onDone={() => setShowRestore(false)}
-          onCancel={() => setShowRestore(false)}
-        />
+        <MoveWizard variant="pwa" onClose={() => setShowRestore(false)} />
       )}
 
       {isAdmin && (

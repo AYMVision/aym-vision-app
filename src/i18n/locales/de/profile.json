@@ -123,7 +123,21 @@
     "stateDeferred": "Vielleicht später",
     "markDone": "Hab's gemacht! ✓",
     "tryNow": "Jetzt ausprobieren →",
-    "celebrationText": "Wow, du bist großartig!"
+    "celebrationText": "Wow, du bist großartig!",
+    "subtitle": "Dein Abenteuer im echten Leben",
+    "tabActive": "🌱 Angenommen",
+    "tabOpen": "💡 Offen",
+    "tabDone": "✨ Gemeistert",
+    "progress": "{{done}} von {{total}} gemeistert",
+    "emptyAll": "Noch keine Challenges. In den Geschichten schlägt dir Amy zwischendurch kleine Aufgaben für das echte Leben vor.",
+    "emptyActive": "Gerade probierst du keine Challenge aus. Schau bei „Offen“ vorbei!",
+    "emptyOpen": "Keine offenen Challenges – stark!",
+    "emptyDone": "Noch nichts gemeistert – du schaffst das!",
+    "acceptedNotice": "Angenommen 🌱 – du findest sie jetzt unter „Angenommen“.",
+    "toStories": "Zu den Geschichten →",
+    "tileSummary": "{{active}} angenommen · {{done}} ✨",
+    "bannerTitle": "Deine angenommene Challenge:",
+    "bannerMore": "+{{count}} weitere →"
   },
 
   "progress": {
@@ -288,7 +302,7 @@
       "juryCopyAll": "Alle 24 Wörter kopieren",
       "juryMailSubject": "Amy Surfwing – Jury-Zugang",
       "juryMailBody": "Meine 24 Sicherungswörter (bitte sicher aufbewahren):",
-      "juryMailRestore": "So stelle ich den Zugang auf einem neuen Gerät wieder her:\n1. Amy Surfwing öffnen\n2. Auf der Startseite auf 'Zugang wiederherstellen' tippen\n3. Die 24 Wörter eingeben\n4. Neues Verwaltungspasswort setzen — Zugang wiederhergestellt ✓",
+      "juryMailRestore": "So geht es auf einem neuen Gerät weiter:\n1. Amy Surfwing öffnen\n2. Auf der Startseite „Zugang wiederherstellen“ tippen\n3. Die Frage nach der gekauften Staffel bzw. dem eingelösten Code mit „Ja“ beantworten\n4. Die 24 Wörter eingeben — fertig ✓",
       "juryMailLink": "Per E-Mail an mich senden",
       "juryConfirm": "Gespeichert & weiter",
       "jurySkip": "Überspringen. Ich bleibe auf diesem Gerät"

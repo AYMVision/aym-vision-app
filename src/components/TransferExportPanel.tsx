@@ -70,19 +70,24 @@ export default function TransferExportPanel() {
       {/* Erklärung */}
       <div className="rounded-xl border border-slate-100 bg-slate-50 p-4 text-sm text-slate-700 leading-relaxed">
         <p>
-          Der Spielstand-Link überträgt: Kapitel- & Episodenfortschritt, Sticker, Münzen, Avatar,
-          Bonus-Fortschritt und gelesene Artikel. Er funktioniert auf <strong>allen Geräten und in der
-          installierten App-Kachel</strong>. Er enthält <strong>keine Chatverläufe</strong> —
-          die bleiben aus Datenschutzgründen auf dem Gerät.
+          Der Spielstand-Link überträgt: abgeschlossene Kapitel &amp; Episoden, aktuelle Stelle,
+          Sticker, Abzeichen, Themenpunkte, Münzen, Avatar, Gegenstände und erledigte Challenges.
+          Er funktioniert auf <strong>allen Geräten und in der installierten App-Kachel</strong>.
+          Er enthält <strong>keine Namen, keine Chatverläufe, keine eigenen Texte oder Antworten
+          und keine Nutzungszeiten</strong> — die bleiben aus Datenschutzgründen auf dem Gerät.
+        </p>
+        <p className="mt-2 font-semibold text-slate-800">
+          Der Link ist nicht verschlüsselt. Bitte nur an eigene Geräte senden und nicht öffentlich teilen.
         </p>
         <p className="mt-2 text-xs text-slate-500">
-          Für eine vollständige Sicherung inkl. Chatverläufe:{' '}
+          Mit gekaufter Staffel oder eingelöstem Code werden auf dem neuen Gerät außerdem die 24 Wörter gebraucht.
+          Vollständige Sicherung inkl. Chats: Sicherungsdatei oder Mitnahme-Blatt im{' '}
           <Link
             to="/adult-settings"
-            state={{ openSection: 'protection' }}
+            state={{ openSection: 'move' }}
             className="font-semibold underline underline-offset-2 hover:text-slate-700"
           >
-            Verwaltungsbereich → Schutz &amp; Sicherung → Sicherungsdatei erstellen
+            Verwaltungsbereich → 💾 Spielstand sichern &amp; umziehen
           </Link>
         </p>
       </div>
@@ -181,14 +186,8 @@ export default function TransferExportPanel() {
             <strong>Spielstand sichern:</strong> Regelmäßig einen neuen Spielstand-Link erstellen (oben).
           </p>
           <p className="mt-1">
-            <strong>Vollständige Sicherung</strong> inkl. Chatverläufe:{' '}
-            <Link
-              to="/adult-settings"
-              state={{ openSection: 'protection' }}
-              className="font-semibold underline underline-offset-2 hover:text-amber-900"
-            >
-              Verwaltungsbereich → Schutz &amp; Sicherung
-            </Link>
+            <strong>Gekaufte Staffel oder eingelöster Code:</strong> die 24 Wörter sicher aufbewahren – ohne sie ist
+            die Staffel nach dem Löschen nicht wieder herstellbar.
           </p>
         </div>
       )}

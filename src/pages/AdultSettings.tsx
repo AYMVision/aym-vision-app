@@ -1,5 +1,5 @@
 // src/pages/AdultSettings.tsx
-import { useEffect, useMemo, useState, type ChangeEvent, type ReactNode } from 'react';
+import { useEffect, useMemo, useState, type ReactNode } from 'react';
 import AvatarLookCircle from '../components/AvatarLookCircle';
 import { useTranslation } from 'react-i18next';
 import { Link, useLocation, useNavigate } from 'react-router-dom';
@@ -36,11 +36,9 @@ import {
 } from '../profile/profileIndex';
 import { getActiveProfileId } from '../profile/profileStorage';
 import { loadProfileForId } from '../profile/storage';
-import { exportBackup, importBackup } from '../common/backupRestore';
-import TransferExportPanel from '../components/TransferExportPanel';
-import TransferImportPanel from '../components/TransferImportPanel';
+import MoveHub, { MOVE_HUB_TITLE } from '../move/MoveHub';
+import ProfileCodePanel from '../components/ProfileCodePanel';
 import { RestoreIdentityModal } from '../identity/RestoreIdentityModal';
-import BackupSheetsPanel from '../components/BackupSheetsPanel';
 import MasterCodesSection from '../components/MasterCodesSection';
 import { hasDiaryPin, resetDiaryPin } from '../diary/diaryPin';
 import { getConsentStatus, setConsent } from '../analytics/consent';
@@ -84,6 +82,7 @@ type AccordionSectionId =
   | 'safety'
   | 'analytics'
   | 'transparency'
+  | 'move'
   | 'protection'
   | 'danger';
 
@@ -359,11 +358,6 @@ export default function AdultSettings() {
   const [diaryPinExists, setDiaryPinExists] = useState(() => hasDiaryPin());
   const [diaryPinResetDone, setDiaryPinResetDone] = useState(false);
 
-  const [importStatus, setImportStatus] = useState<
-    { ok: true; restoredKeys: number } | { ok: false; error: string } | null
-  >(null);
-  const [importBusy, setImportBusy] = useState(false);
-
   const [openSections, setOpenSections] = useState<Record<AccordionSectionId, boolean>>({
     overview: true,
     purchase: false,
@@ -371,6 +365,7 @@ export default function AdultSettings() {
     safety: false,
     analytics: false,
     transparency: false,
+    move: false,
     protection: false,
     danger: false,
   });
@@ -987,20 +982,6 @@ export default function AdultSettings() {
 
     setPendingTakeover(false);
     setTakeoverDone(true);
-  }
-
-  async function handleImportFile(e: ChangeEvent<HTMLInputElement>) {
-    const file = e.target.files?.[0];
-    if (!file) return;
-    setImportBusy(true);
-    setImportStatus(null);
-    const result = await importBackup(file);
-    setImportStatus(result);
-    setImportBusy(false);
-    e.target.value = '';
-    if (result.ok) {
-      setTimeout(() => window.location.reload(), 1500);
-    }
   }
 
   async function handleChangePasscode() {
@@ -1963,7 +1944,9 @@ export default function AdultSettings() {
                 </section>
               )}
 
-              {eduMode && <BackupSheetsPanel />}
+
+              {/* Schulmodus: Code nachträglich für ein bestehendes Profil */}
+              {eduMode && <ProfileCodePanel />}
 
               {/* Code-Verwaltung nur auf dem Master-Gerät */}
               <MasterCodesSection />
@@ -2314,7 +2297,7 @@ export default function AdultSettings() {
               <p className="mt-1 text-sm text-slate-600">
                 {t('adult:privacy.intro', {
                   defaultValue:
-                    'Diese App speichert alle Daten ausschließlich lokal auf diesem Gerät. Es werden keine Daten an Server übertragen oder weitergegeben.',
+                    'Textantworten, Tagebuch und Lernstand bleiben ausschließlich lokal. Abgeschlossene Kapitel werden pseudonymisiert für die Gerätewiederherstellung auf unserem Server gesichert.',
                 })}
               </p>
 
@@ -2401,8 +2384,18 @@ export default function AdultSettings() {
           </AccordionSection>
 
           <AccordionSection
+            title={MOVE_HUB_TITLE}
+            subtitle="Spielstand-Link, Sicherungsdatei, Mitnahme-Blatt und Umzug auf ein neues Gerät"
+            badge="Sichern & übernehmen"
+            open={openSections.move}
+            onToggle={() => toggleSection('move')}
+          >
+            <MoveHub variant="admin" />
+          </AccordionSection>
+
+          <AccordionSection
             title={t('adult:accordions.protection.title', { defaultValue: 'Schutz & Sicherung' })}
-            subtitle={t('adult:accordions.protection.subtitle', { defaultValue: 'Passcode, Tagebuchschutz und Sicherungsdatei' })}
+            subtitle={t('adult:accordions.protection.subtitle', { defaultValue: 'Passcode, Tagebuchschutz und 24 Sicherungswörter' })}
             badge={t('adult:accordions.protection.badge', { defaultValue: '3 Bereiche' })}
             open={openSections.protection}
             onToggle={() => toggleSection('protection')}
@@ -2530,43 +2523,11 @@ export default function AdultSettings() {
               </section>
 
               <section className="rounded-2xl border border-slate-200 bg-white p-5">
-                <h3 className="text-lg font-semibold text-slate-900">
-                  {t('adult:transfer.title', { defaultValue: 'Spielstand übertragen' })}
-                </h3>
-                <p className="mt-1 text-sm text-slate-600">
-                  {t('adult:transfer.body', {
-                    defaultValue:
-                      'Übertrage Fortschritt und Einstellungen zwischen Browser und App oder auf ein anderes Gerät – per Link, ohne Datei.',
-                  })}
-                </p>
-                <div className="mt-5">
-                  <TransferExportPanel />
-                </div>
-
-                <div className="mt-5">
-                  <div className="text-sm font-semibold text-slate-700 mb-2">📋 Link einlösen</div>
-                  <p className="text-xs text-slate-500 mb-3 leading-relaxed">
-                    Spielstand-Link aus dem Browser oder einem anderen Gerät hier einfügen:
-                  </p>
-                  <TransferImportPanel />
-                </div>
-
-                <div className="mt-4 rounded-xl border border-slate-100 bg-slate-50 px-4 py-3 text-xs text-slate-600 leading-relaxed">
-                  📲{' '}
-                  <strong>App noch nicht installiert?</strong>{' '}
-                  Als installierte App auf dem Home-Bildschirm läuft Amy Surfwing schneller und der Spielstand bleibt stabiler.{' '}
-                  <Link to="/install" className="font-semibold text-[var(--color-teal-700)] hover:underline">
-                    Anleitung ansehen →
-                  </Link>
-                </div>
-              </section>
-
-              <section className="rounded-2xl border border-slate-200 bg-white p-5">
                 <h3 className="text-lg font-semibold text-slate-900">24 Sicherungswörter notieren</h3>
                 <p className="mt-1 text-sm text-slate-600">
-                  Die 24 Wörter sind der Schlüssel zu deinem Kauf und zur Sicherungsdatei. Einmalig aufschreiben und sicher aufbewahren — damit du alles auf einem neuen Gerät wiederherstellen kannst.
+                  Die 24 Wörter sind der Schlüssel zur gekauften Staffel bzw. zum eingelösten Code und zur Sicherungsdatei. Einmalig aufschreiben und sicher aufbewahren — damit es auf einem neuen Gerät weitergeht.
                 </p>
-                <div className="mt-3 flex items-center gap-2">
+                <div className="mt-3 flex flex-wrap items-center gap-2">
                   {needsBackup ? (
                     <button
                       type="button"
@@ -2587,104 +2548,28 @@ export default function AdultSettings() {
                       </button>
                     </>
                   )}
-                </div>
-              </section>
-
-              <section className="rounded-2xl border border-slate-200 bg-white p-5">
-                <h3 className="text-lg font-semibold text-slate-900">Kauf wiederherstellen</h3>
-                <p className="mt-1 text-sm text-slate-600">
-                  Neues Gerät oder App neu installiert? Gib deine 24 Sicherungswörter ein — dein Kauf ist danach sofort wieder verfügbar.
-                </p>
-                <button
-                  type="button"
-                  onClick={() => setShowRestoreModal(true)}
-                  className="mt-4 rounded-xl border border-slate-300 bg-slate-50 px-4 py-2.5 text-sm font-semibold text-slate-800 hover:bg-slate-100"
-                >
-                  Aus 24 Sicherungswörtern wiederherstellen
-                </button>
-                <p className="mt-3 text-xs text-slate-500">
-                  Danach Spielstand und Chatverläufe über die Sicherungsdatei unten wiederherstellen.
-                </p>
-              </section>
-
-              <section className="rounded-2xl border border-slate-200 bg-white p-5">
-                <h3 className="text-lg font-semibold text-slate-900">
-                  {t('adult:backup.title', { defaultValue: 'Alles sichern' })}
-                </h3>
-                <p className="mt-1 text-sm text-slate-600">
-                  {t('adult:backup.body', {
-                    defaultValue:
-                      'Die Sicherungsdatei enthält alle Profildaten, den Spielfortschritt, Sticker, Tagebuch und Chatverläufe. Sie ist mit den 24 Sicherungswörtern verschlüsselt und kann nur damit wieder geöffnet werden. Das Verwaltungspasswort wird einmalig neu eingerichtet — du kannst dasselbe verwenden.',
-                  })}
-                </p>
-
-                <div className="mt-5">
-                  <div className="text-sm font-semibold text-slate-800">
-                    {t('adult:backup.exportTitle', { defaultValue: 'Sicherungsdatei erstellen' })}
-                  </div>
-                  <p className="mt-0.5 text-xs text-slate-500">
-                    {t('adult:backup.exportHint', {
-                      defaultValue:
-                        'Lädt eine verschlüsselte Datei herunter. Zum Wiederherstellen werden die 24 Sicherungswörter benötigt.',
-                    })}
-                  </p>
                   <button
                     type="button"
                     onClick={() => {
-                      const identity = loadIdentity();
-                      if (identity?.mnemonic) exportBackup(identity.mnemonic);
+                      const id = loadIdentity();
+                      if (!id?.mnemonic) return;
+                      const wordList = id.mnemonic.trim().split(/\s+/).map((w, i) => `${i + 1}. ${w}`).join('\n');
+                      const subject = encodeURIComponent('Amy Surfwing – Meine 24 Sicherungswörter');
+                      const body = encodeURIComponent(
+                        `Meine 24 Sicherungswörter (sicher aufbewahren):\n\n${wordList}\n\nSo geht es auf einem neuen Gerät weiter:\n1. Amy Surfwing öffnen: amysurfwing.de\n2. „Spielstand sichern & umziehen“ öffnen (im Profil oder im Verwaltungsbereich)\n3. „Spielstand auf dieses Gerät übernehmen“ wählen\n4. Die Frage nach der gekauften Staffel bzw. dem eingelösten Code mit „Ja“ beantworten und die 24 Wörter eingeben\n5. Optional den Spielstand-Link oder die Sicherungsdatei übernehmen ✓\n\nWichtig: Diese E-Mail nicht weiterleiten und sicher aufbewahren.`
+                      );
+                      window.location.href = `mailto:?subject=${subject}&body=${body}`;
                     }}
-                    className="mt-3 rounded-xl border border-slate-300 bg-slate-50 px-4 py-2.5 text-sm font-semibold text-slate-800 hover:bg-slate-100"
+                    className="rounded-xl border border-slate-200 bg-slate-50 px-4 py-2.5 text-sm font-semibold text-slate-600 hover:bg-slate-100"
                   >
-                    {t('adult:backup.exportButton', { defaultValue: 'Sicherungsdatei herunterladen' })}
+                    Per E-Mail an mich senden
                   </button>
                 </div>
-
-                <div className="mt-5 border-t border-slate-100 pt-5">
-                  <div className="text-sm font-semibold text-slate-800">
-                    {t('adult:backup.importTitle', { defaultValue: 'Sicherungsdatei einspielen' })}
-                  </div>
-                  <p className="mt-0.5 text-xs text-slate-500">
-                    {t('adult:backup.importHint', {
-                      defaultValue:
-                        'Zuerst die 24 Sicherungswörter wiederherstellen, dann die Datei auswählen. Bestehende Daten werden überschrieben.',
-                    })}
-                  </p>
-
-                  <label className="mt-3 inline-flex cursor-pointer items-center gap-2 rounded-xl border border-slate-300 bg-slate-50 px-4 py-2.5 text-sm font-semibold text-slate-800 hover:bg-slate-100">
-                    {importBusy
-                      ? t('adult:backup.importing', { defaultValue: 'Wird importiert …' })
-                      : t('adult:backup.importButton', {
-                          defaultValue: 'Sicherungsdatei auswählen …',
-                        })}
-                    <input
-                      type="file"
-                      accept=".json,application/json"
-                      className="sr-only"
-                      disabled={importBusy}
-                      onChange={handleImportFile}
-                    />
-                  </label>
-
-                  {importStatus && (
-                    <div
-                      className={`mt-3 rounded-xl border px-3 py-2 text-sm ${
-                        importStatus.ok
-                          ? 'border-emerald-200 bg-emerald-50 text-emerald-800'
-                          : 'border-red-200 bg-red-50 text-red-700'
-                      }`}
-                    >
-                      {importStatus.ok
-                        ? t('adult:backup.importSuccess', {
-                            defaultValue:
-                              'Backup eingespielt ({{count}} Einträge). App wird neu geladen …',
-                            count: importStatus.restoredKeys,
-                          })
-                        : importStatus.error}
-                    </div>
-                  )}
+                <div className="mt-3 rounded-xl border border-amber-200 bg-amber-50 px-4 py-3 text-xs text-amber-800 leading-relaxed">
+                  Die Wörter liegen dann in deinem E-Mail-Postfach. Wer Zugriff darauf hat, kann damit Kauf und Fortschritt wiederherstellen — und zusammen mit der Sicherungsdatei auch Tagebuch und Chatverläufe lesen. Bewahre Sicherungsdatei und Wörter deshalb nicht am selben Ort auf.
                 </div>
               </section>
+
             </div>
           </AccordionSection>
 
