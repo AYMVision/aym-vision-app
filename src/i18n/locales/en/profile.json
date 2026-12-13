@@ -124,7 +124,21 @@
     "stateDeferred": "Maybe later",
     "markDone": "Done it! ✓",
     "tryNow": "Try it now →",
-    "celebrationText": "Wow, you're amazing!"
+    "celebrationText": "Wow, you're amazing!",
+    "subtitle": "Your adventure in real life",
+    "tabActive": "🌱 Accepted",
+    "tabOpen": "💡 Open",
+    "tabDone": "✨ Mastered",
+    "progress": "{{done}} of {{total}} mastered",
+    "emptyAll": "No challenges yet. In the stories, Amy suggests small tasks for real life now and then.",
+    "emptyActive": "You're not trying a challenge right now. Have a look at “Open”!",
+    "emptyOpen": "No open challenges – great!",
+    "emptyDone": "Nothing mastered yet – you can do it!",
+    "acceptedNotice": "Accepted 🌱 – you'll now find it under “Accepted”.",
+    "toStories": "Go to the stories →",
+    "tileSummary": "{{active}} accepted · {{done}} ✨",
+    "bannerTitle": "Your accepted challenge:",
+    "bannerMore": "+{{count}} more →"
   },
 
   "progress": {
