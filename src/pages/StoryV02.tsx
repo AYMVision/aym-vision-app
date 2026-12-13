@@ -61,6 +61,7 @@ import ChallengeStepCard from '../story-v02/components/ChallengeStepCard';
 import { getNextChapterGateState, getHighestPlayableChapterIndex0 } from '../gating/storyGateHelpers';
 import { shouldBypassAll, shouldBypassPaywall } from '../gating/entitlements';
 import { isPaywallChapter, isDemoChapter } from '../gating/demoConfig';
+import { isLearningTraceVisible } from '../settings/safetyConsent';
 import { canStartNextNewChapterToday } from '../gating/gateEngine';
 import UnlockedToast from '../components/UnlockedToast';
 import RewardToast from '../components/RewardToast';
@@ -363,6 +364,8 @@ const [episode, setEpisode] = useState<StoryEpisodeV02 | null>(null);
   const [showNextChapterLockedHint, setShowNextChapterLockedHint] = useState(false);
   const [showPaywallCard, setShowPaywallCard] = useState(false);
   const eduMode = isEducationMode();
+  // Wochenlimit (Schulmodus) statt Tageslimit erreicht?
+  const weeklyLocked = showNextChapterLockedHint && canStartNextNewChapterToday().reason === 'weekly_limit';
   const effectiveShowPaywallCard = showPaywallCard && !eduMode;
 
   // Wenn Kauf in neuem Tab abgeschlossen wird, aktualisiert sich localStorage in diesem Tab
@@ -1705,17 +1708,19 @@ function hasStoryMigrationDone(key: string): boolean {
             );
             const feedbackLines = resolveItemReactionLines(selectedOption?.reaction, t);
 
-            saveItemResponse({
-              itemId: currentStep.id,
-              courseId,
-              chapterId: chapter.id,
-              chapterIndex0: chapter.chapterIndex0,
-              dimension: currentStep.dimension,
-              indicatorId: currentStep.indicatorId,
-              selectedOptionId: payload.optionId,
-              score: payload.score,
-              timestamp: new Date().toISOString(),
-            });
+            if (isLearningTraceVisible()) {
+              saveItemResponse({
+                itemId: currentStep.id,
+                courseId,
+                chapterId: chapter.id,
+                chapterIndex0: chapter.chapterIndex0,
+                dimension: currentStep.dimension,
+                indicatorId: currentStep.indicatorId,
+                selectedOptionId: payload.optionId,
+                score: payload.score,
+                timestamp: new Date().toISOString(),
+              });
+            }
 
             trackItemStep({
               stepId: currentStep.id,
@@ -2000,12 +2005,18 @@ function hasStoryMigrationDone(key: string): boolean {
               {!effectiveShowPaywallCard && showNextChapterLockedHint ? (
                 <div className="mt-2 mb-3">
                   <div className="text-sm font-semibold text-[var(--color-teal-900)]">
-                    {t('stories:gate.nextTomorrowTitle', { defaultValue: 'Für heute bist du fertig ✨' })}
+                    {weeklyLocked
+                      ? t('stories:gate.nextWeekTitle', { defaultValue: 'Für diese Woche bist du fertig ✨' })
+                      : t('stories:gate.nextTomorrowTitle', { defaultValue: 'Für heute bist du fertig ✨' })}
                   </div>
                   <div className="mt-0.5 text-xs text-[var(--color-teal-800)]">
-                    {t('stories:gate.nextTomorrowBody', {
-                      defaultValue: 'Der nächste Amic wartet morgen auf dich.',
-                    })}
+                    {weeklyLocked
+                      ? t('stories:gate.nextWeekBody', {
+                          defaultValue: 'Ab Montag geht es mit dem nächsten Amic weiter. Bis dahin kannst du in der Schülerzeitung stöbern.',
+                        })
+                      : t('stories:gate.nextTomorrowBody', {
+                          defaultValue: 'Der nächste Amic wartet morgen auf dich.',
+                        })}
                   </div>
                 </div>
               ) : !effectiveShowPaywallCard && <div className="mb-3" />}
@@ -2040,7 +2051,7 @@ function hasStoryMigrationDone(key: string): boolean {
                 )}
                 {showNextChapterLockedHint && (
                   <>
-                    {!(episodeMeta?.isFreeSpecial) && (
+                    {!(episodeMeta?.isFreeSpecial) && !eduMode && (
                       <button
                         type="button"
                         onClick={() => navigate('/redeem-voucher')}

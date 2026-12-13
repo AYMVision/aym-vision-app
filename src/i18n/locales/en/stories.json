@@ -58,7 +58,9 @@
     "continue": "Continue",
     "send": "Send",
     "amyThinking": "Amy is thinking…",
-    "replyVague": "Just write whatever is going through your head right now. 🦉"
+    "replyVague": "Just write whatever is going through your head right now. 🦉",
+    "replyPlaceholder": "Write your answer here…",
+    "required": "Required"
   },
   "chapterDivider": "Amic {{number}}",
   "hero": {
@@ -371,6 +373,8 @@
   "gate": {
     "nextTomorrowTitle": "You’re done for today ✨",
     "nextTomorrowBody": "The next Amic is waiting for you tomorrow. Until then, you can browse the school newspaper.",
+    "nextWeekTitle": "You're done for this week ✨",
+    "nextWeekBody": "The next Amic continues on Monday. Until then, you can browse the school newspaper.",
     "toNewspaper": "Go to the school newspaper →",
     "paywallCardTitle": "Chapter 4 is waiting for you! 🦉",
     "paywallBody": "Your parents can unlock the next chapters for you.",

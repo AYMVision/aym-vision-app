@@ -6,7 +6,6 @@ vi.mock('../../identity/handshake', () => ({
 }));
 
 vi.mock('../../gating/entitlements', () => ({
-  unlockEpisodePaywallOnly: vi.fn(),
   setBypassUntil: vi.fn(),
 }));
 
@@ -31,7 +30,6 @@ vi.mock('../../profile/profileStorage', () => ({
 }));
 
 import { aymFetch } from '../../identity/handshake';
-import { unlockEpisodePaywallOnly } from '../../gating/entitlements';
 
 describe('ownership', () => {
   beforeEach(() => {
@@ -40,22 +38,21 @@ describe('ownership', () => {
     mockGetActiveProfileId.mockReturnValue('p1');
   });
 
-  it('404 → returns empty list and writes no entitlements', async () => {
+  it('404 → leere Liste, als „geprüft, keine Lizenz“ für dieses Profil gespeichert', async () => {
     vi.mocked(aymFetch).mockResolvedValueOnce(new Response(null, { status: 404 }));
     const result = await refreshOwnership();
     expect(result).toEqual([]);
-    expect(unlockEpisodePaywallOnly).not.toHaveBeenCalled();
-    expect(localStorage.getItem('aym_p_p1__aym_owned_content')).toBeNull();
+    expect(localStorage.getItem('aym_p_p1__aym_owned_content')).toBe('[]');
+    expect(localStorage.getItem('aym-entitlements')).toBeNull();
   });
 
-  it('owned list → updates entitlements and caches under active profileId', async () => {
+  it('owned list → nur pro Profil gespeichert, nichts geräteweit', async () => {
     vi.mocked(aymFetch).mockResolvedValueOnce(
       new Response(JSON.stringify([{ contentId: 's1e01' }, { contentId: 's1e02' }]), { status: 200 })
     );
     const result = await refreshOwnership();
     expect(result).toEqual(['s1e01', 's1e02']);
-    expect(unlockEpisodePaywallOnly).toHaveBeenCalledWith('s1e01');
-    expect(unlockEpisodePaywallOnly).toHaveBeenCalledWith('s1e02');
+    expect(localStorage.getItem('aym-entitlements')).toBeNull();
     const cached = JSON.parse(localStorage.getItem('aym_p_p1__aym_owned_content')!);
     expect(cached).toEqual(['s1e01', 's1e02']);
   });

@@ -1,5 +1,5 @@
 import { aymFetch } from '../identity/handshake';
-import { unlockEpisodePaywallOnly, setBypassUntil, setBypassAll } from '../gating/entitlements';
+import { setBypassUntil } from '../gating/entitlements';
 import { loadIdentity } from '../identity/storage';
 import { deriveBackendProfileId } from '../identity/keys';
 import { getActiveProfileId } from '../profile/profileStorage';
@@ -29,20 +29,21 @@ export async function refreshOwnership(): Promise<string[]> {
   try {
     const path = `/api/v1/extension/aym-vision/content?profileId=${encodeURIComponent(backendProfileId)}`;
     const res = await aymFetch(path);
-    if (res.status === 404) return [];
+    if (res.status === 404) {
+      // Profil hat beim Server (noch) keine Lizenz
+      localStorage.setItem(cacheKey(activeProfileId), JSON.stringify([]));
+      return [];
+    }
     if (!res.ok) return readCached(activeProfileId);
     const raw = await res.json() as { contentId: string }[];
     const owned = Array.isArray(raw) ? raw.map(item => item.contentId) : [];
     for (const contentId of owned) {
-      if (contentId === 's1-educator') {
-        // Educator/institutional license — all gates bypassed permanently
-        setBypassAll(true);
-      } else if (contentId === 's1-full') {
-        // Jury/test access — time-limited bypass
-        unlockEpisodePaywallOnly('s1');
+      // Lizenzen gelten pro Profil: die Liste unten (aym_owned_content) ist die Quelle,
+      // geprüft in gating/profileLicense.ts. „s1-educator“ wirkt wie Staffel 1 – es gelten die
+      // Limits des Geräts (Schulmodus: Wochenlimit laut Einstellung, zu Hause: 1 pro Tag).
+      if (contentId === 's1-full') {
+        // Jury/Test-Zugang: zeitlich begrenzt ohne Tageslimit
         setBypassUntil('2026-10-31');
-      } else {
-        unlockEpisodePaywallOnly(contentId);
       }
     }
     localStorage.setItem(cacheKey(activeProfileId), JSON.stringify(owned));

@@ -18,7 +18,7 @@ export type NextChapterGateState = {
   nextAlreadyCompleted: boolean;
 
   timeAllowed: boolean;
-  blockedReason?: 'need_previous' | 'daily_limit';
+  blockedReason?: 'need_previous' | 'daily_limit' | 'weekly_limit';
 
   isPaywallGated: boolean;
   shouldShowLockedHint: boolean;
@@ -147,7 +147,7 @@ const paywallBypass = bypassAll || shouldBypassPaywall(courseId);
   });
 
   if (!timeGate.allowed) {
-    const shouldShowLockedHint = timeGate.reason === 'daily_limit';
+    const shouldShowLockedHint = timeGate.reason === 'daily_limit' || timeGate.reason === 'weekly_limit';
 
     return {
       currentChapterIndex0,

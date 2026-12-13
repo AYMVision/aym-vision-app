@@ -15,6 +15,9 @@ import { ProfileGateScreen } from './profile/ProfileGate';
 import { needsProfileGate, isExempt } from './profile/profileGateRules';
 import { initSoundPlayer } from './common/soundPlayer';
 import { needsMigration, migrateToMultiProfile } from './profile/profileIndex';
+import { cleanupEducatorBypass } from './gating/educatorBypassCleanup';
+import { refreshOwnership } from './shop/ownership';
+import { migrateDeviceSeasonUnlocks } from './gating/profileLicense';
 import { initIdentity } from './identity/useIdentity';
 
 initSoundPlayer();
@@ -48,6 +51,7 @@ const FAQ            = lazy(() => import('./pages/FAQ'));
 const Cards          = lazy(() => import('./pages/Cards'));
 const CardDetail     = lazy(() => import('./pages/CardDetail'));
 const Diaries        = lazy(() => import('./pages/Diaries'));
+const Challenges     = lazy(() => import('./pages/Challenges'));
 const DiaryBook      = lazy(() => import('./pages/DiaryBook'));
 const Newspaper      = lazy(() => import('./pages/Newspaper'));
 const NewspaperArticle = lazy(() => import('./pages/NewspaperArticle'));
@@ -264,6 +268,8 @@ function AppRoutes() {
         <Route path="/diaries" element={<Diaries />} />
         <Route path="/diaries/:diaryId" element={<DiaryBook />} />
 
+        <Route path="/challenges" element={<Challenges />} />
+
         <Route path="/newspaper" element={<Newspaper />} />
         <Route path="/newspaper/:id" element={<NewspaperArticle />} />
 
@@ -363,8 +369,16 @@ if (needsMigration()) {
   migrateToMultiProfile();
 }
 
-// Keypair erzeugen oder laden — fire-and-forget, kein Render-Block.
-initIdentity();
+// Alte Schul-Lizenzen hatten „alles frei“ gesetzt → beim Start entfernen (ohne Internet).
+cleanupEducatorBypass();
+// Lizenzen gelten pro Profil: alte geräteweite Staffel-Vermerke in die Übergangsliste verschieben.
+migrateDeviceSeasonUnlocks();
+
+// Keypair laden — fire-and-forget, kein Render-Block. Danach Lizenz des aktiven
+// Profils beim Server prüfen (Lizenzen gelten pro Profil).
+initIdentity()
+  .then((id) => (id ? refreshOwnership() : null))
+  .catch(() => { /* offline: gespeicherter Stand gilt */ });
 
 // Beim App-Start ist die Verwaltung immer gesperrt (keine Freigabe aus einer
 // früheren Sitzung übernehmen).

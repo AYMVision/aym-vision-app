@@ -1,5 +1,7 @@
 // src/gating/entitlements.ts
 
+import { activeProfileOwnsSeason, activeProfileOwnsEpisode } from './profileLicense';
+
 export type Entitlements = {
   bypassAll?: boolean;
   bypassUntil?: string;             // YYYY-MM-DD — bypasses ALL gates (paywall + daily)
@@ -101,16 +103,19 @@ export function shouldBypassAll(courseId?: string): boolean {
 export function isEpisodePaywallOnlyUnlocked(courseId?: string): boolean {
   if (!courseId) return false;
   const e = getEntitlements();
-  return (e.paywallOnlyEpisodes ?? []).includes(courseId);
+  // geräteweit nur noch Test-/Beta-Codes; Lizenzen pro Profil
+  return (e.paywallOnlyEpisodes ?? []).includes(courseId) || activeProfileOwnsEpisode(courseId);
 }
 
-/** Returns true if the season containing this episode is owned (e.g. 's1' unlocks 's1e01'). */
+/**
+ * Hat das AKTIVE PROFIL die Staffel dieser Episode (gekauft oder per Code eingelöst)?
+ * Lizenzen gelten pro Profil – nicht fürs ganze Gerät.
+ */
 export function isParentSeasonUnlocked(courseId?: string): boolean {
   if (!courseId) return false;
   const season = courseId.match(/^(s\d+)/)?.[1];
   if (!season) return false;
-  const e = getEntitlements();
-  return (e.paywallOnlyEpisodes ?? []).includes(season);
+  return activeProfileOwnsSeason(season);
 }
 
 export function unlockEpisodePaywallOnly(courseId: string) {

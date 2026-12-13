@@ -190,7 +190,7 @@
         },
         "backup": {
           "title": "Speichern & Backup 💾",
-          "text": "Dein Fortschritt wird auf deinem Gerät gespeichert. Wenn du möchtest, kannst du ihn zusätzlich sichern, damit nichts verloren geht."
+          "text": "Dein Fortschritt wird auf deinem Gerät gespeichert und für die Gerätewiederherstellung gesichert. Wenn du möchtest, kannst du ihn zusätzlich sichern, damit nichts verloren geht."
         },
         "profile": {
           "title": "Dein Profil 👤",
@@ -213,7 +213,7 @@
   "trust": {
     "kicker": "Denkraum",
     "title": "Ein sicherer Raum für deine Gedanken",
-    "body": "In Amy Surfwing liest du nicht nur – du denkst mit. Es gibt keine Likes, kein Ranking und keinen Vergleich mit anderen. Dein Fortschritt bleibt auf deinem Gerät. Hier kannst du in Ruhe überlegen, was du richtig findest und Schritt für Schritt lernen, selbst gute Entscheidungen zu treffen.",
+    "body": "In Amy Surfwing liest du nicht nur – du denkst mit. Es gibt keine Likes, kein Ranking und keinen Vergleich mit anderen. Hier kannst du in Ruhe überlegen, was du richtig findest und Schritt für Schritt lernen, selbst gute Entscheidungen zu treffen.",
     "chips": {
       "0": "Privat 🔒",
       "1": "Ohne Ranking 🚫",
@@ -443,6 +443,8 @@
   "gate": {
     "nextTomorrowTitle": "Für heute bist du fertig ✨",
     "nextTomorrowBody": "Der nächste Amic wartet morgen auf dich. Bis dahin kannst du in der Schülerzeitung stöbern.",
+    "nextWeekTitle": "Für diese Woche bist du fertig ✨",
+    "nextWeekBody": "Ab Montag geht es mit dem nächsten Amic weiter. Bis dahin kannst du in der Schülerzeitung stöbern.",
     "toNewspaper": "Zur Schülerzeitung →",
     "paywallCardTitle": "Kapitel 4 wartet auf dich! 🦉",
     "paywallBody": "Die ersten Amics waren kostenlos.",
@@ -466,7 +468,8 @@
     "send": "Senden",
     "amyThinking": "Amy denkt nach…",
     "replyVague": "Schreib einfach, was dir gerade durch den Kopf geht. 🦉",
-    "replyPlaceholder": "Möchtest du etwas schreiben…"
+    "replyPlaceholder": "Schreib deine Antwort hier…",
+    "required": "Pflichtangabe"
   },
   "measurement": {
     "dimensions": {
