@@ -1,46 +1,181 @@
 // src/common/transferLink.ts
+// Spielstand-Link: überträgt den Spielfortschritt eines Profils auf ein anderes Gerät.
+//
+// Datenminimierung: Der Link enthält nur, was für den Spielstand nötig ist —
+// keine Namen, keine Texte/Antworten des Kindes, keine Nutzungszeiten
+// (Spieltage, Tagebuch-Nutzung, Wochen-Serie, Zeitstempel, Entscheidungen).
+//
+// Sicherheit: Beim Import werden nur bekannte Felder übernommen (Erlaubnisliste),
+// und zwar in das aktuell aktive Profil. Fremde Schlüssel im Link werden ignoriert.
+
 import LZString from 'lz-string';
 import { pStorage } from '../profile/profileStorage';
 
-export const TRANSFER_SCHEMA_VERSION = 1;
+export const TRANSFER_SCHEMA_VERSION = 2;
+/** Ältere Links (v1) werden weiter angenommen, aber beim Import gefiltert. */
+const ACCEPTED_VERSIONS = [1, 2];
 
 const PROFILE_KEY = 'aym_user_profile';
+const CHALLENGE_KEY = 'aym_story_v02_challenge_status';
+const TOPIC_KEY = 'aym_story_v02_topic_seen';
+const SEEN_STICKERS_KEY = 'aym_seen_stickers_v1';
 
-// Progress-related keys included in the transfer (no private chat data, no bonus tracking)
-const FULL_TRANSFER_KEYS = [
-  'aym_story_v02_challenge_status',
-  'aym_story_v02_topic_seen',
-  'aym_seen_stickers_v1',
-] as const;
+// ---------------------------------------------------------------------------
+// Bereinigung (wird beim Export UND beim Import angewendet)
+// ---------------------------------------------------------------------------
 
-// Excluded from profile: chatName, myCard, storyTranscripts (personal / privacy-relevant)
-function extractTransferableProfile(raw: unknown): object | undefined {
-  if (!raw || typeof raw !== 'object') return undefined;
-  const p = raw as Record<string, unknown>;
-  const progress = p.progress as Record<string, unknown> | undefined;
+type Obj = Record<string, unknown>;
+
+function isObj(v: unknown): v is Obj {
+  return !!v && typeof v === 'object' && !Array.isArray(v);
+}
+
+function str(v: unknown): string | undefined {
+  return typeof v === 'string' ? v : undefined;
+}
+
+function num(v: unknown): number | undefined {
+  return typeof v === 'number' && Number.isFinite(v) ? v : undefined;
+}
+
+/** Record<string, true> – z. B. abgeschlossene Kapitel, Sticker, Abzeichen */
+function trueMap(v: unknown): Record<string, true> | undefined {
+  if (!isObj(v)) return undefined;
+  const out: Record<string, true> = {};
+  for (const [k, val] of Object.entries(v)) if (val === true) out[k] = true;
+  return out;
+}
+
+/** Record<string, number> – z. B. Münzen, Themenpunkte, Inventar-Anzahl */
+function numMap(v: unknown): Record<string, number> | undefined {
+  if (!isObj(v)) return undefined;
+  const out: Record<string, number> = {};
+  for (const [k, val] of Object.entries(v)) {
+    const n = num(val);
+    if (n !== undefined) out[k] = n;
+  }
+  return out;
+}
+
+/** Flaches Objekt aus einfachen Werten (string/number/boolean/null), z. B. Ausrüstung */
+function flatMap(v: unknown): Obj | undefined {
+  if (!isObj(v)) return undefined;
+  const out: Obj = {};
+  for (const [k, val] of Object.entries(v)) {
+    if (val === null || typeof val === 'string' || typeof val === 'number' || typeof val === 'boolean') out[k] = val;
+  }
+  return out;
+}
+
+/** Inventar: flache Werte oder Listen von IDs */
+function inventoryMap(v: unknown): Obj | undefined {
+  if (!isObj(v)) return undefined;
+  const out: Obj = {};
+  for (const [k, val] of Object.entries(v)) {
+    if (typeof val === 'string' || typeof val === 'number' || typeof val === 'boolean') out[k] = val;
+    else if (Array.isArray(val)) out[k] = val.filter((x) => typeof x === 'string');
+    else if (isObj(val)) out[k] = flatMap(val);
+  }
+  return out;
+}
+
+function sanitizeProfile(raw: unknown): Obj | undefined {
+  if (!isObj(raw)) return undefined;
+  const progress = isObj(raw.progress) ? raw.progress : undefined;
+  const current = progress && isObj(progress.current) ? progress.current : undefined;
 
   return {
-    avatarBaseId: p.avatarBaseId,
-    soundEnabled: p.soundEnabled,
-    wallet: p.wallet,
-    inventory: p.inventory,
-    equipment: p.equipment,
+    avatarBaseId: str(raw.avatarBaseId),
+    soundEnabled: typeof raw.soundEnabled === 'boolean' ? raw.soundEnabled : undefined,
+    wallet: numMap(raw.wallet),
+    inventory: inventoryMap(raw.inventory),
+    equipment: flatMap(raw.equipment),
     progress: progress
       ? {
-          completedChapters: progress.completedChapters,
-          completedEpisodes: progress.completedEpisodes,
-          earnedStickers: progress.earnedStickers,
-          earnedStickersAt: progress.earnedStickersAt,
-          earnedBadges: progress.earnedBadges,
-          themePoints: progress.themePoints,
-          weeklyStreak: progress.weeklyStreak,
-          current: progress.current,
-          activity: progress.activity,
-          diary: progress.diary,
+          completedChapters: trueMap(progress.completedChapters),
+          completedEpisodes: trueMap(progress.completedEpisodes),
+          earnedStickers: trueMap(progress.earnedStickers),
+          earnedBadges: trueMap(progress.earnedBadges),
+          themePoints: numMap(progress.themePoints),
+          // aktuelle Stelle ohne Zeitpunkt
+          current: current
+            ? {
+                seasonId: str(current.seasonId),
+                episodeId: str(current.episodeId),
+                courseId: str(current.courseId),
+                chapterIndex: num(current.chapterIndex),
+              }
+            : undefined,
         }
       : undefined,
   };
 }
+
+/** Challenges: nur gesehen/erledigt + Aufgabentext aus der Geschichte. Keine Entscheidung, keine Zeiten. */
+function sanitizeChallenges(raw: unknown): Obj[] | undefined {
+  if (!Array.isArray(raw)) return undefined;
+  return raw.filter(isObj).map((c) => ({
+    challengeId: str(c.challengeId) ?? '',
+    courseId: str(c.courseId) ?? '',
+    chapterId: str(c.chapterId) ?? '',
+    chapterIndex0: num(c.chapterIndex0) ?? 0,
+    seen: c.seen === true,
+    completed: c.completed === true ? true : undefined,
+    promptText: str(c.promptText),
+    // Verknüpfung zum Bonus-Inhalt (aus der Geschichte, keine Daten des Kindes)
+    linkBonusId: str(c.linkBonusId),
+    linkTo: typeof c.linkTo === 'string' && c.linkTo.startsWith('/') && !c.linkTo.startsWith('//') ? c.linkTo : undefined,
+    linkLabel: str(c.linkLabel),
+    linkContent: str(c.linkContent),
+    timestamp: '',
+  }));
+}
+
+/** Gesehene Themen ohne Zeitstempel */
+function sanitizeTopics(raw: unknown): Obj[] | undefined {
+  if (!Array.isArray(raw)) return undefined;
+  return raw.filter(isObj).map((t) => ({
+    topicId: str(t.topicId) ?? '',
+    courseId: str(t.courseId) ?? '',
+    chapterId: str(t.chapterId) ?? '',
+    chapterIndex0: num(t.chapterIndex0) ?? 0,
+    stepId: str(t.stepId) ?? '',
+    timestamp: '',
+  }));
+}
+
+function sanitizeSeenStickers(raw: unknown): string[] | undefined {
+  if (!Array.isArray(raw)) return undefined;
+  return raw.filter((x): x is string => typeof x === 'string');
+}
+
+const KEY_SANITIZERS: Record<string, (raw: unknown) => unknown> = {
+  [CHALLENGE_KEY]: sanitizeChallenges,
+  [TOPIC_KEY]: sanitizeTopics,
+  [SEEN_STICKERS_KEY]: sanitizeSeenStickers,
+};
+
+function sanitizeKeys(raw: unknown): Record<string, unknown> {
+  const out: Record<string, unknown> = {};
+  if (!isObj(raw)) return out;
+  for (const [key, sanitize] of Object.entries(KEY_SANITIZERS)) {
+    if (key in raw) {
+      const clean = sanitize(raw[key]);
+      if (clean !== undefined) out[key] = clean;
+    }
+  }
+  return out;
+}
+
+/** Nur das Datum (Mitternacht UTC), keine Uhrzeit */
+function dayOnly(ts: number): number {
+  const d = new Date(ts);
+  return Date.UTC(d.getUTCFullYear(), d.getUTCMonth(), d.getUTCDate());
+}
+
+// ---------------------------------------------------------------------------
+// Export
+// ---------------------------------------------------------------------------
 
 export type TransferPayload = {
   v: number;
@@ -49,37 +184,73 @@ export type TransferPayload = {
   keys: Record<string, unknown>;
 };
 
+function parseJson(raw: string | null): unknown {
+  if (raw === null) return undefined;
+  try {
+    return JSON.parse(raw);
+  } catch {
+    return undefined;
+  }
+}
+
+function readJson(key: string): unknown {
+  return parseJson(pStorage.getItem(key));
+}
+
+function buildPayloadFrom(read: (key: string) => unknown): TransferPayload {
+  const rawKeys: Obj = {};
+  for (const key of Object.keys(KEY_SANITIZERS)) {
+    const val = read(key);
+    if (val !== undefined) rawKeys[key] = val;
+  }
+  return {
+    v: TRANSFER_SCHEMA_VERSION,
+    exportedAt: dayOnly(Date.now()),
+    profile: sanitizeProfile(read(PROFILE_KEY)),
+    keys: sanitizeKeys(rawKeys),
+  };
+}
+
+/** Spielstand des aktiven Profils */
 export function buildTransferPayload(): TransferPayload {
-  const keys: Record<string, unknown> = {};
+  return buildPayloadFrom(readJson);
+}
 
-  for (const key of FULL_TRANSFER_KEYS) {
-    const raw = pStorage.getItem(key);
-    if (raw !== null) {
-      try {
-        keys[key] = JSON.parse(raw);
-      } catch {
-        keys[key] = raw;
-      }
-    }
-  }
+/**
+ * Spielstand eines bestimmten Profils (z. B. für das Mitnahme-Blatt) – ohne das aktive Profil zu wechseln.
+ * lean: nur Profil-Fortschritt (Kapitel, Sticker, Münzen, Avatar …), ohne Challenge-Liste und
+ * „gesehen“-Markierungen – damit der QR-Code auf Papier klein genug bleibt.
+ */
+export function buildTransferPayloadForProfile(profileId: string, opts: { lean?: boolean } = {}): TransferPayload {
+  const payload = buildPayloadFrom((key) => parseJson(localStorage.getItem(`aym_p_${profileId}__${key}`)));
+  return opts.lean ? { ...payload, keys: {} } : payload;
+}
 
-  const profileRaw = pStorage.getItem(PROFILE_KEY);
-  let profile: object | undefined;
-  if (profileRaw) {
-    try {
-      profile = extractTransferableProfile(JSON.parse(profileRaw));
-    } catch {
-      // ignore malformed profile
-    }
-  }
+/** Kompletter Spielstand-Link (mit Adresse der App) */
+export function transferUrlFor(encoded: string, base = window.location.origin + window.location.pathname): string {
+  return `${base}#/transfer/${encoded}`;
+}
 
-  return { v: TRANSFER_SCHEMA_VERSION, exportedAt: Date.now(), profile, keys };
+/** Kodiert ohne den „zuletzt gesichert“-Zeitpunkt zu setzen (für Ausdrucke anderer Profile) */
+export function encodeTransferPayloadSilently(payload: TransferPayload): string {
+  return LZString.compressToEncodedURIComponent(JSON.stringify(payload));
+}
+
+/** Holt die Link-Daten aus einem eingefügten oder gescannten Text (ganzer Link oder nur Daten) */
+export function extractTransferData(input: string): string {
+  const trimmed = input.trim();
+  const match = trimmed.match(/#\/transfer\/(.+)$/);
+  return match ? match[1] : trimmed;
 }
 
 export function encodeTransferPayload(payload: TransferPayload): string {
   markTransferExport();
   return LZString.compressToEncodedURIComponent(JSON.stringify(payload));
 }
+
+// ---------------------------------------------------------------------------
+// Import
+// ---------------------------------------------------------------------------
 
 export type DecodeResult =
   | { ok: true; payload: TransferPayload }
@@ -89,12 +260,21 @@ export function decodeTransferPayload(encoded: string): DecodeResult {
   try {
     const json = LZString.decompressFromEncodedURIComponent(encoded);
     if (!json) return { ok: false, error: 'Ungültiger Transfer-Link (Entschlüsselung fehlgeschlagen).' };
-    const parsed = JSON.parse(json) as TransferPayload;
-    if (typeof parsed.v !== 'number') return { ok: false, error: 'Ungültiges Transfer-Format.' };
-    if (parsed.v !== TRANSFER_SCHEMA_VERSION) {
+    const parsed = JSON.parse(json) as Obj;
+    if (!isObj(parsed) || typeof parsed.v !== 'number') return { ok: false, error: 'Ungültiges Transfer-Format.' };
+    if (!ACCEPTED_VERSIONS.includes(parsed.v)) {
       return { ok: false, error: `Inkompatible Version (erwartet ${TRANSFER_SCHEMA_VERSION}, erhalten ${parsed.v}).` };
     }
-    return { ok: true, payload: parsed };
+    // Sofort bereinigen: alles, was nicht auf der Erlaubnisliste steht, fällt weg
+    return {
+      ok: true,
+      payload: {
+        v: parsed.v,
+        exportedAt: dayOnly(num(parsed.exportedAt) ?? Date.now()),
+        profile: sanitizeProfile(parsed.profile),
+        keys: sanitizeKeys(parsed.keys),
+      },
+    };
   } catch {
     return { ok: false, error: 'Ungültiger Transfer-Link.' };
   }
@@ -107,13 +287,11 @@ export type TransferPreview = {
   stickersEarned: number;
   coins: number;
   avatarBaseId?: string;
-  hasItemResponses: boolean;
-  hasBonusData: boolean;
 };
 
 export function buildPreview(payload: TransferPayload): TransferPreview {
-  const p = payload.profile as Record<string, unknown> | undefined;
-  const progress = p?.progress as Record<string, unknown> | undefined;
+  const p = payload.profile as Obj | undefined;
+  const progress = p?.progress as Obj | undefined;
 
   return {
     exportedAt: payload.exportedAt,
@@ -122,35 +300,29 @@ export function buildPreview(payload: TransferPayload): TransferPreview {
     stickersEarned: Object.keys((progress?.earnedStickers as object) ?? {}).length,
     coins: ((p?.wallet as Record<string, number>) ?? {}).coins ?? 0,
     avatarBaseId: p?.avatarBaseId as string | undefined,
-    hasItemResponses: !!payload.keys['aym_story_v02_item_responses'],
-    hasBonusData: !!payload.keys['aym_seen_bonus_v1'],
   };
 }
 
+/** Übernimmt den Spielstand in das aktuell aktive Profil. */
 export function applyTransferPayload(payload: TransferPayload): { applied: number } {
   let applied = 0;
 
-  for (const [key, value] of Object.entries(payload.keys)) {
-    try {
-      localStorage.setItem(key, JSON.stringify(value));
-      applied++;
-    } catch {
-      // storage quota exceeded
-    }
+  // Doppelt hält besser: auch hier nur bereinigte Daten
+  const keys = sanitizeKeys(payload.keys);
+  for (const [key, value] of Object.entries(keys)) {
+    pStorage.setItem(key, JSON.stringify(value));
+    applied++;
   }
 
-  if (payload.profile) {
-    const existingRaw = localStorage.getItem(PROFILE_KEY);
-    let existing: Record<string, unknown> = {};
-    if (existingRaw) {
-      try { existing = JSON.parse(existingRaw); } catch { /* */ }
-    }
+  const incoming = sanitizeProfile(payload.profile);
+  if (incoming) {
+    const existing = (readJson(PROFILE_KEY) as Obj | undefined) ?? {};
+    const existingProgress = isObj(existing.progress) ? existing.progress : {};
+    const incomingProgress = (incoming.progress ?? {}) as Obj;
+    const existingCurrent = isObj(existingProgress.current) ? existingProgress.current : {};
+    const incomingCurrent = incomingProgress.current as Obj | undefined;
 
-    const incoming = payload.profile as Record<string, unknown>;
-    const existingProgress = (existing.progress ?? {}) as Record<string, unknown>;
-    const incomingProgress = (incoming.progress ?? {}) as Record<string, unknown>;
-
-    const merged: Record<string, unknown> = {
+    const merged: Obj = {
       ...existing,
       avatarBaseId: incoming.avatarBaseId ?? existing.avatarBaseId,
       soundEnabled: incoming.soundEnabled ?? existing.soundEnabled,
@@ -163,22 +335,28 @@ export function applyTransferPayload(payload: TransferPayload): { applied: numbe
         completedChapters: incomingProgress.completedChapters ?? existingProgress.completedChapters,
         completedEpisodes: incomingProgress.completedEpisodes ?? existingProgress.completedEpisodes,
         earnedStickers: incomingProgress.earnedStickers ?? existingProgress.earnedStickers,
-        earnedStickersAt: incomingProgress.earnedStickersAt ?? existingProgress.earnedStickersAt,
         earnedBadges: incomingProgress.earnedBadges ?? existingProgress.earnedBadges,
         themePoints: incomingProgress.themePoints ?? existingProgress.themePoints,
-        weeklyStreak: incomingProgress.weeklyStreak ?? existingProgress.weeklyStreak,
-        current: incomingProgress.current ?? existingProgress.current,
-        activity: incomingProgress.activity ?? existingProgress.activity,
-        diary: incomingProgress.diary ?? existingProgress.diary,
+        current: incomingCurrent
+          ? { ...existingCurrent, ...stripUndefined(incomingCurrent), updatedAt: Date.now() }
+          : existingProgress.current,
       },
     };
 
-    localStorage.setItem(PROFILE_KEY, JSON.stringify(merged));
+    pStorage.setItem(PROFILE_KEY, JSON.stringify(merged));
     applied++;
   }
 
   return { applied };
 }
+
+function stripUndefined(o: Obj): Obj {
+  return Object.fromEntries(Object.entries(o).filter(([, v]) => v !== undefined));
+}
+
+// ---------------------------------------------------------------------------
+// Zeitpunkt des letzten Exports (nur lokal, für Erinnerungen)
+// ---------------------------------------------------------------------------
 
 const LAST_EXPORT_KEY = 'aym_transfer_last_export_v1';
 
@@ -196,4 +374,3 @@ function markTransferExport(): void {
     pStorage.setItem(LAST_EXPORT_KEY, String(Date.now()));
   } catch { /* */ }
 }
-
