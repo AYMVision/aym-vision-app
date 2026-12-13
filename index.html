@@ -49,7 +49,8 @@
   <script>
     var _paq = window._paq = window._paq || [];
     _paq.push(['disableCookies']);
-    _paq.push(['trackPageView']);
+    // Kein trackPageView hier: Seitenaufrufe sendet die App selbst – mit bereinigter Adresse
+    // (sonst ginge der erste Aufruf mit der vollständigen Adresse inkl. „#/…“ raus).
     _paq.push(['enableLinkTracking']);
     (function () {
       var u = "https://matomo.amysurfwing.de/";
