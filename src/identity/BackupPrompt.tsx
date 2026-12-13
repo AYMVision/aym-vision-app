@@ -55,6 +55,7 @@ export function BackupPrompt({ onDone, onCancel }: { onDone(): void; onCancel():
               </div>
             ))}
           </div>
+          <p className="text-xs text-slate-400 text-center">Die Wörter sind englisch — das ist normal.</p>
           <button
             type="button"
             onClick={() => {
@@ -80,6 +81,7 @@ export function BackupPrompt({ onDone, onCancel }: { onDone(): void; onCancel():
           <button type="button" onClick={onCancel} className="w-full text-center text-sm text-slate-500 hover:text-slate-700">
             {t('identity.backup.skip')}
           </button>
+          <p className="text-xs text-slate-400 text-center">Gib diese Wörter niemals weiter — auch nicht an uns.</p>
         </div>
       </div>
     );

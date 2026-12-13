@@ -466,7 +466,8 @@
     "send": "Invia",
     "amyThinking": "Amy sta pensando…",
     "replyVague": "Scrivi semplicemente quello che ti passa per la testa. 🦉",
-    "replyPlaceholder": "Vuoi scrivere qualcosa…"
+    "replyPlaceholder": "Scrivi qui la tua risposta…",
+    "required": "Campo obbligatorio"
   },
   "measurement": {
     "dimensions": {

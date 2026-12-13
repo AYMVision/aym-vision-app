@@ -22,6 +22,7 @@ import { useInactivityLogout } from '../profile/useInactivityLogout';
 import { isEducationMode } from '../settings/appSettings';
 import { useRewardFx } from '../progress/rewardFx';
 import { loadProfilesIndex } from '../profile/profileIndex';
+import { setActiveProfileId } from '../profile/profileStorage';
 import SmartImage from './SmartImage';
 import BottomNav from './BottomNav';
 
@@ -62,14 +63,35 @@ const { t: tCommon } = useTranslation('common');
     }
   }, [location.state]);
 
-  const isMultiProfile = useMemo(() => loadProfilesIndex().length >= 2, []);
-
-
-
   // Profile (Avatar + Coins)
   const { profile, reloadProfile, activeProfileId } = useProfile();
   useInactivityLogout(reloadProfile, activeProfileId);
   const coins = profile.wallet.coins;
+
+  const isMultiProfile = useMemo(() => loadProfilesIndex().length >= 2, []);
+  // PIN steht in der Profilliste (nicht im Spielstand)
+  const activeHasPin = useMemo(
+    () => !!loadProfilesIndex().find((p) => p.id === activeProfileId)?.pinHash,
+    [activeProfileId],
+  );
+  const showLogoutButton = isMultiProfile || activeHasPin;
+
+  function handleLogout() {
+    if (activeProfileId && location.pathname !== '/') {
+      const path = window.location.hash.replace(/^#/, '') || location.pathname;
+      if (path && path !== '/') {
+        localStorage.setItem(
+          `aym-return-path-${activeProfileId}`,
+          JSON.stringify({ path, at: Date.now() }),
+        );
+      }
+    }
+    setActiveProfileId(null);
+    reloadProfile();
+    navigate('/');
+  }
+
+
 
   // Reward FX targets (Coin-Fly Animation)
   const { walletElRef, profileElRef } = useRewardFx();
@@ -253,14 +275,14 @@ const isActive = (to: string) => {
                 </div>
               </Link>
 
-              {isMultiProfile && (
+              {showLogoutButton && (
                 <button
                   type="button"
-                  onClick={() => setShowLockSwitcher(true)}
+                  onClick={handleLogout}
                   className="px-2.5 py-1 rounded-xl text-xs font-semibold bg-[var(--color-teal-100)] text-[var(--color-teal-800)] hover:bg-[var(--color-teal-200)] transition-colors"
-                  aria-label={tLayout('lockNow')}
+                  aria-label={tLayout('logoutNow', { defaultValue: 'Abmelden' })}
                 >
-                  🔒 {tLayout('lockNow')}
+                  🚪 {tLayout('logoutNow', { defaultValue: 'Abmelden' })}
                 </button>
               )}
 
@@ -374,14 +396,14 @@ const isActive = (to: string) => {
               </div>
             </Link>
 
-            {isMultiProfile && (
+            {showLogoutButton && (
               <button
                 type="button"
-                onClick={() => setShowLockSwitcher(true)}
+                onClick={handleLogout}
                 className="px-3 py-1.5 rounded-xl text-sm font-semibold bg-[var(--color-teal-100)] text-[var(--color-teal-800)] hover:bg-[var(--color-teal-200)] transition-colors"
-                aria-label={tLayout('lockNow')}
+                aria-label={tLayout('logoutNow', { defaultValue: 'Abmelden' })}
               >
-                🔒 {tLayout('lockNow')}
+                🚪 {tLayout('logoutNow', { defaultValue: 'Abmelden' })}
               </button>
             )}
 

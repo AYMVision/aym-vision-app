@@ -341,7 +341,7 @@
   "learningTrace": {
     "title": "Wirkung",
     "whatIsThis": "Was wird hier gemessen?",
-    "explanation": "Diese App erfasst, wie Ihr Kind in der Story auf Situationen reagiert. Es gibt kein Richtig oder Falsch. Alle Daten bleiben ausschließlich lokal auf diesem Gerät gespeichert und werden nicht weitergegeben oder übertragen. ",
+    "explanation": "Diese App erfasst, wie Ihr Kind in der Story auf Situationen reagiert. Es gibt kein Richtig oder Falsch. Diese Auswertung bleibt ausschließlich lokal auf diesem Gerät und wird nicht übertragen.",
     "sectionTitle": "Entwicklungsbereiche",
     "itemCount": "Basiert auf {{count}} Entscheidungen in der Story.",
     "disclaimer": "Diese Einschätzung ist keine psychologische Diagnose.",
@@ -414,7 +414,7 @@
       "subtitle": "Freiwillige Daten zur Verbesserung der App",
       "whyTitle": "Wofür sind diese Daten?",
       "whyBody": "Wenn du zustimmst, speichert die App, welche Story-Entscheidungen dein Kind trifft — ohne Text, ohne Namen. Diese Daten helfen uns, die Wirksamkeit der App zu verstehen und sie weiterzuentwickeln.",
-      "whyNote": "Alle Daten bleiben lokal auf diesem Gerät. Du kannst sie jederzeit herunterladen oder löschen.",
+      "whyNote": "Diese Analysedaten bleiben lokal auf diesem Gerät. Du kannst sie jederzeit herunterladen oder löschen.",
       "consentLabel": "Datenweitergabe zur Qualitätssicherung",
       "consentYes": "✓ Ja, ich helfe gern",
       "consentNo": "Nein danke",
@@ -504,7 +504,7 @@
         "title": "Entwicklungsbereiche",
         "subtitle": "Zeigt persönliche Entwicklungsbereiche im Verwaltungsbereich.",
         "moreInfo": "Mehr Informationen",
-        "details": "Amy Surfwing erkennt Muster in den Story-Antworten und macht Entwicklungsbereiche sichtbar — zum Beispiel Medienkompetenz, Kritisches Denken oder Empathie. Die Auswertung erscheint im Verwaltungsbereich und hilft, den Lernstand einzuschätzen. Die Daten bleiben ausschließlich lokal auf diesem Gerät. Diese Funktion kann jederzeit im Verwaltungsbereich deaktiviert werden."
+        "details": "Amy Surfwing erkennt Muster in den Story-Antworten und macht Entwicklungsbereiche sichtbar — zum Beispiel Medienkompetenz, Kritisches Denken oder Empathie. Die Auswertung erscheint im Verwaltungsbereich und hilft, den Lernstand einzuschätzen. Diese Daten bleiben ausschließlich lokal auf diesem Gerät. Diese Funktion kann jederzeit im Verwaltungsbereich deaktiviert werden."
       },
       "analytics": {
         "title": "Qualitätssicherung",

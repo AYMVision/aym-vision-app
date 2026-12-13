@@ -17,6 +17,16 @@ export function useInactivityLogout(reloadProfile: () => void, activeProfileId: 
     }
 
     function logout() {
+      const profileId = getActiveProfileId();
+      if (profileId) {
+        const path = window.location.hash.replace(/^#/, '') || window.location.pathname;
+        if (path && path !== '/') {
+          localStorage.setItem(
+            `aym-return-path-${profileId}`,
+            JSON.stringify({ path, at: Date.now() }),
+          );
+        }
+      }
       setActiveProfileId(null);
       reloadProfile();
       navigate('/');

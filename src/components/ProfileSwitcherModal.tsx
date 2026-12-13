@@ -54,6 +54,19 @@ type Props = {
   onSwitched: () => void;
 };
 
+const RETURN_PATH_TTL = 24 * 60 * 60 * 1000;
+
+function popReturnPath(profileId: string): string | null {
+  try {
+    const raw = localStorage.getItem(`aym-return-path-${profileId}`);
+    if (!raw) return null;
+    localStorage.removeItem(`aym-return-path-${profileId}`);
+    const { path, at } = JSON.parse(raw) as { path: string; at: number };
+    if (Date.now() - at > RETURN_PATH_TTL) return null;
+    return path || null;
+  } catch { return null; }
+}
+
 export default function ProfileSwitcherModal({ onClose, onSwitched }: Props) {
   const navigate = useNavigate();
   const { reloadProfile } = useProfile();
@@ -95,6 +108,8 @@ export default function ProfileSwitcherModal({ onClose, onSwitched }: Props) {
       initIdentity();
       reloadProfile();
       onSwitched();
+      const returnPath = popReturnPath(p.id);
+      if (returnPath) navigate(returnPath);
     }
   }
 
@@ -112,6 +127,8 @@ export default function ProfileSwitcherModal({ onClose, onSwitched }: Props) {
           initIdentity();
           reloadProfile();
           onSwitched();
+          const returnPath = popReturnPath(selectedProfile.id);
+          if (returnPath) navigate(returnPath);
         } else {
           const data = getPinFailData(selectedProfile.id);
           const attempts = data.attempts + 1;

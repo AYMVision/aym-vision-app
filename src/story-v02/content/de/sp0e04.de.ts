@@ -5,10 +5,10 @@ import type { Reaction } from '../../../common/types';
 import { STORY_CHARACTERS as ch } from '../../../content/characters';
 import type { StoryEpisodeV02 } from '../../types/storyTypes';
 import {
-  m, img, sysImg, typing, divider, bonusLink, amyTip,
+  m, img, sysImg, typing, divider, bonusLink,
   privateChat, classChat, amyChat,
   OR, AR, IT, AF, CH,
-  optSegs,
+  optSegs, inp,
   S, C,
 } from '../storyBuilder';
 
@@ -122,7 +122,7 @@ const c01 = C('sp0e04c01', 0, 'Amic 1', 'Zwei Stühle zu wenig', [
 
   S('sp0e04c01_klassenchat_chatgpt', [
     classChat('Klasse 7b'),
-    m(ch.carlos, 'Ich hab grad mal mit Frau Schubert gesprochen. Sie sagt, mit ihr zusammen dürfen uns für Einladungen und Zeitplan Hilfe von ChatGPT holen.', '17:24'),
+    m(ch.carlos, 'Ich hab grad mal mit Frau Schubert gesprochen. Sie sagt, mit ihr zusammen dürfen wir uns für Einladungen und Zeitplan Hilfe von ChatGPT holen.', '17:24'),
     m(ch.aylin, 'Super!', '17:25'),
     m(ch.chioma, 'Das könnte die Rettung sein. Aber… Kennst du dich denn damit aus? Ich befürchte, wenn es um Technik geht, ist die Schubert keine große Hilfe.', '17:25'),
     m(ch.carlos, 'Claro, das ist easy, wenn man ein paar Dinge beachtet.', '17:26'),
@@ -156,7 +156,6 @@ const c01 = C('sp0e04c01', 0, 'Amic 1', 'Zwei Stühle zu wenig', [
   S('sp0e04c01_switch_amy', [
     amyChat(),
     m(ch.amy, 'Bei der 7b geht gerade alles drunter und drüber. Jetzt soll ChatGPT helfen.'),
-    m(ch.amy, 'Du darfst Carlos einen Tipp geben: Was würdest du ChatGPT erledigen lassen und was sollte die Klasse selbst in die Hand nehmen?'),
   ]),
 
   OR('sp0e04c01_or_ki_aufgaben',
@@ -171,11 +170,7 @@ const c01 = C('sp0e04c01', 0, 'Amic 1', 'Zwei Stühle zu wenig', [
 
   AR('sp0e04c01_ar_ki', 'sp0e04c01_or_ki_aufgaben'),
 
-  S('sp0e04c01_privat_carlos_user', [
-    privateChat('Carlos', 'Du'),
-    m(ch.carlos, 'Hast du auch Lust, ein KI-Bildermodell auszuprobieren? Dann schau doch mal hier:', '17:52'),
-    bonusLink('carlos-ki-selbst-trainieren', 'KI selbst trainieren', '/newspaper/carlos-ki-selbst-trainieren', 'Artikel öffnen →'),
-  ]),
+
 
 ]);
 
@@ -245,13 +240,7 @@ const c02 = C('sp0e04c02', 1, 'Amic 2', 'Achtundneunzig Prozent Weihnachten', [
     m(ch.amy, 'Und was gehört für dich unbedingt zu Weihnachten?'),
   ]),
 
-  OR('sp0e04c02_or_weihnachten',
-    'Was gehört für dich unbedingt zu Weihnachten?',
-    {
-      topics: ['reflect-understand'],
-      category: 'PERSPECTIVE',
-    }
-  ),
+  inp('sp0e04c02_inp_weihnachten', '', { topics: ['reflect-understand'] }),
 
   S('sp0e04c02_privat_mia_finn_2', [
     privateChat('Mia', 'Finn'),
@@ -332,8 +321,13 @@ const c02 = C('sp0e04c02', 1, 'Amic 2', 'Achtundneunzig Prozent Weihnachten', [
   AF('sp0e04c02_af_ki', 'sp0e04c02_item_ki_lernen'),
 
   S('sp0e04c02_amy_tipp_ki', [
-    amyChat(),
     m(ch.amy, '💡 Gut trainierte KI kann erstaunlich zuverlässig sein und uns viel Arbeit abnehmen. Entscheidend sind passende Trainingsdaten und gute Tests. Trotzdem bleibt sie nicht unfehlbar.'),
+  ]),
+
+    S('sp0e04c01_privat_carlos_user', [
+    privateChat('Carlos', 'Du'),
+    m(ch.carlos, 'Hast du auch Lust, ein KI-Bildermodell auszuprobieren? Dann schau doch mal hier:', '17:52'),
+    bonusLink('carlos-ki-selbst-trainieren', 'KI selbst trainieren', '/newspaper/carlos-ki-selbst-trainieren', 'Artikel öffnen →'),
   ]),
 
 ]);
@@ -430,13 +424,17 @@ const c03 = C('sp0e04c03', 2, 'Amic 3', 'Ein geheimer Weihnachtswunsch', [
   ]),
 
   S('sp0e04c03_mia_tagebuch', [
-    amyTip('📔 Mias Tagebuch\n\nWie süß ist das denn? Ich krieg mich gar nicht wieder ein.\nEr hat mir seinen geheimsten Wunsch gezeigt! Ich glaub, ich fliege!\nUnd jetzt? Ob ich ihm helfen soll? Oder einfach nichts tun? Wenn ich was sage, ist das dann ein Vertrauensbruch? Aber doch nett gemeint…'),
+    amyChat(),
+    m(ch.amy, 'Schau mal, was Mia in ihr Tagebuch geschrieben hat.'),
+  ]),
+
+  S('sp0e04c03_mia_tagebuch_link', [
+    bonusLink('diary-mia-entry3', 'Tagebuch Mia', '/diaries/diary_mia?entry=sp0e04c03_0003', 'Eintrag lesen →'),
   ]),
 
   S('sp0e04c03_switch_amy', [
     amyChat(),
     m(ch.amy, 'Mia will Finn unbedingt helfen. Aber er hat seinen Weihnachtswunsch nur ihr gezeigt.'),
-    m(ch.amy, 'Was würdest du jetzt an Mias Stelle tun?'),
   ]),
 
   OR('sp0e04c03_or_mia_helfen',
@@ -491,7 +489,6 @@ const c04 = C('sp0e04c04', 3, 'Amic 4', 'Auf die Plätze, fertig, Weihnachtsfeie
   S('sp0e04c04_switch_amy', [
     amyChat(),
     m(ch.amy, 'Erst hat der KI-Plan für Chaos gesorgt und die Überarbeitung hat viel Zeit gekostet. Jetzt läuft die Feier richtig gut!'),
-    m(ch.amy, 'Was würdest du dir für dein nächstes Projekt davon abschauen?'),
   ]),
 
   OR('sp0e04c04_or_projekt',
@@ -500,7 +497,7 @@ const c04 = C('sp0e04c04', 3, 'Amic 4', 'Auf die Plätze, fertig, Weihnachtsfeie
       topics: ['problem-solving', 'reflect-understand'],
       category: 'ACTION',
       bypassAi: true,
-      fixedAmyReply: 'KI kann bei manchen Aufgaben helfen. Entscheidend ist, welche Aufgaben ihr ihr überlasst. Ihre Vorschläge solltet ihr prüfen und wichtige Entscheidungen selbst treffen.',
+      fixedAmyReply: 'KI kann bei manchen Aufgaben helfen. Entscheidend ist, welche Aufgaben ihr der KI überlasst. Ihre Vorschläge solltet ihr prüfen und wichtige Entscheidungen selbst treffen.',
     }
   ),
 
@@ -645,7 +642,7 @@ const c05 = C('sp0e04c05', 4, 'Amic 5', 'Genau richtig', [
 
   S('sp0e04c05_switch_amy', [
     amyChat(),
-    m(ch.amy, 'Yasmin hat ein Foto von Finn mit Freudentränen gemacht. Sie könnte es im Klassenchat posten oder Finn privat schicken. Was würdest du an Yasmins Stelle tun? Und warum?'),
+    m(ch.amy, 'Yasmin hat ein Foto von Finn mit Freudentränen gemacht. Sie könnte es im Klassenchat posten oder Finn privat schicken.'),
   ]),
 
   OR('sp0e04c05_or_foto',

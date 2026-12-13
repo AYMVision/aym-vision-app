@@ -118,6 +118,15 @@ export const DIARY_ENTRIES: Record<DiaryId, DiaryEntry[]> = {
       unlock: { afterChapterId: 's1e03c08' },
       decor: { moodEmoji: '😫', tape: true, marker: true, accent: 'amber' },
     },
+    {
+      entryId: 'sp0e04c03_0003',
+      bonusId: 'diary-mia-entry3',
+      order: 3,
+      dateKey: 'diaries.entries.mia.sp0e04c03_0003.date',
+      bodyKey: 'diaries.entries.mia.sp0e04c03_0003.body',
+      unlock: { afterChapterId: 'sp0e04c03' },
+      decor: { moodEmoji: '🤩', tape: true, marker: true, accent: 'amber' },
+    },
   ],
 
   diary_jonas: [
