@@ -6,6 +6,7 @@
 // Ohne Entscheidung wird Matomo nicht geladen (§ 25 TDDDG).
 
 import { isEducationMode } from '../settings/appSettings';
+import { isSpatzJuryActive } from '../jury/spatzJury';
 
 const KEY = 'aym_stats_consent_v1';
 /** Nach dieser Zeit wird erneut gefragt */
@@ -28,7 +29,8 @@ function read(): Stored | null {
 }
 
 export function getStatsConsent(now = Date.now()): StatsConsent {
-  if (isEducationMode()) return 'denied';
+  // Schulgerät und Jury-Gerät (Goldener Spatz): nie fragen, nie zählen
+  if (isEducationMode() || isSpatzJuryActive()) return 'denied';
   const v = read();
   if (!v) return 'unknown';
   if (typeof v.at !== 'number' || now - v.at > MAX_AGE_MS) return 'unknown';

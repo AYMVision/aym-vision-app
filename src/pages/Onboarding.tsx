@@ -17,6 +17,7 @@ import {
   getReminderHint,
 } from '../notifications/reminderService';
 import AvatarLookCircle from '../components/AvatarLookCircle';
+import { isSpatzJuryActive } from '../jury/spatzJury';
 import { useTranslation as useI18n } from 'react-i18next';
 
 type Step = 'landing' | 'welcome' | 'info' | 'avatar' | 'ready';
@@ -334,6 +335,8 @@ function ReadyStep({ onFinish }: { onFinish: (destination: 'story' | 'overview')
   const { t: tProfile } = useTranslation('profile');
   const [remindersOn, setRemindersOn] = useState(loadSettings().remindersEnabled);
   const reminderCap = getReminderCapability();
+  // Jury-Zugang (Goldener Spatz): keine Eltern-, PIN- oder Erinnerungs-Hinweise
+  const jury = isSpatzJuryActive();
 
   async function handleToggleReminders() {
     if (remindersOn) {
@@ -363,7 +366,7 @@ function ReadyStep({ onFinish }: { onFinish: (destination: 'story' | 'overview')
       </p>
 
       {/* Reminders-Toggle — nur in installierter PWA sinnvoll */}
-      {isStandalonePwa() && reminderCap !== 'none' && (
+      {!jury && isStandalonePwa() && reminderCap !== 'none' && (
         <div className="w-full max-w-xs bg-slate-50 border border-slate-200 rounded-xl px-4 py-3 mb-5">
           <div className="flex items-center justify-between gap-3">
             <span className="text-sm font-semibold text-slate-700 text-left leading-snug">
@@ -384,17 +387,21 @@ function ReadyStep({ onFinish }: { onFinish: (destination: 'story' | 'overview')
         >
           {t('onboarding.ready.ctaStart', { defaultValue: 'Los geht\'s →' })}
         </button>
-        <Link
-          to="/parents"
-          className="w-full text-center text-sm text-teal-600 hover:text-teal-700 font-medium py-2 transition-colors"
-        >
-          {t('onboarding.ready.ctaParents')}
-        </Link>
+        {!jury && (
+          <Link
+            to="/parents"
+            className="w-full text-center text-sm text-teal-600 hover:text-teal-700 font-medium py-2 transition-colors"
+          >
+            {t('onboarding.ready.ctaParents')}
+          </Link>
+        )}
       </div>
 
-      <p className="mt-3 text-xs text-slate-400 text-center max-w-xs">
-        🔑 {tProfile('pinSetup.onboardingHint')}
-      </p>
+      {!jury && (
+        <p className="mt-3 text-xs text-slate-400 text-center max-w-xs">
+          🔑 {tProfile('pinSetup.onboardingHint')}
+        </p>
+      )}
 
       {/* Install hint — only when not already in PWA mode */}
       {!isStandalonePwa() && (
@@ -446,7 +453,8 @@ function LangPills() {
 export default function Onboarding() {
   const navigate = useNavigate();
   const { t } = useTranslation('navigation');
-  const [step, setStep] = useState<Step>('landing');
+  // Jury-Zugang: ohne Weiche „Kind / Eltern“ direkt mit Amys Begrüßung starten
+  const [step, setStep] = useState<Step>(() => (isSpatzJuryActive() ? 'welcome' : 'landing'));
 
   const childStepOrder: Step[] = ['welcome', 'info', 'avatar', 'ready'];
 

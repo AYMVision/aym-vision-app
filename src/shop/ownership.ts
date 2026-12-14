@@ -1,5 +1,5 @@
 import { aymFetch } from '../identity/handshake';
-import { setBypassUntil } from '../gating/entitlements';
+import { extendBypassUntil } from '../gating/entitlements';
 import { loadIdentity } from '../identity/storage';
 import { deriveBackendProfileId } from '../identity/keys';
 import { getActiveProfileId } from '../profile/profileStorage';
@@ -43,7 +43,7 @@ export async function refreshOwnership(): Promise<string[]> {
       // Limits des Geräts (Schulmodus: Wochenlimit laut Einstellung, zu Hause: 1 pro Tag).
       if (contentId === 's1-full') {
         // Jury/Test-Zugang: zeitlich begrenzt ohne Tageslimit
-        setBypassUntil('2026-10-31');
+        extendBypassUntil('2026-10-31');
       }
     }
     localStorage.setItem(cacheKey(activeProfileId), JSON.stringify(owned));

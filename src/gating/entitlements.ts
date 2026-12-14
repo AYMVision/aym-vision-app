@@ -159,6 +159,18 @@ export function setBypassUntil(dateYmd?: string) {
   setEntitlements(next);
 }
 
+/**
+ * Wie setBypassUntil, aber verlängert nur: Ein früheres Datum überschreibt nie ein
+ * späteres (z. B. Jury-Zugang bis 2027 bleibt, auch wenn ein alter Code 2026 setzt).
+ */
+export function extendBypassUntil(dateYmd: string) {
+  const next = dateYmd.trim();
+  if (!next) return;
+  const current = getEntitlements().bypassUntil;
+  if (current && current >= next) return;
+  setBypassUntil(next);
+}
+
 export function unlockEpisode(courseId: string) {
   const normalized = courseId.trim();
   if (!normalized) return;

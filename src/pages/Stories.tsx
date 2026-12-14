@@ -15,6 +15,7 @@ import { isAdventUnlocked, formatAdventUnlockDate, formatAvailableUntil } from '
 import { isEpisodeAvailable } from '../story-v02/content/getPlayableEpisodeV02';
 import { useProfile } from '../profile/useProfile'; // ✅ NEW
 import { shouldBypassAll } from '../gating/entitlements';
+import { isSpatzJuryActive } from '../jury/spatzJury';
 import { isSeasonOwnedLocally } from '../shop/ownership';
 import { getActiveProfileId } from '../profile/profileStorage';
 import NewAmicBanner from '../components/NewAmicBanner';
@@ -449,6 +450,13 @@ function isUnlockedByChain(
           </div>
         </div>
       </section>
+
+      {/* JURY GOLDENER SPATZ */}
+      {isSpatzJuryActive() && (
+        <div className="rounded-2xl border border-[var(--color-teal-200)] bg-[var(--color-teal-50)] px-4 py-3 text-sm text-[var(--color-teal-900)]">
+          🐦 <strong>Jury-Zugang GOLDENER SPATZ</strong> – die ganze Staffel 1 ist ohne Wartezeit spielbar.
+        </div>
+      )}
 
       {/* SPECIALS */}
       {getAllSpecials().filter(ep => ep.released).length > 0 && (() => {
