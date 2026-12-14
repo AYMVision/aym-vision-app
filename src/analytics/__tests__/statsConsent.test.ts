@@ -1,6 +1,6 @@
 import { describe, it, expect, beforeEach } from 'vitest';
 import { getStatsConsent, setStatsConsent, shouldAskForStats } from '../statsConsent';
-import { loadMatomoIfAllowed, stopMatomo, trackPage, trackEvent } from '../matomo';
+import { loadMatomoIfAllowed, stopMatomo, trackPage, trackEvent, trackConsentGranted } from '../matomo';
 import { saveSettings } from '../../settings/appSettings';
 
 function matomoScripts() {
@@ -62,5 +62,15 @@ describe('Nutzungsstatistik nur mit Einwilligung', () => {
     setStatsConsent(true, then);
     expect(getStatsConsent(then + 200 * 86_400_000)).toBe('granted');
     expect(getStatsConsent(then + 370 * 86_400_000)).toBe('unknown');
+  });
+
+  it('„Statistik zugestimmt“ wird nur mit aktiver Statistik gesendet', () => {
+    trackConsentGranted('Hinweis');
+    expect(window._paq).toBeUndefined();
+    setStatsConsent(true);
+    loadMatomoIfAllowed();
+    trackConsentGranted('Hinweis');
+    const ev = (window._paq as unknown as unknown[][]).find((c) => c[0] === 'trackEvent');
+    expect(ev).toEqual(['trackEvent', 'Einwilligung', 'Statistik zugestimmt', 'Hinweis']);
   });
 });

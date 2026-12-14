@@ -43,7 +43,7 @@ import MasterCodesSection from '../components/MasterCodesSection';
 import { hasDiaryPin, resetDiaryPin } from '../diary/diaryPin';
 import { getConsentStatus, setConsent } from '../analytics/consent';
 import { getStatsConsent, setStatsConsent } from '../analytics/statsConsent';
-import { loadMatomoIfAllowed, stopMatomo } from '../analytics/matomo';
+import { loadMatomoIfAllowed, stopMatomo, trackConsentGranted } from '../analytics/matomo';
 import {
   isGuardianConfirmed,
   isSafetyConsentGiven,
@@ -2225,7 +2225,12 @@ export default function AdultSettings() {
                   <div className="mt-2 flex gap-2">
                     <button
                       type="button"
-                      onClick={() => { setStatsConsent(true); loadMatomoIfAllowed(); setStatsStatus('granted'); }}
+                      onClick={() => {
+                        const changed = statsStatus !== 'granted';
+                        setStatsConsent(true);
+                        if (loadMatomoIfAllowed() && changed) trackConsentGranted('Verwaltungsbereich');
+                        setStatsStatus('granted');
+                      }}
                       className={`rounded-xl border px-4 py-2 text-sm font-semibold transition ${
                         statsStatus === 'granted'
                           ? 'bg-[var(--color-teal-700)] border-[var(--color-teal-700)] text-white'

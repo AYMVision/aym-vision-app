@@ -60,6 +60,14 @@ export function trackPage(url: string, title: string): void {
   p.push(['trackPageView']);
 }
 
+/** Wo zugestimmt wurde – für die Zahl der Zustimmungen in Matomo */
+export type ConsentPlace = 'Hinweis' | 'Einrichtung' | 'Verwaltungsbereich';
+
+/** Einmaliges Ereignis direkt nach der Zustimmung (erst dann ist Matomo aktiv). */
+export function trackConsentGranted(place: ConsentPlace): void {
+  trackEvent('Einwilligung', 'Statistik zugestimmt', place);
+}
+
 export function trackEvent(category: string, action: string, name?: string, value?: number): void {
   const p = paq();
   if (!p) return;

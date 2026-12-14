@@ -3,19 +3,23 @@
 // Richtet sich an Erwachsene. Blockiert nichts. Nicht im Schulmodus.
 
 import { useState } from 'react';
-import { Link } from 'react-router-dom';
+import { Link, useLocation } from 'react-router-dom';
 import { setStatsConsent, shouldAskForStats } from './statsConsent';
-import { loadMatomoIfAllowed, trackPage } from './matomo';
+import { loadMatomoIfAllowed, trackConsentGranted, trackPage } from './matomo';
 
 export default function StatsConsentBanner() {
-  const [visible, setVisible] = useState(() => shouldAskForStats());
+  const { pathname } = useLocation();
+  const [dismissed, setDismissed] = useState(false);
 
-  if (!visible) return null;
+  // Bei jedem Seitenwechsel neu prüfen (z. B. nach Aktivierung des Jury-Zugangs).
+  // Auf der Jury-Seite nie zeigen.
+  if (dismissed || pathname.startsWith('/spatz') || !shouldAskForStats()) return null;
 
   function decide(granted: boolean) {
     setStatsConsent(granted);
-    setVisible(false);
+    setDismissed(true);
     if (granted && loadMatomoIfAllowed()) {
+      trackConsentGranted('Hinweis');
       // aktuelle Seite einmal zählen (bereinigt: nur Bereich, keine Daten)
       trackPage(window.location.origin + '/', document.title);
     }

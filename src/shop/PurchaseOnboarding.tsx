@@ -20,7 +20,7 @@ import {
 } from '../settings/safetyConsent';
 import { setConsent, getConsentStatus } from '../analytics/consent';
 import { setStatsConsent, shouldAskForStats } from '../analytics/statsConsent';
-import { loadMatomoIfAllowed } from '../analytics/matomo';
+import { loadMatomoIfAllowed, trackConsentGranted } from '../analytics/matomo';
 import { loadIdentity } from '../identity/storage';
 import { BackupPrompt } from '../identity/BackupPrompt';
 
@@ -73,7 +73,7 @@ export function PurchaseOnboarding({ includeGuardianSelect, initialGuardianType,
     setConsent(analyticsOn);
     if (askStats) {
       setStatsConsent(statsOn);
-      if (statsOn) loadMatomoIfAllowed();
+      if (statsOn && loadMatomoIfAllowed()) trackConsentGranted('Einrichtung');
     }
     onComplete();
   }
