@@ -3,6 +3,7 @@ import { useState } from 'react';
 import Layout from '../components/Layout';
 
 const HALLOWEEN_URL = 'https://amysurfwing.de/#/stories-v02/sp0e01';
+const TRAILER_URL = '/media/ui/Amy_Surfwing_Trailer_klein.mp4';
 
 const SCREENSHOTS = [1, 2, 3, 4, 5].map(
   (n) => `/media/ui/Tommi/AmySurfwing${n}.png`,
@@ -81,6 +82,7 @@ function CopyLinkBox({ url }: { url: string }) {
 
 export default function Presse() {
   const [videoOpen, setVideoOpen] = useState(false);
+  const [trailerOpen, setTrailerOpen] = useState(false);
   return (
     <Layout>
       <div className="w-full max-w-4xl px-4 sm:px-6 lg:px-8 py-6 sm:py-10 space-y-8">
@@ -103,6 +105,46 @@ export default function Presse() {
               🎓 Medienkompetenz für 9–12-Jährige
             </span>
           </div>
+        </div>
+
+        {/* ── STAFFEL-1-TRAILER ── */}
+        <div className="rounded-2xl overflow-hidden border border-slate-100 shadow-sm bg-slate-900">
+          <div className="px-5 pt-4 pb-3 flex items-center justify-between gap-3">
+            <div>
+              <div className="text-xs font-semibold uppercase tracking-widest text-slate-400 mb-0.5">Trailer</div>
+              <p className="text-sm font-extrabold text-white leading-snug">Amy Surfwing – Staffel 1</p>
+            </div>
+            <a
+              href={TRAILER_URL}
+              download
+              onClick={(e) => e.stopPropagation()}
+              className="shrink-0 text-xs font-semibold text-violet-300 hover:text-violet-100 px-2.5 py-1 rounded-lg border border-violet-500 hover:bg-violet-900 transition-colors"
+            >
+              ⬇
+            </a>
+          </div>
+          <button
+            type="button"
+            onClick={() => setTrailerOpen(true)}
+            className="relative w-full block overflow-hidden group"
+            style={{ aspectRatio: '16/9' }}
+            aria-label="Trailer abspielen"
+          >
+            <video
+              src={TRAILER_URL}
+              preload="metadata"
+              muted
+              playsInline
+              className="w-full h-full object-cover"
+            />
+            <div className="absolute inset-0 flex items-center justify-center bg-black/30 group-hover:bg-black/50 transition-colors">
+              <div className="w-16 h-16 rounded-full bg-white/90 flex items-center justify-center shadow-xl">
+                <svg viewBox="0 0 24 24" fill="currentColor" className="w-7 h-7 text-slate-900 ml-1">
+                  <path d="M8 5v14l11-7z" />
+                </svg>
+              </div>
+            </div>
+          </button>
         </div>
 
         {/* ── Kontakt + Video nebeneinander ── */}
@@ -387,6 +429,27 @@ export default function Presse() {
           </div>
         </div>
       </div>
+
+      {/* ── Trailer-Lightbox ── */}
+      {trailerOpen && (
+        <div
+          className="fixed inset-0 z-[400] flex items-center justify-center bg-black/80 p-4"
+          onClick={() => setTrailerOpen(false)}
+        >
+          <div className="relative w-full max-w-2xl" onClick={(e) => e.stopPropagation()}>
+            <button
+              type="button"
+              onClick={() => setTrailerOpen(false)}
+              className="absolute -top-9 right-0 text-white/80 hover:text-white text-sm font-semibold transition-colors"
+            >
+              ✕ Schließen
+            </button>
+            <video controls playsInline autoPlay className="w-full max-h-[80dvh] rounded-2xl shadow-2xl">
+              <source src={TRAILER_URL} type="video/mp4" />
+            </video>
+          </div>
+        </div>
+      )}
 
       {/* ── Video-Lightbox ── */}
       {videoOpen && (
