@@ -1,8 +1,8 @@
 // src/pages/SpatzJury.tsx
 // Jury-Seite GOLDENER SPATZ 2027 – amysurfwing.de/#/spatz
 //
-// Begrüßung + Code-Feld + „Jetzt starten“. Der Code ist ein normaler Server-Code
-// (Code-Verwaltung). Kein Eltern-Assistent, keine Bestätigungen, keine 24 Wörter.
+// Begrüßung + Code-Feld + „Jetzt starten“. Fester Jury-Code (siehe jury/spatzJury.ts),
+// mehrfach nutzbar, ohne Server. Kein Eltern-Assistent, keine Bestätigungen, keine 24 Wörter.
 // Danach: Kinder-Onboarding (Amy, Avatar, Ton) → Staffel 1.
 // Der Code kann auch im Link stehen: #/spatz?code=…
 
@@ -12,9 +12,12 @@ import Layout from '../components/Layout';
 import SmartImage from '../components/SmartImage';
 import { assetUrl } from '../common/assetUrl';
 import { shouldSkipOnboarding } from '../common/firstRun';
-import { parseVoucherInput } from '../shop/qrScanner';
-import { redeemForActiveProfile } from '../shop/redeemForActiveProfile';
-import { activateSpatzJury, isSpatzJuryActive } from '../jury/spatzJury';
+import {
+  activateSpatzJury,
+  isSpatzJuryActive,
+  isSpatzJuryPeriodOver,
+  isValidSpatzJuryCode,
+} from '../jury/spatzJury';
 
 const CONTACT = 'hello@amysurfwing.de';
 
@@ -30,7 +33,6 @@ export default function SpatzJury() {
   const navigate = useNavigate();
   const [searchParams] = useSearchParams();
   const [code, setCode] = useState(searchParams.get('code') ?? '');
-  const [busy, setBusy] = useState(false);
   const [error, setError] = useState('');
   const [active, setActive] = useState(() => isSpatzJuryActive());
 
@@ -39,70 +41,51 @@ export default function SpatzJury() {
     navigate(shouldSkipOnboarding() ? '/stories' : '/start');
   }
 
-  async function start() {
-    if (busy) return;
-    const id = parseVoucherInput(code);
-    if (!id) {
-      setError('Dieser Code sieht nicht vollständig aus. Bitte den ganzen Code eingeben oder einfügen.');
+  function start() {
+    if (isSpatzJuryPeriodOver()) {
+      setError(`Der Jury-Zugang war bis 30. Juni 2027 gültig. Bei Fragen: ${CONTACT}`);
+      return;
+    }
+    if (!isValidSpatzJuryCode(code)) {
+      setError(`Dieser Code stimmt leider nicht. Bitte prüfen oder an ${CONTACT} schreiben.`);
       return;
     }
     setError('');
-    setBusy(true);
-    const outcome = await redeemForActiveProfile(id);
-    setBusy(false);
-    if (outcome.kind === 'ok') {
-      activateSpatzJury();
-      setActive(true);
-      goOn();
-      return;
-    }
-    if (outcome.kind === 'invalid') {
-      setError(`Dieser Code ist ungültig oder wurde schon auf einem anderen Gerät benutzt. Bitte schreiben Sie uns kurz an ${CONTACT} – wir senden gern sofort einen neuen.`);
-    } else if (outcome.kind === 'network') {
-      setError('Keine Verbindung zum Server. Bitte Internet prüfen und noch einmal versuchen.');
-    } else {
-      setError(`Das hat nicht geklappt (Fehler ${outcome.status}). Bitte noch einmal versuchen oder an ${CONTACT} schreiben.`);
-    }
+    activateSpatzJury();
+    setActive(true);
+    goOn();
   }
 
   return (
     <Layout>
       <div className="w-full max-w-6xl px-4 sm:px-6 lg:px-3 py-6 sm:py-10 space-y-6">
+
+        {/* HERO – kurz */}
         <section className="relative overflow-hidden rounded-3xl border border-white/50 shadow-lg bg-white">
           <div className="absolute inset-0 bg-gradient-to-br from-[var(--color-teal-50)] via-white to-white" />
           <div className="absolute -top-24 -left-24 w-72 h-72 rounded-full bg-[var(--color-teal-200)]/30 blur-2xl" />
 
           <div className="relative grid grid-cols-1 lg:grid-cols-12 items-stretch">
-            {/* TEXT */}
             <div className="lg:col-span-6 p-6 sm:p-10 lg:pr-6 flex flex-col justify-center">
               <div className="text-xs sm:text-sm font-semibold text-[var(--color-teal-700)]">
                 🐦 GOLDENER SPATZ 2027 · Interaktives &amp; Digitales Storytelling
               </div>
-
               <h1 className="mt-2 text-2xl sm:text-4xl lg:text-5xl font-extrabold text-[var(--color-teal-900)] leading-tight">
                 Willkommen, liebe Jury des GOLDENEN SPATZ!
               </h1>
-
               <p className="mt-4 max-w-2xl text-sm sm:text-base text-slate-700 leading-relaxed">
-                Amy Surfwing ist eine interaktive Chat-Story: Kinder lesen und hören mit, entscheiden mit und
-                begleiten Yasmin, Carlos &amp; Co. durch Klassenchat, Fake News und KI.
+                <strong>Amy Surfwing (Staffel 1)</strong> ist eine interaktive, illustrierte Chat-Serie für Kinder
+                ab neun Jahren. Die Kinder begleiten die Klasse 7b durch Freundschaften, Konflikte und Abenteuer
+                in der digitalen Welt.
               </p>
-              <p className="mt-3 max-w-2xl text-sm sm:text-base text-slate-700 leading-relaxed">
-                Normalerweise öffnet sich jeden Tag eine kurze Einheit – bewusst, damit Kinder nicht lange am
-                Bildschirm bleiben und Zeit zum Nachdenken haben. <strong>Für Sie ist die ganze Staffel 1 sofort
-                und ohne Wartezeit spielbar.</strong>
-              </p>
-
               <div className="mt-5 flex flex-wrap gap-2">
-                <Badge>Staffel 1 · 5 Episoden</Badge>
+                <Badge>5 Episoden · 49 Abschnitte</Badge>
                 <Badge>ab 9 Jahre</Badge>
-                <Badge>🔊 am schönsten mit Ton</Badge>
+                <Badge>ca. 5 Min. am Tag</Badge>
               </div>
-
             </div>
 
-            {/* BILD */}
-            <div className="lg:col-span-6 relative min-h-[240px] sm:min-h-[340px] lg:min-h-[420px]">
+            <div className="lg:col-span-6 relative min-h-[220px] sm:min-h-[300px] lg:min-h-[360px]">
               <SmartImage
                 alt="Story-Welt von Amy Surfwing"
                 className="absolute inset-0 w-full h-full object-cover object-center"
@@ -123,7 +106,7 @@ export default function SpatzJury() {
           </div>
         </section>
 
-        {/* ZUGANG */}
+        {/* JURY-ZUGANG – das Wichtigste */}
         <section className="bg-white rounded-2xl shadow-md border border-slate-100 p-5 sm:p-6">
           <div className="grid grid-cols-1 lg:grid-cols-12 gap-6">
             <div className="lg:col-span-7">
@@ -142,30 +125,29 @@ export default function SpatzJury() {
                   </button>
                 </>
               ) : (
-                <form onSubmit={(e) => { e.preventDefault(); void start(); }}>
+                <form onSubmit={(e) => { e.preventDefault(); start(); }}>
                   <label htmlFor="spatz-code" className="mt-1 block text-base sm:text-lg font-semibold text-[var(--color-teal-900)]">
                     Ihr Jury-Zugangscode
                   </label>
-                  <p className="mt-1 text-sm text-slate-600">Code aus unserer E-Mail eingeben oder einfügen.</p>
                   <div className="mt-3 flex flex-col sm:flex-row gap-2">
                     <input
                       id="spatz-code"
                       type="text"
                       value={code}
                       onChange={(e) => { setCode(e.target.value); setError(''); }}
-                      placeholder="Code eingeben oder einfügen"
+                      placeholder="z. B. SPATZ-27-…"
                       autoComplete="off"
                       autoCorrect="off"
-                      autoCapitalize="none"
+                      autoCapitalize="characters"
                       spellCheck={false}
                       className="flex-1 min-w-0 rounded-2xl border border-slate-200 bg-white px-4 py-3 text-sm font-mono focus:outline-none focus:ring-2 focus:ring-[var(--color-teal-300)]"
                     />
                     <button
                       type="submit"
-                      disabled={!code.trim() || busy}
+                      disabled={!code.trim()}
                       className="inline-flex items-center justify-center rounded-2xl px-5 py-3 font-semibold bg-[var(--color-teal-600)] text-white hover:bg-[var(--color-teal-700)] disabled:opacity-40 transition-colors"
                     >
-                      {busy ? 'Einen Moment …' : 'Jetzt starten →'}
+                      Jetzt starten →
                     </button>
                   </div>
                   {error && (
@@ -173,18 +155,20 @@ export default function SpatzJury() {
                   )}
                 </form>
               )}
+              <p className="mt-3 text-sm text-slate-600">📖 Tipp: mit Episode 1 beginnen und der Story von Anfang an folgen.</p>
             </div>
 
-            <div className="lg:col-span-5 rounded-xl bg-slate-50 border border-slate-200 px-4 py-3">
-              <div className="text-sm font-semibold text-slate-800">Gut zu wissen</div>
-              <ul className="mt-2 space-y-1.5 text-sm text-slate-600 leading-snug">
-                <li>📱 Am schönsten auf dem iPad oder Tablet – mit Ton.</li>
-                <li>🏠 Safari löscht den Spielstand nach 7 Tagen ohne Nutzung. Über „Teilen → Zum Home-Bildschirm“ bleibt er erhalten.</li>
-                <li>✉️ Fragen? <a href={`mailto:${CONTACT}`} className="underline underline-offset-2">{CONTACT}</a></li>
+            <div className="lg:col-span-5 rounded-xl bg-[var(--color-teal-50)] border border-[var(--color-teal-200)] px-4 py-3">
+              <div className="text-sm font-semibold text-[var(--color-teal-900)]">Das Besondere am Jury-Zugang</div>
+              <ul className="mt-2 space-y-1.5 text-sm text-slate-700 leading-snug">
+                <li>⏩ <strong>Ganze Staffel 1 sofort</strong> – sonst öffnet sich täglich eine Einheit von ca. 5 Minuten.</li>
+                <li>✅ Ohne Anmeldung, Kauf oder Bestätigungen.</li>
+                <li>🔁 Ein Code für alle – mehrfach und auf mehreren Geräten, bis 30.06.2027.</li>
               </ul>
             </div>
           </div>
         </section>
+
       </div>
     </Layout>
   );

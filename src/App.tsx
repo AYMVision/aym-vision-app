@@ -75,6 +75,7 @@ const StaffelFreischalten     = lazy(() => import('./pages/StaffelFreischalten')
 const StripePurchaseReturn  = lazy(() => import('./shop/StripePurchaseReturn'));
 const VoucherAdmin          = lazy(() => import('./pages/VoucherAdmin'));
 const TommiAward            = lazy(() => import('./pages/TommiAward'));
+const SpatzJury             = lazy(() => import('./pages/SpatzJury'));
 const Weihnachten           = lazy(() => import('./pages/Weihnachten'));
 const Presse                = lazy(() => import('./pages/Presse'));
 const Agb                   = lazy(() => import('./pages/Agb'));
@@ -137,6 +138,7 @@ function getMatomoPageInfo(pathname: string): { title: string; url: string } {
   if (pathname === '/newspaper') return { title: `${base} – Zeitung`, url: `${origin}/newspaper` };
   if (pathname === '/season-finale/s1') return { title: `${base} – Staffel-Finale`, url: `${origin}/season-finale/s1` };
   if (pathname === '/tommi-award') return { title: `${base} – Tommi Award`, url: `${origin}/tommi-award` };
+  if (pathname === '/spatz') return { title: `${base} – Jury Goldener Spatz`, url: `${origin}/spatz` };
   if (pathname === '/presse') return { title: `${base} – Presse`, url: `${origin}/presse` };
   if (pathname === '/agb') return { title: `${base} – Nutzungsbedingungen`, url: `${origin}/agb` };
   if (pathname === '/widerruf') return { title: `${base} – Widerruf`, url: `${origin}/widerruf` };
@@ -289,6 +291,7 @@ function AppRoutes() {
         <Route path="/shop/return" element={<StripePurchaseReturn />} />
         <Route path="/voucher-admin" element={<VoucherAdmin />} />
         <Route path="/tommi-award" element={<TommiAward />} />
+        <Route path="/spatz" element={<SpatzJury />} />
         <Route path="/weihnachten" element={<Weihnachten />} />
         <Route path="/presse" element={<Presse />} />
         <Route path="/agb" element={<Agb />} />
