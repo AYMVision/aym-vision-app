@@ -156,6 +156,7 @@ export default function MoveWizard({ variant, onClose }: Props) {
         res.owned.length > 0
           ? `${[...new Set(res.owned.map(contentLabel))].join(', ')} ist in diesem Profil vorhanden`
           : '24 Wörter übernommen',
+        ...(res.certificate ? ['Abschluss-Urkunde Staffel 1 wiederhergestellt'] : []),
       ]);
       // Datei mit mehreren Profilen: gleich den passenden Teil übernehmen
       if (backup) {

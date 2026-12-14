@@ -6,6 +6,7 @@ import { saveRestoredIdentity } from '../identity/storage';
 import { resetIdentityCache } from '../identity/useIdentity';
 import { refreshOwnership } from '../shop/ownership';
 import { restoreProgressFromBackend } from '../progress/backendProgressSync';
+import { fetchCompletionCertificate } from '../shop/completionCertificate';
 import { setActiveProfileId } from '../profile/profileStorage';
 import { getProfileMeta } from '../profile/profileIndex';
 import { findProfileWithPublicKey, publicKeyOfProfile } from './profileBackup';
@@ -26,7 +27,7 @@ export function isProfileEmpty(profileId: string): boolean {
 }
 
 export type WordsResult =
-  | { ok: true; owned: string[] }
+  | { ok: true; owned: string[]; certificate: boolean }
   | { ok: false; reason: 'invalid' }
   | { ok: false; reason: 'duplicate'; profileId: string; profileName: string }
   | { ok: false; reason: 'other-words'; profileName: string }
@@ -62,7 +63,9 @@ export async function applyWordsToProfile(words: string, targetProfileId: string
     try {
       await restoreProgressFromBackend();
     } catch { /* Fortschritt vom Server ist optional */ }
-    return { ok: true, owned };
+    // Abschluss-Urkunde wiederherstellen (Server berechnet sie bei Bedarf)
+    const certificate = await fetchCompletionCertificate().catch(() => false);
+    return { ok: true, owned, certificate };
   } catch {
     return { ok: false, reason: 'network' };
   }

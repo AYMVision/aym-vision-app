@@ -6,7 +6,7 @@ vi.mock('../../identity/handshake', () => ({
 }));
 
 vi.mock('../../gating/entitlements', () => ({
-  setBypassUntil: vi.fn(),
+  extendBypassUntil: vi.fn(),
 }));
 
 vi.mock('../../identity/storage', () => ({
