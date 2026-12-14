@@ -10,6 +10,7 @@ import {
   OR, AR, IT, AF, CH,
   optSegs, inp,
   S, C,
+  sysMsg,
 } from '../storyBuilder';
 
 const R = (emoji: string, type?: string): Reaction => ({ emoji, type });
@@ -42,14 +43,11 @@ const c01 = C('sp0e04c01', 0, 'Amic 1', 'Zwei Stühle zu wenig', [
     m(ch.chioma, 'wieso eigentlich ausgerechnet 40?', '07:57'),
     m(ch.chioma, 'Naja, Frau Schubert rechnet damit, dass viele Schüler ihre Eltern oder Großeltern mitbringen.', '07:57'),
     m(ch.finn, 'verstehe', '07:58'),
-  ]),
-
-  S('sp0e04c01_klassenchat_aufbau', [
-    classChat('Klasse 7b'),
-    sysImg(B('sp0e05c01_01-512.webp')),
+    sysMsg('Später'),
     m(ch.dominik, 'Ich bin wieder der einzige der hilft. Wie immer.', '13:19'),
     m(ch.chioma, 'Ausgerechnet du! 😂', '13:19'),
     m(ch.carlos, 'Und die Girlande hängt schief.', '13:20'),
+    img(ch.carlos, B('sp0e05c01_01-512.webp'), '13:20'),
     m(ch.dominik, 'Das ist volle Absicht: Dynamik!', '13:20'),
     m(ch.lisa, 'Das Foto ist toll. Das kommt in den Schulfeed! 😍', '13:21'),
     m(ch.finn, 'bloß nicht!', '13:21'),
@@ -118,10 +116,6 @@ const c01 = C('sp0e04c01', 0, 'Amic 1', 'Zwei Stühle zu wenig', [
     m(ch.tom, 'Was ist mit Essen und Trinken?', '17:07'),
     m(ch.chioma, 'Alter, das auch noch. 🙈', '17:07'),
     m(ch.chioma, 'Leute! Donnerstag ist die Weihnachtsfeier und wir haben noch nicht mal die Einladungen! 😱', '17:08'),
-  ]),
-
-  S('sp0e04c01_klassenchat_chatgpt', [
-    classChat('Klasse 7b'),
     m(ch.carlos, 'Ich hab grad mal mit Frau Schubert gesprochen. Sie sagt, mit ihr zusammen dürfen wir uns für Einladungen und Zeitplan Hilfe von ChatGPT holen.', '17:24'),
     m(ch.aylin, 'Super!', '17:25'),
     m(ch.chioma, 'Das könnte die Rettung sein. Aber… Kennst du dich denn damit aus? Ich befürchte, wenn es um Technik geht, ist die Schubert keine große Hilfe.', '17:25'),
@@ -203,10 +197,6 @@ const c02 = C('sp0e04c02', 1, 'Amic 2', 'Achtundneunzig Prozent Weihnachten', [
     m(ch.lukas, 'Unsere KI erkennt Muster. Was wirklich zu Weihnachten gehört, kann sie nicht wissen.', '15:15'),
     m(ch.dominik, 'Ok, Herr Professor.', '15:15'),
     img(ch.carlos, B('sp0e05c02_01-512.webp'), '15:16'),
-  ]),
-
-  S('sp0e04c02_klassenchat_feuerwehrauto', [
-    classChat('Klasse 7b'),
     m(ch.chioma, 'Wartet, ich probiere dieses rote Spielzeug-Feuerwehrauto.', '15:17'),
     m(ch.carlos, 'Hier steht: „Weihnachten: 89 %".', '15:18'),
     m(ch.lisa, 'HÄ?', '15:18'),
@@ -257,11 +247,7 @@ const c02 = C('sp0e04c02', 1, 'Amic 2', 'Achtundneunzig Prozent Weihnachten', [
     m(ch.finn, 'und du?', '15:49'),
     m(ch.mia, 'Klar.', '15:50'),
     m(ch.finn, 'na dann 😊', '15:50'),
-  ]),
-
-  S('sp0e04c02_privat_mia_finn_abends', [
-    privateChat('Mia', 'Finn'),
-    divider('Abends'),
+    sysMsg('später'),
     m(ch.mia, 'Dein Abgang vorhin war spektakulär.', '17:19'),
     m(ch.finn, 'bin halt ein naturtalent', '17:19'),
     m(ch.mia, 'Beim Fallen auf jeden Fall. 😀', '17:20'),
@@ -278,7 +264,6 @@ const c02 = C('sp0e04c02', 1, 'Amic 2', 'Achtundneunzig Prozent Weihnachten', [
 
   S('sp0e04c02_klassenchat_chatgpt_vergleich', [
     classChat('Klasse 7b'),
-    m(ch.carlos, 'Zu unserem Problem mit KI und Weihnachten.', '18:31'),
     m(ch.igor, 'Carlos und ich haben uns nochmal mit Frau Schubert zusammen gesetzt und zum Vergleich ChatGPT gefragt, was zu Weihnachten gehört.', '18:32'),
     m(ch.lisa, 'Und?', '18:32'),
     m(ch.igor, 'Familie, Geschenke, zusammen feiern, anderen helfen … Das volle Programm.', '18:32'),
@@ -372,11 +357,6 @@ const c03 = C('sp0e04c03', 2, 'Amic 3', 'Ein geheimer Weihnachtswunsch', [
     m(ch.dominik, 'Nur Spaß.', '16:23'),
     m(ch.chioma, 'Für die Karten sollten wir die Texte echt selber schreiben, mit etwas Persönlichem.', '16:24'),
     m(ch.chioma, 'Wer mag, schreibt eine Karte und legt sie morgen in unsere Briefbox.', '16:24'),
-  ]),
-
-  S('sp0e04c03_klassenchat_paeckchen', [
-    classChat('Klasse 7b'),
-    divider('Etwas später'),
     m(ch.chioma, '@Carlos: Wo sind die Päckchen im KI-Plan?', '16:47'),
     m(ch.carlos, 'Moment.', '16:47'),
     m(ch.carlos, 'Oh nein. Hier steht: „Wegen Zeitmangels empfiehlt es sich, die Hilfsaktion auf nächste Woche zu verschieben."', '16:48'),
@@ -470,10 +450,7 @@ const c04 = C('sp0e04c04', 3, 'Amic 4', 'Auf die Plätze, fertig, Weihnachtsfeie
     m(ch.igor, 'So klappt´s!', '13:46'),
     m(ch.chioma, 'Und die Musik? Jonas?', '13:46'),
     m(ch.jonas, 'Die Gitarre steht bereit.', '13:47'),
-  ]),
-
-  S('sp0e04c04_klassenchat_feier', [
-    classChat('Klasse 7b'),
+    sysMsg('Später'),
     m(ch.chioma, 'Wir haben es geschafft! 😀', '15:56'),
     m(ch.igor, 'Die Päckchen für die Hilfsaktion wurden gerade abgeholt. Haben sich riesig gefreut! 🎉', '16:12'),
     m(ch.chioma, 'Kommt mal zum KI-Stand! Hier ist richtig was los! 🥳', '16:12'),
@@ -526,13 +503,13 @@ const c04 = C('sp0e04c04', 3, 'Amic 4', 'Auf die Plätze, fertig, Weihnachtsfeie
     m(ch.mia, 'Warte, ich glaube ich sehe sie schon.', '16:44'),
   ]),
 
-  S('sp0e04c04_systemsteuerung', [
-    sysImg(B('sp0e05c04_01-512.webp')),
-  ]),
+
 
   S('sp0e04c04_privat_mia_finn_gitarre', [
     privateChat('Mia', 'Finn'),
+        sysImg(B('sp0e05c04_01-512.webp')),
     m(ch.finn, 'jonas spielt richtig gut gitarre', '16:46'),
+    audio(ch.finn, B('Finaler_Song_Jonas_Easy.mp3'), '16:46', 'Sprachnachricht'),
     m(ch.mia, 'Ich weiß. Ich sitze mit Papa hinten, ist schon richtig voll.', '16:47'),
     m(ch.finn, 'zwei stühle bleiben eh wieder leer', '16:47'),
     m(ch.mia, 'Bist du fertig am KI-Stand?', '16:47'),
@@ -613,10 +590,6 @@ const c05 = C('sp0e04c05', 4, 'Amic 5', 'Genau richtig', [
     typing('Finn tippt.'),
     typing('Finn löscht.'),
     m(ch.finn, 'das war das netteste, was jemals jemand für mich getan hat', '17:41'),
-  ]),
-
-  S('sp0e04c05_privat_mia_finn_plaetzchen', [
-    privateChat('Mia', 'Finn'),
     m(ch.finn, 'mein opa fragt, wer das mädchen mit der mütze ist und ob du morgen zu tee und keksen vorbei kommst', '19:09'),
     m(ch.finn, 'oma hat die besten plätzchen der welt mitgebracht', '19:09'),
     m(ch.mia, 'Klar, gerne. 😊', '19:10'),
@@ -658,12 +631,8 @@ const c05 = C('sp0e04c05', 4, 'Amic 5', 'Genau richtig', [
   AR('sp0e04c05_ar_foto', 'sp0e04c05_or_foto'),
 
   CH('sp0e04c05_challenge_karte',
-    'Finn hat seine Karte selbst geschrieben. Nicht perfekt, aber persönlich.\n\nWem möchtest du zu Weihnachten eine Freude machen?\nMit einer persönlichen Nachricht klappt es bestimmt. Vielleicht helfen dir diese drei Ideen:\n„Danke, dass du …"\n„Ich fand es besonders schön, als wir …"\n„Das hat mir geholfen, weil …"\n\nDu kannst deine Nachricht auf eine Karte schreiben, persönlich sagen oder digital verschicken. Hauptsache, sie kommt von dir.',
+    'Wem möchtest du zu Weihnachten eine Freude machen?\nMit einer persönlichen Nachricht klappt es bestimmt. Vielleicht helfen dir diese drei Ideen:\n„Danke, dass du …"\n„Ich fand es besonders schön, als wir …"\n„Das hat mir geholfen, weil …',
   ),
-
-  S('sp0e04c05_artikel_carlos_ki', [
-    bonusLink('carlos-ki-selbst-trainieren', 'KI selbst trainieren', '/newspaper/carlos-ki-selbst-trainieren', 'Artikel öffnen →'),
-  ]),
 
   S('sp0e04c05_zeitung_carlos_lukas', [
     bonusLink('carlos-lukas-ki-im-muell', 'KI im Müll? Ziemlich genial! ♻️', '/newspaper/carlos-lukas-ki-im-muell', 'Artikel lesen →'),
