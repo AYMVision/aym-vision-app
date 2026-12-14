@@ -8,6 +8,8 @@ import { hasParentPasscode, setParentPasscode, setParentUnlockedForMinutes } fro
 import { isParentSetupDone, markParentSetupDone } from '../common/firstRun';
 import { saveSettings, loadSettings } from '../settings/appSettings';
 import { setConsent } from '../analytics/consent';
+import { setStatsConsent } from '../analytics/statsConsent';
+import { stopMatomo } from '../analytics/matomo';
 import { aymFetch } from '../identity/handshake';
 import { parseVoucherInput } from '../shop/qrScanner';
 import { isIndividualSchoolCodes } from '../settings/schoolVoucherMode';
@@ -38,6 +40,9 @@ function CloseButton({ onClose }: { onClose: () => void }) {
 function activateEducationMode() {
   saveSettings({ educationMode: true, dailyLockEnabled: false, unlockPerWeek: 5 });
   setConsent(false);
+  // Nutzungsstatistik auf Schulgeräten immer aus
+  setStatsConsent(false);
+  stopMatomo();
 }
 
 function getStartStep(): Step {

@@ -1,5 +1,6 @@
 // src/pages/StoryV02.tsx
 
+import { trackEvent } from '../analytics/matomo';
 import { useContext, useEffect, useLayoutEffect, useMemo, useReducer, useRef, useState } from 'react';
 import { Link, useLocation, useNavigate, useParams } from 'react-router-dom';
 import { BackgroundLocationContext } from '../App';
@@ -1124,9 +1125,8 @@ function hasStoryMigrationDone(key: string): boolean {
     if (completionHandledRef.current[completionKey]) return;
     completionHandledRef.current[completionKey] = true;
 
-    // Stilles Matomo-Tracking: welches Kapitel wurde abgeschlossen
-    const _paq = (window as any)._paq;
-    if (_paq) _paq.push(['trackEvent', 'Chapter Completed', courseId, chapter.id]);
+    // Nutzungsstatistik (nur nach Einwilligung): welches Kapitel wurde abgeschlossen
+    trackEvent('Chapter Completed', courseId, chapter.id);
 
     const wasAlreadyCompletedBeforeAnswer = hasCompletedChapter(
       courseId,

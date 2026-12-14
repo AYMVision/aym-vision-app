@@ -1,5 +1,6 @@
 // src/pages/Profile.tsx
 
+import { trackEvent } from '../analytics/matomo';
 import { useState } from 'react';
 import ProfileSwitcherModal from '../components/ProfileSwitcherModal';
 import { loadProfilesIndex, setProfilePin } from '../profile/profileIndex';
@@ -36,8 +37,7 @@ function AppRatingCard({ source }: { source: string }) {
     if (selected === null) return;
     setSubmitted(true);
     localStorage.setItem('app_rating_general', String(selected));
-    const _paq = (window as any)._paq;
-    if (_paq) _paq.push(['trackEvent', 'App Rating', source, String(selected)]);
+    trackEvent('App Rating', source, String(selected));
   }
 
   return (

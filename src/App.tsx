@@ -1,4 +1,6 @@
 import './polyfills';
+import { loadMatomoIfAllowed, trackPage } from './analytics/matomo';
+import StatsConsentBanner from './analytics/StatsConsentBanner';
 import { createContext, lazy, Suspense, useEffect, useRef, useState } from 'react';
 import { QueryClient, QueryClientProvider } from '@tanstack/react-query';
 import { HashRouter as Router, Routes, Route, useLocation, useParams, useNavigate } from 'react-router-dom';
@@ -183,13 +185,9 @@ function AppRoutes() {
   const backgroundLocation = state?.backgroundLocation;
 
   useEffect(() => {
-    const _paq = (window as any)._paq;
-    if (!_paq) return;
     const { title, url } = getMatomoPageInfo(location.pathname);
     document.title = title;
-    _paq.push(['setCustomUrl', url]);
-    _paq.push(['setDocumentTitle', title]);
-    _paq.push(['trackPageView']);
+    trackPage(url, title); // sendet nur nach Einwilligung
   }, [location.pathname]);
 
   // Verwaltungspasswort streng: Freigabe gilt nur auf der Seite, auf der das
@@ -380,6 +378,9 @@ initIdentity()
   .then((id) => (id ? refreshOwnership() : null))
   .catch(() => { /* offline: gespeicherter Stand gilt */ });
 
+// Nutzungsstatistik (Matomo) nur nach Einwilligung laden – nie auf Schulgeräten.
+loadMatomoIfAllowed();
+
 // Beim App-Start ist die Verwaltung immer gesperrt (keine Freigabe aus einer
 // früheren Sitzung übernehmen).
 lockParentNow();
@@ -420,6 +421,7 @@ function App() {
             <RouteI18nLoader>
               <AppRoutes />
             </RouteI18nLoader>
+            <StatsConsentBanner />
           </Router>
         </RewardFxProvider>
       </ProfileProvider>

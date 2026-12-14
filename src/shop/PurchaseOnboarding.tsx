@@ -19,6 +19,8 @@ import {
   setPendingTakeover,
 } from '../settings/safetyConsent';
 import { setConsent, getConsentStatus } from '../analytics/consent';
+import { setStatsConsent, shouldAskForStats } from '../analytics/statsConsent';
+import { loadMatomoIfAllowed } from '../analytics/matomo';
 import { loadIdentity } from '../identity/storage';
 import { BackupPrompt } from '../identity/BackupPrompt';
 
@@ -53,6 +55,9 @@ export function PurchaseOnboarding({ includeGuardianSelect, initialGuardianType,
   const [belastungsschutzOn, setBelastungsschutzOn] = useState(() => isSafetyConsentGiven());
   const [lernstandOn, setLernstandOn] = useState(() => isLearningTraceVisible());
   const [analyticsOn, setAnalyticsOn] = useState(() => getConsentStatus() === 'granted');
+  // Nutzungsstatistik (Matomo): nur fragen, wenn auf diesem Gerät noch nicht entschieden
+  const [askStats] = useState(() => shouldAskForStats());
+  const [statsOn, setStatsOn] = useState(false);
 
   const [pass, setPass] = useState('');
   const [pass2, setPass2] = useState('');
@@ -66,6 +71,10 @@ export function PurchaseOnboarding({ includeGuardianSelect, initialGuardianType,
     setSafetyConsent(belastungsschutzOn);
     setLearningTraceVisible(lernstandOn);
     setConsent(analyticsOn);
+    if (askStats) {
+      setStatsConsent(statsOn);
+      if (statsOn) loadMatomoIfAllowed();
+    }
     onComplete();
   }
 
@@ -223,6 +232,18 @@ export function PurchaseOnboarding({ includeGuardianSelect, initialGuardianType,
             value={analyticsOn}
             onChange={setAnalyticsOn}
           />
+
+          {/* Nutzungsstatistik (Matomo) – nur wenn noch nicht entschieden */}
+          {askStats && (
+            <ConsentToggle
+              title="Nutzungsstatistik"
+              subtitle="Zählen, welche Seiten der App genutzt werden – auch wenn Ihr Kind auf diesem Gerät spielt."
+              moreInfo="Mehr Informationen"
+              details="Ohne Cookies, ohne Namen, mit gekürzter IP-Adresse, auf unserem eigenen Server in Deutschland (Matomo). Gezählt werden Seitenaufrufe und einzelne Aktionen wie „Kapitel abgeschlossen“. Die Einstellung gilt für dieses Gerät und kann im Verwaltungsbereich unter Qualitätssicherung jederzeit geändert werden."
+              value={statsOn}
+              onChange={setStatsOn}
+            />
+          )}
 
           <p className="text-xs text-slate-400 text-center px-2">
             {t('purchaseOnboarding.bonusOptions.footer')}

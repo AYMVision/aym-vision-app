@@ -42,6 +42,8 @@ import { RestoreIdentityModal } from '../identity/RestoreIdentityModal';
 import MasterCodesSection from '../components/MasterCodesSection';
 import { hasDiaryPin, resetDiaryPin } from '../diary/diaryPin';
 import { getConsentStatus, setConsent } from '../analytics/consent';
+import { getStatsConsent, setStatsConsent } from '../analytics/statsConsent';
+import { loadMatomoIfAllowed, stopMatomo } from '../analytics/matomo';
 import {
   isGuardianConfirmed,
   isSafetyConsentGiven,
@@ -381,6 +383,7 @@ export default function AdultSettings() {
   const safetyConsentGiven = isSafetyConsentGiven();
 
   const [consentStatus, setConsentStatus] = useState(() => getConsentStatus());
+  const [statsStatus, setStatsStatus] = useState(() => getStatsConsent());
   const [decisionCount, setDecisionCount] = useState(() => getDecisionCount());
   const [shareStatus, setShareStatus] = useState<'idle' | 'sharing' | 'done' | 'error'>('idle');
   const [analyticsClearDone, setAnalyticsClearDone] = useState(false);
@@ -2205,6 +2208,44 @@ export default function AdultSettings() {
                 )}
                 {consentStatus === 'denied' && (
                   <p className="mt-2 text-xs text-slate-500">{t('adult:accordions.analytics.consentDeniedNote', { defaultValue: 'Deaktiviert — es werden keine Daten gespeichert.' })}</p>
+                )}
+              </div>
+
+              {/* Nutzungsstatistik (Matomo) – gilt für das ganze Gerät */}
+              <div className="border-t border-slate-100 pt-4">
+                <div className="text-sm font-semibold text-slate-900">Nutzungsstatistik</div>
+                <p className="mt-1 text-xs text-slate-600 leading-relaxed">
+                  Zählt, welche Seiten der App genutzt werden – auch wenn dein Kind auf diesem Gerät spielt.
+                  Ohne Cookies, ohne Namen, mit gekürzter IP-Adresse, auf unserem eigenen Server in Deutschland (Matomo).
+                  Gilt für dieses Gerät.
+                </p>
+                {eduMode ? (
+                  <p className="mt-2 text-xs text-slate-500">Auf Schulgeräten ist die Nutzungsstatistik immer ausgeschaltet.</p>
+                ) : (
+                  <div className="mt-2 flex gap-2">
+                    <button
+                      type="button"
+                      onClick={() => { setStatsConsent(true); loadMatomoIfAllowed(); setStatsStatus('granted'); }}
+                      className={`rounded-xl border px-4 py-2 text-sm font-semibold transition ${
+                        statsStatus === 'granted'
+                          ? 'bg-[var(--color-teal-700)] border-[var(--color-teal-700)] text-white'
+                          : 'border-slate-300 bg-white text-slate-700 hover:bg-slate-50'
+                      }`}
+                    >
+                      ✓ Ja, gern
+                    </button>
+                    <button
+                      type="button"
+                      onClick={() => { setStatsConsent(false); stopMatomo(); setStatsStatus('denied'); }}
+                      className={`rounded-xl border px-4 py-2 text-sm font-semibold transition ${
+                        statsStatus === 'denied'
+                          ? 'bg-slate-800 border-slate-800 text-white'
+                          : 'border-slate-300 bg-white text-slate-700 hover:bg-slate-50'
+                      }`}
+                    >
+                      Nein
+                    </button>
+                  </div>
                 )}
               </div>
 

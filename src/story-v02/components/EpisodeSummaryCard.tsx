@@ -1,4 +1,5 @@
 // src/story-v02/components/EpisodeSummaryCard.tsx
+import { trackEvent } from '../../analytics/matomo';
 import { createPortal } from 'react-dom';
 import { useEffect, useState } from 'react';
 import { useTranslation } from 'react-i18next';
@@ -75,9 +76,8 @@ function FeedbackSheet({ courseId }: { courseId: string }) {
   function handleEmoji(r: FeedbackReaction) {
     setSelected(r);
     localStorage.setItem(feedbackKey, r);
-    const _paq = (window as any)._paq;
     const matomoLabel = r === 'neutral' ? 'okay' : r === 'ok' ? 'gut' : 'sehr_gut';
-    if (_paq) _paq.push(['trackEvent', 'Story Feedback', courseId, matomoLabel]);
+    trackEvent('Story Feedback', courseId, matomoLabel);
     if (showStarsStep) {
       setStep('stars');
     } else {
@@ -88,8 +88,7 @@ function FeedbackSheet({ courseId }: { courseId: string }) {
 
   function handleStars(stars: number) {
     localStorage.setItem(appRatingKey, String(stars));
-    const _paq = (window as any)._paq;
-    if (_paq) _paq.push(['trackEvent', 'App Rating', courseId, String(stars), stars]);
+    trackEvent('App Rating', courseId, String(stars), stars);
     setStep('done');
     setTimeout(() => setVisible(false), 1400);
   }
