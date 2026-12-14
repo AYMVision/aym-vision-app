@@ -85,6 +85,28 @@
       ]
     }
   },
+  "carlos-ki-selbst-trainieren": {
+    "de": {
+      "title": "KI selbst trainieren",
+      "description": "Trainiere mit Teachable Machine dein eigenes KI-Bildermodell – ganz ohne Programmieren!",
+      "author": "Carlos",
+      "date": "2026-12-05",
+      "topicTags": [
+        "ki"
+      ]
+    }
+  },
+  "carlos-lukas-ki-im-muell": {
+    "de": {
+      "title": "KI im Müll? Ziemlich genial! ♻️",
+      "description": "Was unsere Weihnachts-KI mit echter Müllsortierung zu tun hat",
+      "author": "Carlos & Lukas",
+      "date": "2026-12-05",
+      "topicTags": [
+        "ki"
+      ]
+    }
+  },
   "chatrules-chioma-dominik": {
     "de": {
       "title": "Regeln im Klassenchat",
@@ -131,6 +153,17 @@
       "topicTags": [
         "reflect",
         "fair"
+      ]
+    }
+  },
+  "chioma-news-freundschaft-auf-dem-pruefstand": {
+    "de": {
+      "title": "Kann man eine Freundschaft messen?",
+      "description": "Online-Challenges sollen Spaß bringen, aber tun sie das auch immer? Chioma hat dazu recherchiert.",
+      "author": "Chioma",
+      "date": "2026-12-06",
+      "topicTags": [
+        "communication"
       ]
     }
   },
@@ -255,6 +288,7 @@
       ]
     }
   },
+  "ki_muell": {},
   "schneeballsystem": {
     "de": {
       "title": "Schneeballsystem",

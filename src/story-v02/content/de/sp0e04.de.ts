@@ -5,7 +5,7 @@ import type { Reaction } from '../../../common/types';
 import { STORY_CHARACTERS as ch } from '../../../content/characters';
 import type { StoryEpisodeV02 } from '../../types/storyTypes';
 import {
-  m, img, sysImg, typing, divider, bonusLink,
+  m, img, sysImg, typing, divider, bonusLink, audio,
   privateChat, classChat, amyChat,
   OR, AR, IT, AF, CH,
   optSegs, inp,
@@ -28,7 +28,7 @@ const c01 = C('sp0e04c01', 0, 'Amic 1', 'Zwei Stühle zu wenig', [
     m(ch.chioma, 'Es fehlen noch zwei.', '07:48'),
     m(ch.finn, 'zwei was?', '07:48'),
     m(ch.dominik, 'Gehirnzellen? Davon fehlen dir doch mehr. 😂', '07:49'),
-    m(ch.chioma, '🤨 Es fehlen zwei Stühle. Frau Schubert meint, wir brauchen 40 für unsere Weihnachtsfeier. Wir haben nur 38.', '07:49'),
+      audio(ch.chioma, B('Audio_Chioma1.mp3'), '17:49'),
     m(ch.finn, 'dann müssen halt zwei stehen', '07:50'),
     m(ch.mia, 'Weihnachten im Stehen?', '07:50'),
     m(ch.chioma, 'Carlos und Dominik suchen grad im Keller. Kann jemand im Nebenraum nachsehen?', '07:51'),
@@ -136,15 +136,15 @@ const c01 = C('sp0e04c01', 0, 'Amic 1', 'Zwei Stühle zu wenig', [
     m(ch.dominik, 'Das heißt, Carlos will Weihnachtskugeln fotografieren. Endlich lösen wir die großen Probleme der Menschheit.', '17:29'),
     m(ch.carlos, 'Wart´s ab.', '17:29'),
     m(ch.chioma, 'Carlos ist voll in seinem Element. Ich lass mich überraschen.', '17:30'),
-    divider('10 Minuten später'),
-    m(ch.carlos, 'Ein Entwurf für die Einladungen steht schonmal.', '17:40'),
-    m(ch.chioma, 'Jetzt schon?! 😍', '17:40'),
-    m(ch.chioma, 'Schick mal per E-Mail!', '17:40'),
-    m(ch.chioma, 'Toll, das spart uns echt Arbeit.', '17:45'),
-    m(ch.carlos, 'Hat 5 Minuten gedauert. Daran hätten wir den ganzen Abend gesessen.', '17:45'),
-    m(ch.lukas, 'Check lieber nochmal Datum und Uhrzeit.', '17:46'),
-    m(ch.carlos, 'Passt alles. Frau Schubert hat die Einladungen gerade verschickt.', '17:48'),
-    m(ch.chioma, 'Mega! Was gibt es sonst noch?', '17:48'),
+  ]),
+
+  S('sp0e04c01_privat_chioma_lukas_anruf', [
+    privateChat('Chioma', 'Lukas'),
+    audio(ch.chioma, B('Audio_Chioma-Carlos.mp3'), '17:40', 'Anruf'),
+  ]),
+
+  S('sp0e04c01_klassenchat_livemusik', [
+    classChat('Klasse 7b'),
     m(ch.carlos, '[[ki]] schlägt Live-Musik vor.', '17:49'),
     m(ch.lisa, 'Super Idee! 😍', '17:49'),
     m(ch.jonas, 'Ich könnte bei der Weihnachtsfeier Gitarre spielen.', '17:50'),
@@ -460,7 +460,7 @@ const c04 = C('sp0e04c04', 3, 'Amic 4', 'Auf die Plätze, fertig, Weihnachtsfeie
   S('sp0e04c04_klassenchat_vorbereitung', [
     classChat('Klasse 7b'),
     divider('Donnerstag · 13:42 Uhr'),
-    m(ch.chioma, 'Leute, viel Glück bei Physik. Denkt dran: danach haben wir nur eine Stunde, um alles fertig zu machen.', '13:42'),
+      audio(ch.chioma, B('Audio_Chioma2.mp3'), '13:42'),
     m(ch.igor, 'Und die Päckchen werden auch um 16 Uhr abgeholt!', '13:43'),
     m(ch.dominik, 'Ich muss noch 50 Liter Punsch abbestellen.', '13:43'),
     m(ch.markus, 'Wer hat die eigentlich bestellt?? 😂', '13:44'),
