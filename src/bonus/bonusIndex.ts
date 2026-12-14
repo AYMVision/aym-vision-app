@@ -287,6 +287,7 @@ const OTHER_BONUS_ITEMS: BonusItem[] = [
     mediaType: 'text',
     bodyKind: 'md',
     bodySrc: 'media/newspaper/articles/carlos-ki-selbst-trainieren/article',
+    coverImage: 'media/newspaper/articles/ki_selbst_trainieren/Artikel1-512.webp',
     released: true,
     unlockedBy: { type: 'chapter', id: 'sp0e04c01' },
     order: 5,
