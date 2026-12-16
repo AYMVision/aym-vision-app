@@ -26,6 +26,7 @@ const CONTENT_OPTIONS = [
   { id: 's1', label: 'Staffel 1 (s1) — Einzelkauf, alle 5 Episoden' },
   { id: 's1-educator', label: 'Schule — pro Kind eine Lizenz, Staffel 1, Limit laut Schuleinstellung' },
   { id: 's1-full', label: 'Staffel 1 — Voll-Zugang (kein Tagesgate, Bonus frei, bis 31.10.2026)' },
+  { id: 's1-teacher', label: 'Lehrkraft — Staffel 1 komplett frei, 12 Monate ab Einlösen (1 Code = 1 Lehrkraft)' },
 ];
 
 type Voucher = { id: string; contentId: string; note?: string; maxUses?: number };

@@ -60,6 +60,8 @@ import {
 } from '../settings/safetyConsent';
 import { getDecisionCount, clearAnalytics } from '../analytics/analyticsStore';
 import { shareOrDownloadAnalytics } from '../analytics/analyticsExport';
+import TeacherLicensePanel from '../components/TeacherLicensePanel';
+import { isTeacherOnlyDevice } from '../teacher/teacherSetup';
 
 import {
   aggregateDimensionScoresForProfileId,
@@ -205,9 +207,11 @@ function ProfileManagementSection() {
 
   return (
     <div className="rounded-2xl border border-violet-100 bg-violet-50 p-5 space-y-4">
-      <h3 className="text-base font-semibold text-violet-900">Profile verwalten</h3>
+      <h3 className="text-base font-semibold text-violet-900">{isTeacherOnlyDevice() ? 'Mein Profil' : 'Profile verwalten'}</h3>
       <p className="text-sm text-slate-600">
-        Hier kannst du die Kinder-Profile auf diesem Gerät verwalten, PINs zurücksetzen oder Profile löschen.
+        {isTeacherOnlyDevice()
+          ? 'Hier können Sie Ihre PIN setzen oder ändern.'
+          : 'Hier kannst du die Kinder-Profile auf diesem Gerät verwalten, PINs zurücksetzen oder Profile löschen.'}
       </p>
       <div className="space-y-3">
         {profiles.map((p) => {
@@ -308,6 +312,8 @@ export default function AdultSettings() {
   const [unlockPerWeek, setUnlockPerWeek] = useState(() => loadSettings().unlockPerWeek);
   const [dailyLockEnabled, setDailyLockEnabled] = useState(() => loadSettings().dailyLockEnabled);
   const eduMode = isEducationMode();
+  // Gerät nur mit Lehrkraft-Profil(en): schlanker Verwaltungsbereich ohne Familien-/Schulteile
+  const teacherDevice = !eduMode && isTeacherOnlyDevice();
   const [notifPermission, setNotifPermission] = useState<NotificationPermission | 'unsupported'>(() => {
     if (typeof Notification === 'undefined') return 'unsupported';
     return Notification.permission;
@@ -532,7 +538,7 @@ export default function AdultSettings() {
     setRefreshTick((v) => v + 1);
   }
 
-  if (!shouldBypassPaywall('s1e01') && !eduMode) {
+  if (!shouldBypassPaywall('s1e01') && !eduMode && !teacherDevice) {
     const stripeEnabled = !!import.meta.env.VITE_ENABLE_STRIPE;
     return (
       <>
@@ -1256,7 +1262,10 @@ export default function AdultSettings() {
           </div>
         )}
 
+        {teacherDevice && <TeacherLicensePanel />}
+
         <div className="mt-8 space-y-4">
+          {!teacherDevice && (<>
           <AccordionSection
             title={t('adult:accordions.overview.title', { defaultValue: 'Überblick' })}
             subtitle={t('adult:accordions.overview.subtitle', { defaultValue: 'Fortschritt und bisher sichtbare Entwicklung' })}
@@ -2328,6 +2337,8 @@ export default function AdultSettings() {
               )}
             </section>
           </AccordionSection>
+
+          </>)}
 
           <AccordionSection
             title={t('adult:accordions.transparency.title', { defaultValue: 'Datenschutz & Transparenz' })}

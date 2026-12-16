@@ -29,6 +29,7 @@ export default function AmyFeedbackStepCard({ lines, onContinue }: Props) {
           <button
             type="button"
             onClick={onContinue}
+            data-beamer-next
             className="rounded-xl bg-rose-600 px-4 py-2 text-sm font-semibold text-white hover:bg-rose-500"
           >
             {t('common.continue')}

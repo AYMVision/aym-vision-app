@@ -14,6 +14,7 @@ import { setGuardianConfirmed, setSetupRole, setPendingTakeover } from '../setti
 import { shouldBypassPaywall } from '../gating/entitlements';
 import ParentGateDialog from '../components/ParentGateDialog';
 import { PurchaseOnboarding } from './PurchaseOnboarding';
+import { TEACHER_CONTENT_ID, isActiveProfileTeacher } from '../gating/teacherLicense';
 
 type RedeemResponse = {
   contentId: string;
@@ -200,8 +201,9 @@ export default function RedeemVoucher() {
   if (screen.kind === 'backup') {
     return (
       <BackupPrompt
-        onDone={() => setScreen({ kind: 'onboarding' })}
-        onCancel={() => setScreen({ kind: 'onboarding' })}
+        // Lehrkraft-Profil: keine Einwilligungs-Abfrage (alle bleiben aus)
+        onDone={() => (isActiveProfileTeacher() ? navigate('/stories') : setScreen({ kind: 'onboarding' }))}
+        onCancel={() => (isActiveProfileTeacher() ? navigate('/stories') : setScreen({ kind: 'onboarding' }))}
       />
     );
   }
@@ -478,6 +480,11 @@ export default function RedeemVoucher() {
             <div className="text-6xl">🎉</div>
             <h2 className="text-2xl font-extrabold text-slate-900">{t('identity.voucher.successTitle')}</h2>
             <p className="text-slate-600">{t('identity.voucher.successText')}</p>
+            {screen.contentId === TEACHER_CONTENT_ID && (
+              <p className="rounded-xl bg-teal-50 border border-teal-100 px-3 py-2 text-sm text-teal-900">
+                🧑‍🏫 Das war ein Lehrkraft-Code: In diesem Profil ist die ganze Staffel 1 für 12 Monate frei.
+              </p>
+            )}
             <button
               type="button"
               onClick={() => setScreen({ kind: 'backup' })}

@@ -3,6 +3,7 @@ import { extendBypassUntil } from '../gating/entitlements';
 import { loadIdentity } from '../identity/storage';
 import { deriveBackendProfileId } from '../identity/keys';
 import { getActiveProfileId } from '../profile/profileStorage';
+import { TEACHER_CONTENT_ID, isTeacherLicenseActive, storeTeacherGrant } from '../gating/teacherLicense';
 
 const OWNED_CONTENT_KEY = 'aym_owned_content';
 
@@ -35,8 +36,11 @@ export async function refreshOwnership(): Promise<string[]> {
       return [];
     }
     if (!res.ok) return readCached(activeProfileId);
-    const raw = await res.json() as { contentId: string }[];
+    const raw = await res.json() as { contentId: string; grantedAt?: string | null }[];
     const owned = Array.isArray(raw) ? raw.map(item => item.contentId) : [];
+    // Lehrkraft-Zugang: Einlösedatum vom Server merken (12 Monate ab dann)
+    const teacher = Array.isArray(raw) ? raw.find(item => item.contentId === TEACHER_CONTENT_ID) : undefined;
+    if (teacher) storeTeacherGrant(activeProfileId, teacher.grantedAt ?? null);
     for (const contentId of owned) {
       // Lizenzen gelten pro Profil: die Liste unten (aym_owned_content) ist die Quelle,
       // geprüft in gating/profileLicense.ts. „s1-educator“ wirkt wie Staffel 1 – es gelten die
@@ -60,5 +64,9 @@ export function isOwnedLocally(profileId: string, contentId: string): boolean {
 /** True if the season (e.g. 's1') or any of its episodes (e.g. 's1e01') or full-access variant (e.g. 's1-full') is owned. */
 export function isSeasonOwnedLocally(profileId: string, season: string): boolean {
   const cached = readCached(profileId);
-  return cached.some(id => id === season || id.startsWith(season + 'e') || id.startsWith(season + '-'));
+  return cached.some(id => {
+    // Lehrkraft-Lizenz zählt nur, solange sie läuft
+    if (id === TEACHER_CONTENT_ID) return isTeacherLicenseActive(profileId);
+    return id === season || id.startsWith(season + 'e') || id.startsWith(season + '-');
+  });
 }

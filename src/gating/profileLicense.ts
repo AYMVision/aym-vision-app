@@ -10,6 +10,7 @@
 // So wird kein zahlendes Kind ausgesperrt, Geschwister ohne eigene Lizenz aber schon.
 
 import { getActiveProfileId } from '../profile/profileStorage';
+import { TEACHER_CONTENT_ID, isTeacherLicenseActive } from './teacherLicense';
 
 const OWNED_SUFFIX = '__aym_owned_content';
 const LEGACY_KEY = 'aym-legacy-season-unlock';
@@ -41,14 +42,19 @@ function legacySeasons(): string[] {
 }
 
 /** Ganze Staffel: 's1' oder Varianten wie 's1-educator' / 's1-full' – nicht einzelne Episoden ('s1e01') */
-function ownsSeason(owned: string[], season: string): boolean {
-  return owned.some((id) => id === season || id.startsWith(season + '-'));
+function ownsSeason(owned: string[], season: string, profileId: string): boolean {
+  return owned.some((id) => {
+    if (id !== season && !id.startsWith(season + '-')) return false;
+    // Lehrkraft-Lizenz zählt nur, solange sie läuft (12 Monate ab Einlösen)
+    if (id === TEACHER_CONTENT_ID) return isTeacherLicenseActive(profileId);
+    return true;
+  });
 }
 
 /** Hat das Profil die Staffel (z. B. 's1') – gekauft oder per Code eingelöst? */
 export function profileOwnsSeason(profileId: string, season: string): boolean {
   const owned = ownedContentOf(profileId);
-  if (owned) return ownsSeason(owned, season);
+  if (owned) return ownsSeason(owned, season, profileId);
   // noch nie geprüft: nur mit 24 Wörtern und altem Gerätevermerk
   return hasWords(profileId) && legacySeasons().includes(season);
 }

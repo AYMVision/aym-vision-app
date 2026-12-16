@@ -73,6 +73,7 @@ export async function applyWordsToProfile(words: string, targetProfileId: string
 
 /** Lesbarer Name für eine Staffel-Kennung */
 export function contentLabel(id: string): string {
+  if (id === 's1-teacher') return 'Staffel 1 (Lehrkraft-Lizenz)';
   if (id === 's1' || id === 's1-educator' || id === 's1-full') return 'Staffel 1';
   const m = id.match(/^s(\d+)/);
   return m ? `Staffel ${m[1]}` : id;

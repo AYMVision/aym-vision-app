@@ -85,6 +85,7 @@ const Hilfe                 = lazy(() => import('./pages/Hilfe'));
 const CheckoutStaffel1      = lazy(() => import('./pages/CheckoutStaffel1'));
 const FuerSchulen           = lazy(() => import('./pages/FuerSchulen'));
 const SchoolSetupWizard     = lazy(() => import('./pages/SchoolSetupWizard'));
+const TeacherSetupWizard    = lazy(() => import('./pages/TeacherSetupWizard'));
 const FuerOrganisationen    = lazy(() => import('./pages/FuerOrganisationen'));
 const Anfrage               = lazy(() => import('./pages/Anfrage'));
 const TestSettings   = import.meta.env.DEV ? lazy(() => import('./pages/TestSettings')) : null;
@@ -128,6 +129,7 @@ function getMatomoPageInfo(pathname: string): { title: string; url: string } {
   if (pathname === '/parents') return { title: `${base} – Für Eltern`, url: `${origin}/parents` };
   if (pathname === '/adult-setup') return { title: `${base} – Verwaltungsbereich einrichten`, url: `${origin}/adult-setup` };
   if (pathname === '/schule-einrichten') return { title: `${base} – Einrichtung für Schulen`, url: `${origin}/schule-einrichten` };
+  if (pathname === '/lehrkraft-einrichten') return { title: `${base} – Lehrkraft-Zugang einrichten`, url: `${origin}/lehrkraft-einrichten` };
   if (pathname === '/privacy') return { title: `${base} – Datenschutz`, url: `${origin}/privacy` };
   if (pathname === '/impressum') return { title: `${base} – Impressum`, url: `${origin}/impressum` };
   if (pathname === '/quellen') return { title: `${base} – Quellen & Lizenzen`, url: `${origin}/quellen` };
@@ -302,6 +304,7 @@ function AppRoutes() {
         <Route path="/checkout/staffel-1" element={<CheckoutStaffel1 />} />
         <Route path="/fuer-schulen" element={<FuerSchulen />} />
         <Route path="/schule-einrichten" element={<SchoolSetupWizard />} />
+        <Route path="/lehrkraft-einrichten" element={<TeacherSetupWizard />} />
         <Route path="/fuer-organisationen" element={<FuerOrganisationen />} />
         <Route path="/anfrage" element={<Anfrage />} />
 

@@ -1,6 +1,7 @@
 // src/gating/entitlements.ts
 
 import { activeProfileOwnsSeason, activeProfileOwnsEpisode } from './profileLicense';
+import { isActiveTeacherLicenseActive } from './teacherLicense';
 
 export type Entitlements = {
   bypassAll?: boolean;
@@ -89,12 +90,20 @@ export function setUnlockAllEpisodes(active: boolean) {
   setEntitlements({ ...current, unlockAllEpisodes: active });
 }
 
+/** Lehrkraft-Lizenz gilt für Staffel 1 (bzw. allgemeine Seiten ohne courseId) */
+function isTeacherSeasonCourse(courseId?: string): boolean {
+  if (courseId && !/^s1(e|-|$)/.test(courseId)) return false;
+  return isActiveTeacherLicenseActive();
+}
+
 /** Full bypass — paywall AND daily gate */
 export function shouldBypassAll(courseId?: string): boolean {
   return (
     FREE_COURSES.has(courseId ?? '') ||
     isBypassAllActive() ||
     isBypassUntilActive() ||
+    // Lehrkraft-Zugang: nur im Profil mit eingelöstem Lehrkraft-Code, 12 Monate
+    isTeacherSeasonCourse(courseId) ||
     isEpisodeUnlockedByEntitlement(courseId) ||
     isEpisodeUnlockedUntilActive(courseId)
   );

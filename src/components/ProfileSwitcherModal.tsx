@@ -23,6 +23,8 @@ import { isIndividualSchoolCodes } from '../settings/schoolVoucherMode';
 import { redeemForActiveProfile, redeemOutcomeMessage } from '../shop/redeemForActiveProfile';
 import VoucherCodeEntry from '../shop/VoucherCodeEntry';
 import ParentGateDialog from './ParentGateDialog';
+import { formatTeacherUntil, isTeacherLicenseExpired, isTeacherProfile } from '../gating/teacherLicense';
+import { finishTeacherProfile } from '../teacher/teacherSetup';
 
 // PIN-Fehlversuch-Tracking: nach 5 Versuchen 30s Sperre, nach 10 Versuchen 5 Min.
 function getPinFailData(profileId: string): { attempts: number; lockedUntil: number } {
@@ -225,6 +227,8 @@ export default function ProfileSwitcherModal({ onClose, onSwitched }: Props) {
     try {
       const outcome = await redeemForActiveProfile(voucherId);
       if (outcome.kind === 'ok') {
+        // Lehrkraft-Code erkannt: Profil wird Lehrkraft-Profil (ohne Kinder-Begrüßung)
+        if (isTeacherProfile(newCreatedId)) finishTeacherProfile(newCreatedId, newName);
         setLicenseRemaining(null);
         setNewPin('');
         setNewPinFirst('');
@@ -353,6 +357,11 @@ export default function ProfileSwitcherModal({ onClose, onSwitched }: Props) {
                   <AvatarLookCircle avatarBaseId={p.avatarBaseId} size={40} alt={p.displayName} className="flex-shrink-0" />
                   <div className="flex-1 min-w-0">
                     <div className="text-sm font-semibold text-slate-900 truncate">{p.displayName}</div>
+                    {isTeacherProfile(p.id) && (
+                      <div className="text-xs font-semibold text-teal-700">
+                        🧑‍🏫 Lehrkraft{isTeacherLicenseExpired(p.id) ? ' · Lizenz abgelaufen' : ''}
+                      </div>
+                    )}
                     {p.pinHash && <div className="text-xs text-slate-400">🔒 PIN</div>}
                   </div>
                   <span className="text-slate-300">›</span>
@@ -446,7 +455,16 @@ export default function ProfileSwitcherModal({ onClose, onSwitched }: Props) {
         {phase === 'licenseSuccess' && (
           <div className="text-center space-y-4">
             <div className="text-4xl">✅</div>
-            <div className="font-bold text-slate-900">Profil angelegt ✓</div>
+            <div className="font-bold text-slate-900">
+              {isTeacherProfile(newCreatedId) ? '🧑‍🏫 Lehrkraft-Profil angelegt ✓' : 'Profil angelegt ✓'}
+            </div>
+            {isTeacherProfile(newCreatedId) && (
+              <div className="rounded-xl bg-teal-50 border border-teal-100 px-3 py-2 text-xs text-teal-900 text-left leading-relaxed">
+                Das war ein Lehrkraft-Code: In diesem Profil ist die ganze Staffel 1 frei
+                {formatTeacherUntil(newCreatedId) ? ` (bis ${formatTeacherUntil(newCreatedId)})` : ''}.
+                Die Profile der Kinder bleiben unverändert. Bitte gleich eine PIN festlegen.
+              </div>
+            )}
             {licenseRemaining !== null && (
               <div className="text-sm text-slate-500">
                 Noch {licenseRemaining} Lizenz{licenseRemaining !== 1 ? 'en' : ''} verfügbar
@@ -481,6 +499,9 @@ export default function ProfileSwitcherModal({ onClose, onSwitched }: Props) {
               <h2 className="mt-1 text-base font-bold text-slate-900">Code für dieses Profil</h2>
               <p className="text-sm text-slate-500 leading-snug">
                 Bitte einen neuen Code scannen oder abtippen. Jeder Code gilt für genau ein Kinderprofil.
+              </p>
+              <p className="mt-1 text-xs text-slate-400 leading-snug">
+                🧑‍🏫 Lehrkraft-Code? Kann hier ebenfalls eingegeben werden – das Profil wird dann Ihr Lehrkraft-Profil.
               </p>
             </div>
 

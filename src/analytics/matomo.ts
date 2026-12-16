@@ -49,6 +49,8 @@ export function stopMatomo(): void {
 
 function paq(): Paq | null {
   if (typeof window === 'undefined' || !window.__aymMatomoLoaded) return null;
+  // Zustimmung bei jedem Aufruf prüfen: z. B. nach Wechsel ins Lehrkraft-Profil nichts senden
+  if (getStatsConsent() !== 'granted') return null;
   return window._paq ?? null;
 }
 

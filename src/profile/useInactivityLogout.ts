@@ -1,8 +1,14 @@
 import { useEffect, useRef } from 'react';
 import { useNavigate } from 'react-router-dom';
 import { getActiveProfileId, setActiveProfileId } from './profileStorage';
+import { TEACHER_INACTIVITY_MS, isTeacherProfile } from '../gating/teacherLicense';
 
 const TIMEOUT_MS = 5 * 60 * 1000; // 5 Minuten
+
+/** Lehrkraft-Profil: 45 Minuten (eine Schulstunde) – sonst springt das Bild mitten im Unterricht weg */
+export function inactivityTimeoutFor(profileId: string | null): number {
+  return isTeacherProfile(profileId) ? TEACHER_INACTIVITY_MS : TIMEOUT_MS;
+}
 const EVENTS = ['touchstart', 'scroll', 'click', 'keydown', 'mousemove'] as const;
 
 export function useInactivityLogout(reloadProfile: () => void, activeProfileId: string | null) {
@@ -39,7 +45,7 @@ export function useInactivityLogout(reloadProfile: () => void, activeProfileId: 
         return;
       }
       if (timerRef.current) clearTimeout(timerRef.current);
-      timerRef.current = setTimeout(logout, TIMEOUT_MS);
+      timerRef.current = setTimeout(logout, inactivityTimeoutFor(getActiveProfileId()));
     }
 
     reset();

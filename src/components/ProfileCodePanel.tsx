@@ -8,6 +8,8 @@ import { getActiveProfileId, setActiveProfileId } from '../profile/profileStorag
 import { profileOwnsSeason } from '../gating/profileLicense';
 import { redeemForActiveProfile, redeemOutcomeMessage } from '../shop/redeemForActiveProfile';
 import VoucherCodeEntry from '../shop/VoucherCodeEntry';
+import { formatTeacherUntil, isTeacherLicenseExpired, isTeacherProfile } from '../gating/teacherLicense';
+import { finishTeacherProfile } from '../teacher/teacherSetup';
 
 export default function ProfileCodePanel() {
   const [tick, setTick] = useState(0);
@@ -27,6 +29,10 @@ export default function ProfileCodePanel() {
     try {
       const outcome = await redeemForActiveProfile(voucherId);
       if (outcome.kind === 'ok') {
+        if (isTeacherProfile(profileId)) {
+          const name = loadProfilesIndex().find((x) => x.id === profileId)?.displayName ?? '';
+          finishTeacherProfile(profileId, name);
+        }
         setOkFor(profileId);
         setOpenFor(null);
         setTick((v) => v + 1);
@@ -58,7 +64,11 @@ export default function ProfileCodePanel() {
             <li key={p.id} className="px-4 py-3">
               <div className="flex items-center justify-between gap-3">
                 <span className="text-sm font-semibold text-slate-800">{p.displayName || 'ohne Namen'}</span>
-                {has ? (
+                {isTeacherProfile(p.id) ? (
+                  <span className={`text-xs font-semibold ${isTeacherLicenseExpired(p.id) ? 'text-amber-700' : 'text-teal-700'}`}>
+                    🧑‍🏫 Lehrkraft-Lizenz {isTeacherLicenseExpired(p.id) ? 'abgelaufen' : `bis ${formatTeacherUntil(p.id) ?? '…'}`}
+                  </span>
+                ) : has ? (
                   <span className="text-xs font-semibold text-emerald-700">
                     ✓ Staffel 1 vorhanden{okFor === p.id ? ' – Code eingelöst' : ''}
                   </span>

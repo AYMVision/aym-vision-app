@@ -13,7 +13,7 @@ export default function StatsConsentBanner() {
 
   // Bei jedem Seitenwechsel neu prüfen (z. B. nach Aktivierung des Jury-Zugangs).
   // Auf der Jury-Seite nie zeigen.
-  if (dismissed || pathname.startsWith('/spatz') || !shouldAskForStats()) return null;
+  if (dismissed || pathname.startsWith('/spatz') || pathname.startsWith('/lehrkraft-einrichten') || !shouldAskForStats()) return null;
 
   function decide(granted: boolean) {
     setStatsConsent(granted);

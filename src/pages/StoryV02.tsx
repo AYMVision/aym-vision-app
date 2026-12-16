@@ -76,6 +76,7 @@ import { LexikonTermModal } from './Lexikon';
 import { saveNextAmicInfo } from '../notifications/amicNotif';
 import { setAmicBadge } from '../notifications/reminderService';
 import { loadSettings, isEducationMode } from '../settings/appSettings';
+import { isActiveProfileTeacher } from '../gating/teacherLicense';
 
 type SceneTone = 'private' | 'class' | 'newsroom';
 type Lang = 'de' | 'en';
@@ -420,6 +421,63 @@ const [episode, setEpisode] = useState<StoryEpisodeV02 | null>(null);
   // undefined = Karte noch nicht zeigen; null = letzter Amic (keine Weiter-Option); string = nächster Amic
 
   const [storyMenuOpen, setStoryMenuOpen] = useState(false);
+
+  // ── Beamer-Ansicht (nur Lehrkraft-Profil) ─────────────────────────────────
+  const isTeacher = isActiveProfileTeacher();
+  const [beamer, setBeamer] = useState(false);
+  const [beamerZoom, setBeamerZoom] = useState(1.5);
+
+  function enterBeamer() {
+    setStoryMenuOpen(false);
+    setBeamer(true);
+    try {
+      const el = document.documentElement as HTMLElement & { webkitRequestFullscreen?: () => void };
+      if (el.requestFullscreen) void el.requestFullscreen().catch(() => {});
+      else el.webkitRequestFullscreen?.();
+    } catch { /* Vollbild nicht verfügbar (z. B. iPhone) – Ansicht trotzdem groß */ }
+  }
+
+  function exitBeamer() {
+    setBeamer(false);
+    try {
+      if (document.fullscreenElement) void document.exitFullscreen().catch(() => {});
+    } catch { /* ignore */ }
+  }
+
+  useEffect(() => {
+    if (!beamer) return;
+    const calcZoom = () => setBeamerZoom(Math.min(2.2, Math.max(1.2, window.innerWidth / 760)));
+    calcZoom();
+    const onFsChange = () => { if (!document.fullscreenElement) setBeamer(false); };
+    const onKey = (e: KeyboardEvent) => {
+      const tag = (e.target as HTMLElement | null)?.tagName;
+      if (tag === 'INPUT' || tag === 'TEXTAREA' || tag === 'SELECT') return;
+      const scrollEl = scrollRef.current;
+      if (e.key === 'Escape') { exitBeamer(); return; }
+      const forward = ['ArrowDown', 'ArrowRight', 'PageDown', ' '].includes(e.key);
+      const back = ['ArrowUp', 'ArrowLeft', 'PageUp'].includes(e.key);
+      if (!forward && !back) return;
+      e.preventDefault();
+      if (forward) {
+        // „Weiter“-Knopf der Geschichte (falls sichtbar) bedienen, sonst weiterscrollen
+        const next = scrollEl?.querySelector<HTMLButtonElement>('[data-beamer-next]:not([disabled])');
+        const atBottom = !scrollEl || scrollEl.scrollTop + scrollEl.clientHeight >= scrollEl.scrollHeight - 8;
+        if (next && atBottom) { next.click(); return; }
+        scrollEl?.scrollBy({ top: scrollEl.clientHeight * 0.8, behavior: 'smooth' });
+      } else {
+        scrollEl?.scrollBy({ top: -scrollEl.clientHeight * 0.8, behavior: 'smooth' });
+      }
+    };
+    window.addEventListener('resize', calcZoom);
+    window.addEventListener('keydown', onKey);
+    document.addEventListener('fullscreenchange', onFsChange);
+    return () => {
+      window.removeEventListener('resize', calcZoom);
+      window.removeEventListener('keydown', onKey);
+      document.removeEventListener('fullscreenchange', onFsChange);
+    };
+  // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [beamer]);
   const [installHintDismissed, setInstallHintDismissed] = useState(() => {
     try { return !!localStorage.getItem('aym-install-hint-dismissed'); } catch { return false; }
   });
@@ -1907,10 +1965,40 @@ function hasStoryMigrationDone(key: string): boolean {
   return (
     <Layout fullHeight hideHeader>
       <div
-        className="ios-anti-zoom flex flex-col w-full flex-1 min-h-0 overflow-hidden
-                   lg:items-center lg:justify-center lg:w-[480px] lg:p-4"
+        className={beamer
+          ? 'fixed inset-0 z-[70] flex flex-col bg-slate-900'
+          : `ios-anti-zoom flex flex-col w-full flex-1 min-h-0 overflow-hidden
+                   lg:items-center lg:justify-center lg:w-[480px] lg:p-4`}
       >
+        {beamer && (
+          <div className="shrink-0 flex items-center gap-3 px-4 py-2 bg-slate-900 text-white">
+            <span className="text-sm font-semibold truncate">📺 {t(episodeMeta.titleKey)}{chapter ? ` · ${[chapter.chapterTitle, chapter.chapterSubtitle].filter(Boolean).join(' – ')}` : ''}</span>
+            <span className="hidden md:inline text-xs text-slate-400">Weiter: Pfeiltaste ↓ / → oder Leertaste · Beenden: Esc</span>
+            <button
+              type="button"
+              onClick={exitBeamer}
+              className="ml-auto rounded-xl bg-white/10 px-3 py-1.5 text-sm font-semibold hover:bg-white/20"
+            >
+              ✕ Beamer-Ansicht beenden
+            </button>
+          </div>
+        )}
+        {!beamer && isTeacher && (
+          <button
+            type="button"
+            onClick={enterBeamer}
+            className="fixed bottom-4 right-4 z-40 rounded-full bg-[var(--color-teal-700)] px-4 py-2.5 text-sm font-bold text-white shadow-lg hover:bg-[var(--color-teal-800)]"
+            aria-label="Beamer-Ansicht starten"
+          >
+            📺 Beamer
+          </button>
+        )}
+        <div
+          className={beamer ? 'flex-1 min-h-0 w-full max-w-[1000px] mx-auto flex flex-col' : 'contents'}
+          style={beamer ? { zoom: beamerZoom } : undefined}
+        >
         <Phone
+          presentation={beamer}
           showHeader
           showComposer={false}
           autoScroll={false}
@@ -2113,6 +2201,7 @@ function hasStoryMigrationDone(key: string): boolean {
             </div>
           ) : null}
         </Phone>
+        </div>
       </div>
 
       {unlockedToast ? (
@@ -2206,6 +2295,21 @@ function hasStoryMigrationDone(key: string): boolean {
                   </div>
                 </div>
               </button>
+
+              {/* Beamer-Ansicht (nur Lehrkraft) */}
+              {isTeacher && (
+                <button
+                  type="button"
+                  className="flex items-center gap-3 px-5 py-4 text-left hover:bg-slate-50 active:bg-slate-100 transition-colors"
+                  onClick={enterBeamer}
+                >
+                  <span className="flex items-center justify-center w-9 h-9 rounded-full bg-[var(--color-teal-50)] shrink-0 text-lg">📺</span>
+                  <div>
+                    <div className="text-sm font-semibold text-slate-800">Beamer-Ansicht</div>
+                    <div className="text-xs text-slate-500">Groß und ohne Menüleisten – für den Unterricht</div>
+                  </div>
+                </button>
+              )}
 
               {/* Sound-Toggle */}
               <button

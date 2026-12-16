@@ -20,6 +20,8 @@ import ProfileSwitcherModal from './ProfileSwitcherModal';
 import { useProfile } from '../profile/useProfile';
 import { useInactivityLogout } from '../profile/useInactivityLogout';
 import { isEducationMode } from '../settings/appSettings';
+import { isTeacherOnlyDevice } from '../teacher/teacherSetup';
+import { isTeacherProfile } from '../gating/teacherLicense';
 import { useRewardFx } from '../progress/rewardFx';
 import { loadProfilesIndex } from '../profile/profileIndex';
 import { setActiveProfileId } from '../profile/profileStorage';
@@ -123,7 +125,7 @@ const desktopLinks = useMemo(
     { to: '/', label: tNav('home') as string },
     { to: '/stories', label: tNav('stories') as string },
     { to: '/parents', label: tNav('parents') as string },
-    { to: isEducationMode() ? '/adult-settings' : '/fuer-schulen', label: tNav('schools', { defaultValue: 'Für Schulen' }) as string },
+    { to: isEducationMode() || isTeacherOnlyDevice() ? '/adult-settings' : '/fuer-schulen', label: tNav('schools', { defaultValue: 'Für Schulen' }) as string },
     { to: '/about', label: tNav('about') as string },
     { to: '/concept', label: tNav('concept') as string },
   ],
@@ -145,7 +147,7 @@ const mobilePrimaryLinks = useMemo(
 const mobileSecondaryLinks = useMemo(
   () => [
     { to: '/parents', label: tNav('parents') as string },
-    { to: isEducationMode() ? '/adult-settings' : '/fuer-schulen', label: tNav('schools', { defaultValue: 'Für Schulen' }) as string },
+    { to: isEducationMode() || isTeacherOnlyDevice() ? '/adult-settings' : '/fuer-schulen', label: tNav('schools', { defaultValue: 'Für Schulen' }) as string },
     { to: '/about', label: tNav('about') as string },
     { to: '/concept', label: tNav('concept') as string },
   ],
@@ -275,6 +277,15 @@ const isActive = (to: string) => {
                 </div>
               </Link>
 
+              {isTeacherProfile(activeProfileId) && (
+                <span
+                  className="px-2 py-0.5 rounded-full text-[11px] font-bold bg-teal-50 border border-teal-200 text-teal-800 whitespace-nowrap"
+                  title="Lehrkraft-Profil"
+                >
+                  🧑‍🏫 Lehrkraft
+                </span>
+              )}
+
               {showLogoutButton && (
                 <button
                   type="button"
@@ -395,6 +406,15 @@ const isActive = (to: string) => {
 />
               </div>
             </Link>
+
+            {isTeacherProfile(activeProfileId) && (
+              <span
+                className="px-2 py-0.5 rounded-full text-[11px] font-bold bg-teal-50 border border-teal-200 text-teal-800 whitespace-nowrap"
+                title="Lehrkraft-Profil"
+              >
+                🧑‍🏫 Lehrkraft
+              </span>
+            )}
 
             {showLogoutButton && (
               <button
