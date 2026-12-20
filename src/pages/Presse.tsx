@@ -2,7 +2,6 @@
 import { useState } from 'react';
 import Layout from '../components/Layout';
 
-const HALLOWEEN_URL = 'https://amysurfwing.de/#/stories-v02/sp0e01';
 const TRAILER_URL = '/media/ui/Amy_Surfwing_Trailer_klein.mp4';
 
 const SCREENSHOTS = [1, 2, 3, 4, 5].map(
@@ -38,9 +37,9 @@ const FOTOS = [
 const DOCS = [
   {
     label: 'Read-Deck',
-    url: `${PM}/AmySurfwing_Read-Deck.pdf`,
+    url: `${PM}/AmySurfwing_Praesentation.pdf`,
     icon: '📑',
-    date: '12. Okt. 2026',
+    date: '20. Dez. 2026',
   },
   {
     label: 'Pressemitteilung TOMMI + Halloween',
@@ -56,32 +55,7 @@ const DOCS = [
   },
 ];
 
-function CopyLinkBox({ url }: { url: string }) {
-  const [copied, setCopied] = useState(false);
-  function handleCopy() {
-    navigator.clipboard.writeText(url).then(() => {
-      setCopied(true);
-      setTimeout(() => setCopied(false), 2000);
-    });
-  }
-  return (
-    <div className="flex items-center gap-2 rounded-xl border border-slate-200 bg-slate-50 px-4 py-3">
-      <span className="flex-1 text-sm text-slate-600 truncate font-mono select-all">
-        {url}
-      </span>
-      <button
-        type="button"
-        onClick={handleCopy}
-        className="shrink-0 rounded-lg bg-white border border-slate-200 px-3 py-1.5 text-xs font-semibold text-slate-700 hover:border-slate-300 transition-colors"
-      >
-        {copied ? '✓ Kopiert' : 'Kopieren'}
-      </button>
-    </div>
-  );
-}
-
 export default function Presse() {
-  const [videoOpen, setVideoOpen] = useState(false);
   const [trailerOpen, setTrailerOpen] = useState(false);
   return (
     <Layout>
@@ -147,79 +121,28 @@ export default function Presse() {
           </button>
         </div>
 
-        {/* ── Kontakt + Video nebeneinander ── */}
-        <div className="grid grid-cols-1 sm:grid-cols-2 gap-6 items-start">
-          {/* Kontakt (schmaler) */}
-          <div className="rounded-2xl border border-slate-100 bg-slate-50 px-5 py-4 flex flex-col gap-3">
-            <div className="text-xs font-semibold uppercase tracking-widest text-slate-400">
-              Pressekontakt
-            </div>
-            <div className="flex items-center gap-3">
-              <span className="text-2xl">✉️</span>
-              <div>
-                <p className="text-sm font-semibold text-slate-800">
-                  Ann-Sofie Höbrink
-                </p>
-                <p className="text-xs text-slate-500">
-                  Interviews, Rückfragen, Bildmaterial
-                </p>
-              </div>
-            </div>
-            <a
-              href="mailto:hello@amysurfwing.de"
-              className="text-sm font-semibold text-violet-700 hover:text-violet-900 transition-colors"
-            >
-              hello@amysurfwing.de →
-            </a>
+        {/* ── Pressekontakt ── */}
+        <div className="rounded-2xl border border-slate-100 bg-slate-50 px-5 py-4 flex flex-col gap-3">
+          <div className="text-xs font-semibold uppercase tracking-widest text-slate-400">
+            Pressekontakt
           </div>
-
-          {/* Video (klickbare Vorschau) */}
-          <div className="rounded-2xl border border-slate-100 bg-white overflow-hidden shadow-sm">
-            <div className="px-4 pt-3 pb-2 flex items-center justify-between gap-2">
-              <div>
-                <div className="text-xs font-semibold uppercase tracking-widest text-slate-400 mb-0.5">
-                  Video
-                </div>
-                <p className="text-sm font-extrabold text-slate-900 leading-snug">
-                  Halloween-Spezial – Trailer
-                </p>
-              </div>
-              <a
-                href={`${PM}/halloweenspezial_video_melina.mp4`}
-                download
-                onClick={(e) => e.stopPropagation()}
-                className="shrink-0 text-xs font-semibold text-violet-600 hover:text-violet-800 px-2.5 py-1 rounded-lg border border-violet-200 hover:bg-violet-50 transition-colors"
-              >
-                ⬇
-              </a>
+          <div className="flex items-center gap-3">
+            <span className="text-2xl">✉️</span>
+            <div>
+              <p className="text-sm font-semibold text-slate-800">
+                Ann-Sofie Höbrink
+              </p>
+              <p className="text-xs text-slate-500">
+                Interviews, Rückfragen, Bildmaterial
+              </p>
             </div>
-            <button
-              type="button"
-              onClick={() => setVideoOpen(true)}
-              className="relative w-full block overflow-hidden bg-slate-900 group"
-              style={{ aspectRatio: '16/9' }}
-              aria-label="Video abspielen"
-            >
-              <video
-                src={`${PM}/halloweenspezial_video_melina.mp4`}
-                preload="metadata"
-                muted
-                playsInline
-                className="w-full h-full object-cover"
-              />
-              <div className="absolute inset-0 flex items-center justify-center bg-black/25 group-hover:bg-black/40 transition-colors">
-                <div className="w-12 h-12 rounded-full bg-white/90 flex items-center justify-center shadow-lg">
-                  <svg
-                    viewBox="0 0 24 24"
-                    fill="currentColor"
-                    className="w-5 h-5 text-slate-900 ml-0.5"
-                  >
-                    <path d="M8 5v14l11-7z" />
-                  </svg>
-                </div>
-              </div>
-            </button>
           </div>
+          <a
+            href="mailto:hello@amysurfwing.de"
+            className="text-sm font-semibold text-violet-700 hover:text-violet-900 transition-colors"
+          >
+            hello@amysurfwing.de →
+          </a>
         </div>
 
         {/* ── Kurzbeschreibung (volle Breite) ── */}
@@ -239,20 +162,6 @@ export default function Presse() {
             fiktiven Freunden aus der 7b. Und morgen wollen sie wissen, wie es
             weitergeht.
           </p>
-        </div>
-
-        {/* ── HALLOWEEN SPECIAL ── */}
-        <div className="rounded-2xl border border-orange-100 bg-orange-50 p-5 sm:p-6">
-          <div className="text-xs font-semibold uppercase tracking-widest text-orange-500 mb-3">
-            🎃 Kostenlos ausprobieren
-          </div>
-          <h2 className="text-base font-extrabold text-slate-900 mb-1">
-            Halloween-Spezial – 5 Kapitel, komplett kostenlos
-          </h2>
-          <p className="text-sm text-slate-600 mb-4 leading-relaxed">
-            Direkt im Browser spielbar, ohne Anmeldung. Link zum Weiterschicken:
-          </p>
-          <CopyLinkBox url={HALLOWEEN_URL} />
         </div>
 
         {/* ── JURY-ZITATE ── */}
@@ -451,37 +360,6 @@ export default function Presse() {
         </div>
       )}
 
-      {/* ── Video-Lightbox ── */}
-      {videoOpen && (
-        <div
-          className="fixed inset-0 z-[400] flex items-center justify-center bg-black/80 p-4"
-          onClick={() => setVideoOpen(false)}
-        >
-          <div
-            className="relative w-full max-w-sm sm:max-w-md"
-            onClick={(e) => e.stopPropagation()}
-          >
-            <button
-              type="button"
-              onClick={() => setVideoOpen(false)}
-              className="absolute -top-9 right-0 text-white/80 hover:text-white text-sm font-semibold transition-colors"
-            >
-              ✕ Schließen
-            </button>
-            <video
-              controls
-              playsInline
-              autoPlay
-              className="w-full max-h-[70dvh] rounded-2xl shadow-2xl"
-            >
-              <source
-                src={`${PM}/halloweenspezial_video_melina.mp4`}
-                type="video/mp4"
-              />
-            </video>
-          </div>
-        </div>
-      )}
     </Layout>
   );
 }
