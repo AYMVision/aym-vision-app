@@ -390,6 +390,7 @@ function ReadyStep({ onFinish }: { onFinish: (destination: 'story' | 'overview')
         {!jury && (
           <Link
             to="/parents"
+            onClick={markFirstRunDone}
             className="w-full text-center text-sm text-teal-600 hover:text-teal-700 font-medium py-2 transition-colors"
           >
             {t('onboarding.ready.ctaParents')}

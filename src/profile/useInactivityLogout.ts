@@ -1,6 +1,7 @@
 import { useEffect, useRef } from 'react';
 import { useNavigate } from 'react-router-dom';
 import { getActiveProfileId, setActiveProfileId } from './profileStorage';
+import { loadProfilesIndex } from './profileIndex';
 import { TEACHER_INACTIVITY_MS, isTeacherProfile } from '../gating/teacherLicense';
 
 const TIMEOUT_MS = 5 * 60 * 1000; // 5 Minuten
@@ -18,6 +19,14 @@ export function useInactivityLogout(reloadProfile: () => void, activeProfileId: 
   useEffect(() => {
     // Kein Profil aktiv → Timer löschen und nichts einrichten
     if (!activeProfileId) {
+      if (timerRef.current) { clearTimeout(timerRef.current); timerRef.current = null; }
+      return;
+    }
+
+    // Single-Profil ohne PIN: kein Logout nötig – es gibt nur diese eine Person.
+    // Logout-Feature ist für Schulgeräte (mehrere Kinder teilen ein Gerät).
+    const profiles = loadProfilesIndex();
+    if (profiles.length === 1 && !profiles[0].pinHash) {
       if (timerRef.current) { clearTimeout(timerRef.current); timerRef.current = null; }
       return;
     }
