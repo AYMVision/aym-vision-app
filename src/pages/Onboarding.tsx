@@ -1,7 +1,7 @@
 // src/pages/Onboarding.tsx
 // 3-step onboarding: Welcome (Amy Surfwing), Avatar + Sound, Ready + Reminders
 
-import React, { useState } from 'react';
+import React, { useState, useEffect } from 'react';
 import { Link, useNavigate } from 'react-router-dom';
 import { isStandalonePwa } from '../common/usePwaContext';
 import { useTranslation } from 'react-i18next';
@@ -9,6 +9,7 @@ import { useProfile } from '../profile/useProfile';
 import { AVATAR_BASES } from '../data/avatars';
 import { assetUrl } from '../common/assetUrl';
 import { markFirstRunDone } from '../common/firstRun';
+import { playCoinSound, playOwlJingle } from '../common/soundPlayer';
 import { loadSettings } from '../settings/appSettings';
 import {
   enableReminders,
@@ -290,7 +291,7 @@ function AvatarStep({ onNext }: { onNext: () => void }) {
         {AVATAR_BASES.map(avatar => (
           <button
             key={avatar.id}
-            onClick={() => setSelected(avatar.id)}
+            onClick={() => { setSelected(avatar.id); playCoinSound(soundOn); }}
             className={[
               'rounded-full transition-all flex items-center justify-center',
               selected === avatar.id
@@ -333,7 +334,12 @@ function AvatarStep({ onNext }: { onNext: () => void }) {
 function ReadyStep({ onFinish }: { onFinish: (destination: 'story' | 'overview') => void }) {
   const { t } = useTranslation('welcome');
   const { t: tProfile } = useTranslation('profile');
+  const { profile } = useProfile();
   const [remindersOn, setRemindersOn] = useState(loadSettings().remindersEnabled);
+
+  useEffect(() => {
+    playOwlJingle(profile.soundEnabled !== false);
+  }, []);
   const reminderCap = getReminderCapability();
   // Jury-Zugang (Goldener Spatz): keine Eltern-, PIN- oder Erinnerungs-Hinweise
   const jury = isSpatzJuryActive();

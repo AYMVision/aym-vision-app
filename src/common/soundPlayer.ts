@@ -12,6 +12,7 @@ import { assetUrl } from './assetUrl';
 let _coinAudio: HTMLAudioElement | null = null;
 let _stickerAudio: HTMLAudioElement | null = null;
 let _episodeAudio: HTMLAudioElement | null = null;
+let _owlJingleAudio: HTMLAudioElement | null = null;
 
 let _unlocked = false;
 let _initDone = false;
@@ -41,6 +42,15 @@ function getEpisodeAudio(): HTMLAudioElement {
     _episodeAudio.preload = 'auto';
   }
   return _episodeAudio;
+}
+
+function getOwlJingleAudio(): HTMLAudioElement {
+  if (!_owlJingleAudio) {
+    _owlJingleAudio = new Audio(assetUrl('media/ui/Sound/own-your-wave.mp3'));
+    _owlJingleAudio.volume = 0.7;
+    _owlJingleAudio.preload = 'auto';
+  }
+  return _owlJingleAudio;
 }
 
 /** Einmalig beim App-Start aufrufen.
@@ -94,4 +104,9 @@ export function playStickerSound(enabled: boolean): void {
 /** Episoden-Abschluss-Sound abspielen. */
 export function playEpisodeSound(enabled: boolean): void {
   play(getEpisodeAudio(), enabled);
+}
+
+/** Onboarding-Jingle (ReadyStep) einmal abspielen. */
+export function playOwlJingle(enabled: boolean): void {
+  play(getOwlJingleAudio(), enabled);
 }
