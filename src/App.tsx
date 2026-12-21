@@ -16,10 +16,12 @@ import { ProfileProvider, useProfile } from './profile/useProfile';
 import { ProfileGateScreen } from './profile/ProfileGate';
 import { needsProfileGate, isExempt } from './profile/profileGateRules';
 import { initSoundPlayer } from './common/soundPlayer';
-import { needsMigration, migrateToMultiProfile } from './profile/profileIndex';
+import { needsMigration, migrateToMultiProfile, loadProfilesIndex } from './profile/profileIndex';
+import { getActiveProfileId, setActiveProfileId } from './profile/profileStorage';
 import { cleanupEducatorBypass } from './gating/educatorBypassCleanup';
 import { refreshOwnership } from './shop/ownership';
 import { migrateDeviceSeasonUnlocks } from './gating/profileLicense';
+import { migrateLegacyConsents } from './settings/consentRecords';
 import { initIdentity } from './identity/useIdentity';
 
 initSoundPlayer();
@@ -78,6 +80,7 @@ const TommiAward            = lazy(() => import('./pages/TommiAward'));
 const SpatzJury             = lazy(() => import('./pages/SpatzJury'));
 const Weihnachten           = lazy(() => import('./pages/Weihnachten'));
 const Presse                = lazy(() => import('./pages/Presse'));
+const Trailer               = lazy(() => import('./pages/Trailer'));
 const Agb                   = lazy(() => import('./pages/Agb'));
 const Widerruf              = lazy(() => import('./pages/Widerruf'));
 const Systemvoraussetzungen = lazy(() => import('./pages/Systemvoraussetzungen'));
@@ -142,6 +145,7 @@ function getMatomoPageInfo(pathname: string): { title: string; url: string } {
   if (pathname === '/tommi-award') return { title: `${base} – Tommi Award`, url: `${origin}/tommi-award` };
   if (pathname === '/spatz') return { title: `${base} – Jury Goldener Spatz`, url: `${origin}/spatz` };
   if (pathname === '/presse') return { title: `${base} – Presse`, url: `${origin}/presse` };
+  if (pathname === '/trailer') return { title: `${base} – Trailer`, url: `${origin}/trailer` };
   if (pathname === '/agb') return { title: `${base} – Nutzungsbedingungen`, url: `${origin}/agb` };
   if (pathname === '/widerruf') return { title: `${base} – Widerruf`, url: `${origin}/widerruf` };
   if (pathname === '/systemvoraussetzungen') return { title: `${base} – Systemvoraussetzungen`, url: `${origin}/systemvoraussetzungen` };
@@ -296,6 +300,7 @@ function AppRoutes() {
         <Route path="/spatz" element={<SpatzJury />} />
         <Route path="/weihnachten" element={<Weihnachten />} />
         <Route path="/presse" element={<Presse />} />
+        <Route path="/trailer" element={<Trailer />} />
         <Route path="/agb" element={<Agb />} />
         <Route path="/widerruf" element={<Widerruf />} />
         <Route path="/systemvoraussetzungen" element={<Systemvoraussetzungen />} />
@@ -373,10 +378,21 @@ if (needsMigration()) {
   migrateToMultiProfile();
 }
 
+// Single-Profil ohne aktives Profil: nach Inactivity-Logout oder erstem Start
+// automatisch wiederherstellen — kein Login-Gate nötig für Einzelnutzer.
+if (!getActiveProfileId()) {
+  const profiles = loadProfilesIndex();
+  if (profiles.length === 1) {
+    setActiveProfileId(profiles[0].id);
+  }
+}
+
 // Alte Schul-Lizenzen hatten „alles frei“ gesetzt → beim Start entfernen (ohne Internet).
 cleanupEducatorBypass();
 // Lizenzen gelten pro Profil: alte geräteweite Staffel-Vermerke in die Übergangsliste verschieben.
 migrateDeviceSeasonUnlocks();
+// Nachweis der Einwilligungen: bestehende Einwilligungen einmalig übernehmen (ohne Datum zu erfinden).
+migrateLegacyConsents();
 
 // Keypair laden — fire-and-forget, kein Render-Block. Danach Lizenz des aktiven
 // Profils beim Server prüfen (Lizenzen gelten pro Profil).

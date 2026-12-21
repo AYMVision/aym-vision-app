@@ -56,21 +56,6 @@ export default function Trailer() {
           )}
         </div>
 
-        <div className="flex flex-wrap gap-3">
-          <a
-            href={TRAILER_URL}
-            download
-            className="inline-flex items-center gap-2 rounded-xl border border-slate-200 bg-white px-4 py-2.5 text-sm font-semibold text-slate-700 hover:border-slate-300 transition-colors shadow-sm"
-          >
-            ⬇ Trailer herunterladen
-          </a>
-          <a
-            href="/#/presse"
-            className="inline-flex items-center gap-2 rounded-xl border border-violet-200 bg-violet-50 px-4 py-2.5 text-sm font-semibold text-violet-700 hover:bg-violet-100 transition-colors"
-          >
-            Zur Pressemappe →
-          </a>
-        </div>
       </div>
     </Layout>
   );

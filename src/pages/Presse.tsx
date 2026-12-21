@@ -37,7 +37,7 @@ const FOTOS = [
 const DOCS = [
   {
     label: 'Read-Deck',
-    url: `${PM}/AmySurfwing_Praesentation.pdf`,
+    url: `${PM}/Read-Deck.pdf`,
     icon: '📑',
     date: '20. Dez. 2026',
   },
