@@ -589,6 +589,7 @@ const OTHER_BONUS_ITEMS: BonusItem[] = [
     mediaType: 'text',
     bodyKind: 'md',
     bodySrc: 'media/newspaper/articles/article-aylin-ki-noch-eine-frage/article',
+    coverImage: 'media/newspaper/articles/article-aylin-ki-noch-eine-frage/cover-1024.webp',
     released: true,
     unlockedBy: { type: 'marker', id: 'article-aylin-ki-noch-eine-frage' },
     topicTags: ['reflect', 'infoCheck'],

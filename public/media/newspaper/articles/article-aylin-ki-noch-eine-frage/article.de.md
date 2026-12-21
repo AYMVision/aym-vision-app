@@ -8,6 +8,8 @@ topicTags: ["reflect", "infoCheck"]
 
 # Noch eine Frage … und noch eine!
 
+[[img src="media/newspaper/articles/article-aylin-ki-noch-eine-frage/cover" alt="Aylin – Noch eine Frage … und noch eine!"]]
+
 Stell dir vor, du unterhältst dich mit mir und …
 
 - ich werde niemals müde.
@@ -80,6 +82,8 @@ Keine Abschiedsrede. Keine Ausrede. Kein „Tut mir leid, ich muss jetzt gehen".
 Ein Chatbot ist nicht beleidigt. Er sitzt auch nicht traurig vor seinem Bildschirm und wartet auf deine nächste Nachricht.
 
 Du kannst den Chat schließen, wann immer du möchtest.
+
+[[img src="media/newspaper/articles/article-aylin-ki-noch-eine-frage/image_1" alt="Aylin erklärt, wie man einen KI-Chat einfach beendet."]]
 
 ## Aylins letzte Frage (versprochen!) 😎
 
