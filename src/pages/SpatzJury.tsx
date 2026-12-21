@@ -75,7 +75,7 @@ export default function SpatzJury() {
               </h1>
               <p className="mt-4 max-w-2xl text-sm sm:text-base text-slate-700 leading-relaxed">
                 <strong>Amy Surfwing (Staffel 1)</strong> ist eine interaktive, illustrierte Chat-Serie für Kinder
-                ab neun Jahren. Die Kinder begleiten die Klasse 7b durch Freundschaften, Konflikte und Abenteuer
+                ab neun Jahren. Die User begleiten die Klasse 7b durch Freundschaften, Konflikte und Abenteuer
                 in der digitalen Welt.
               </p>
               <div className="mt-5 flex flex-wrap gap-2">
@@ -161,9 +161,9 @@ export default function SpatzJury() {
             <div className="lg:col-span-5 rounded-xl bg-[var(--color-teal-50)] border border-[var(--color-teal-200)] px-4 py-3">
               <div className="text-sm font-semibold text-[var(--color-teal-900)]">Das Besondere am Jury-Zugang</div>
               <ul className="mt-2 space-y-1.5 text-sm text-slate-700 leading-snug">
-                <li>⏩ <strong>Ganze Staffel 1 sofort</strong> – sonst öffnet sich täglich eine Einheit von ca. 5 Minuten.</li>
-                <li>✅ Ohne Anmeldung, Kauf oder Bestätigungen.</li>
-                <li>🔁 Ein Code für alle – mehrfach und auf mehreren Geräten, bis 30.06.2027.</li>
+                <li>⏩ <strong>Ganze Staffel 1 sofort</strong> – normalerweise öffnet sich täglich die nächste Einheit von ca. 5 Minuten.</li>
+                <li>✅ Ohne Anmeldung, Kauf oder Einwilligungen.</li>
+                <li>🔁 Ein Code für alle Jury-Mitglieder. Gültig bis 30.06.2027.</li>
               </ul>
             </div>
           </div>

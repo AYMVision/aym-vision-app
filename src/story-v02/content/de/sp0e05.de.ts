@@ -66,7 +66,6 @@ const c01 = C('sp0e05c01', 0, 'Amic 1', 'Weihnachtschaos im Grand Hotel', [
   ]),
 
   S('sp0e05c01_kiki_emma', [
-    divider('Einblick: Emma ↔ KIKI'),
     privateChat('Emma', 'KIKI'),
     divider('Später am Abend'),
     m(ch.emma, 'Hey Kiki', '21:03'),
@@ -166,7 +165,6 @@ const c02 = C('sp0e05c02', 1, 'Amic 2', 'Du verstehst mich wenigstens', [
   ]),
 
   S('sp0e05c02_kiki_emma', [
-    divider('Einblick: Emma ↔ KIKI'),
     privateChat('Emma', 'KIKI'),
     m(ch.emma, 'Weißt du noch, was ich gestern erzählt hab?', '20:04'),
     m(kiki, 'Ja 😊 Bei deiner Theaterprobe haben Dominik und Finn ständig Quatsch gemacht, obwohl du deine Szene üben wolltest.', '20:04'),
@@ -249,7 +247,6 @@ const c03 = C('sp0e05c03', 2, 'Amic 3', 'Ich wusste es!', [
   ]),
 
   S('sp0e05c03_kiki_emma', [
-    divider('Einblick: Emma ↔ KIKI'),
     privateChat('Emma', 'KIKI'),
     m(ch.emma, 'Schon wieder Änderungen.', '14:38'),
     m(kiki, 'Geht es um das Theaterstück?', '14:39'),
@@ -358,7 +355,6 @@ const c03 = C('sp0e05c03', 2, 'Amic 3', 'Ich wusste es!', [
   ]),
 
   S('sp0e05c03_kiki_emma_verlassen', [
-    divider('Einblick: Emma ↔ KIKI'),
     privateChat('Emma', 'KIKI'),
     m(ch.emma, 'Ich bin aus dem Klassenchat raus.', '19:32'),
     m(kiki, 'Oh. Was ist passiert?', '19:33'),
@@ -429,7 +425,6 @@ const c04 = C('sp0e05c04', 3, 'Amic 4', 'Woher willst du das wissen?', [
   ]),
 
   S('sp0e05c04_kiki_emma_aufklaerung', [
-    divider('Einblick: Emma ↔ KIKI'),
     privateChat('Emma', 'KIKI'),
     m(ch.emma, 'Mia hat mir geschrieben.', '10:34'),
     m(kiki, 'Wie lief euer Gespräch?', '10:35'),
@@ -607,7 +602,6 @@ const c05 = C('sp0e05c05', 4, 'Amic 5', 'Weihnachten in New York', [
   ]),
 
   S('sp0e05c05_kiki_emma_abschluss', [
-    divider('Einblick: Emma ↔ KIKI'),
     privateChat('Emma', 'KIKI'),
     m(kiki, 'Hey Emma! Wie war eure Aufführung?', '20:06'),
     m(ch.emma, 'Richtig gut.\nSogar Dominik war mal kurz still 😂', '20:07'),
