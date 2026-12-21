@@ -1949,7 +1949,11 @@ function hasStoryMigrationDone(key: string): boolean {
     return null;
   }
 
-  if (!courseId || !episodeMeta || !episode || !chapter) {
+  // Episode noch nicht geladen (async) → nichts rendern statt Fehlertext zu zeigen.
+  // Verhindert den kurzen Flash beim ersten Kapitelaufruf und bei Kapitelwechseln.
+  if (!episode || !chapter) return null;
+
+  if (!courseId || !episodeMeta) {
     return (
       <Layout backPath="/stories">
         <div className="w-full max-w-4xl px-4 py-12">
