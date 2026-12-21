@@ -7,7 +7,7 @@ import type { StoryEpisodeV02 } from '../../types/storyTypes';
 import {
   m, img, sysImg, sysMsg, typing, divider, bonusLink,
   privateChat, classChat, amyChat,
-  GR, MIT, AF, AR,
+  GR, MIT, AF, AR, OR,
   rc, opt,
   S, C, CH,
 } from '../storyBuilder';
@@ -86,25 +86,29 @@ const c01 = C('sp0e05c01', 0, 'Amic 1', 'Weihnachtschaos im Grand Hotel', [
   ]),
 
   GR('sp0e05c01_gr_ki_chat',
-    'Emma fühlt sich bei KIKI gerade richtig verstanden. Warum kann sich ein KI-Chat manchmal wie ein Gespräch mit einem Freund anfühlen?',
+    'Emma fühlt sich von KIKI verstanden. Warum kann sich ein Chat mit einer KI manchmal so anfühlen, als würde man mit einem Freund schreiben?',
     [
-      rc('a', 'Weil man einer KI manchmal Dinge erzählt, die einen gerade beschäftigen.',
-        'Stimmt! Manchmal fällt es leichter, einer KI etwas anzuvertrauen. Aber denk daran: Ein KI-Chat ist nicht automatisch privat. Überlege deshalb gut, was du teilst.',
+      rc('a', 'Weil KIKI freundlich antwortet.',
+        'Eine KI kann nett schreiben, hat aber keine eigenen Gefühle. Gut erkannt! 🎉',
       ),
-      rc('b', 'Weil eine KI freundlich antwortet und auf das eingeht, was man schreibt.',
-        'Genau! Eine KI kann sehr verständnisvoll antworten. Aber sie empfindet dabei nicht wie ein Mensch.',
+      rc('b', 'Weil KIKI auf Emmas Fragen und Erlebnisse eingeht.',
+        'Eine KI kann auf deine Nachrichten antworten, ohne dich wirklich zu kennen. Gut beobachtet! 🎉',
       ),
-      rc('c', 'Weil eine KI manchmal genau das sagt, was man gerade hören möchte.',
-        'Stimmt! Es kann guttun, wenn eine KI genau das sagt, was man gerade hören möchte. Aber nur weil sich eine Antwort gut anfühlt, muss sie nicht richtig sein.',
+      rc('c', 'Weil KIKI Emma oft recht gibt.',
+        'Nur weil eine KI dir recht gibt, heißt das nicht, dass du recht hast. Gut gewählt! 🎉',
       ),
-      rc('d', 'Weil man das Gefühl bekommen kann, dass einem jemand zuhört.',
-        'Ja! Eine KI kann dir das Gefühl geben, dass jemand zuhört. Aber hinter den Antworten steckt kein Mensch, sondern eine [[ki]].',
+      rc('d', 'Weil Emma KIKI jederzeit schreiben kann.',
+        'Auch wenn eine KI immer erreichbar ist, ist sie kein echter Freund. Richtig erkannt! 🎉',
       ),
     ],
     { topics: ['reflect-understand'] },
   ),
 
   AR('sp0e05c01_ar_ki_chat', 'sp0e05c01_gr_ki_chat'),
+
+  S('sp0e05c01_amy_tipp_ki_chat', [
+    m(ch.amy, '💡 Eine KI ist ein digitales Werkzeug, keine Vertrauensperson. Behalte private Informationen für dich und sprich bei persönlichen Sorgen mit einem Erwachsenen, dem du vertraust.'),
+  ]),
 
   S('sp0e05c01_privat_mia_finn', [
     privateChat('Mia', 'Finn'),
@@ -134,7 +138,7 @@ const c02 = C('sp0e05c02', 1, 'Amic 2', 'Du verstehst mich wenigstens', [
     m(ch.aylin, 'Welcher?', '08:05'),
     m(ch.carlos, 'Auf dem Hotel steht NEW YROK statt NEW YORK  😂', '08:05'),
     m(ch.aylin, 'Oh Mann 🙈', '08:06'),
-    m(ch.aylin, 'Dabei hab ich extra NEW YORK eingegeben.', '08:06'),
+    m(ch.aylin, 'Dabei hab ich ganz sicher NEW YORK eingegeben.', '08:06'),
     m(ch.carlos, 'Hat die [[ki]] wohl anders gesehen 😂', '08:07'),
     m(ch.aylin, 'Egal, ich übermale das nachher schnell.', '08:08'),
     m(ch.chioma, 'Carlos, denk bitte auch an die Fotos für unseren Schülerzeitungsartikel.', '08:11'),
@@ -187,16 +191,16 @@ const c02 = C('sp0e05c02', 1, 'Amic 2', 'Du verstehst mich wenigstens', [
   ]),
 
   MIT('sp0e05c02_mit_ki_streit',
-    'Emma hat KIKI erzählt, was sie über ihre Szene gehört hat. KIKI reagiert verständnisvoll, obwohl sie gar nicht dabei war.\nWas sollten wir bedenken, wenn wir einer KI von einem Streit erzählen?',
+    'Emma erzählt KIKI von ihrem Streit. Doch nicht alles gehört in einen KI-Chat. Was solltest du lieber für dich behalten oder mit einem vertrauten Menschen besprechen?',
     'judgement',
     'information_classify',
     [
-      opt('a', 'Eine KI kennt oft nur die Seite der Geschichte, die wir ihr erzählen.', 1),
-      opt('b', 'Eine KI kann helfen, die eigenen Gedanken und Gefühle zu sortieren.', 1),
-      opt('c', 'Wenn eine KI verständnisvoll antwortet, bedeutet das, dass sie meine Vermutung bestätigt.', 0),
-      opt('d', 'Eine KI weiß nicht automatisch, was andere Menschen denken oder gemeint haben.', 1),
-      opt('e', 'Es kann helfen, auch mit den anderen Beteiligten zu sprechen.', 1),
-      opt('f', 'Wenn eine KI sehr überzeugend klingt, muss ihre Antwort stimmen.', 0),
+      opt('a', 'Meine persönlichen Sorgen und Geheimnisse.', 1),
+      opt('b', 'Eine Idee für eine erfundene Geschichte.', 0),
+      opt('c', 'Private Nachrichten meiner Freunde.', 1),
+      opt('d', 'Eine Frage zu einem Schulthema.', 0),
+      opt('e', 'Meine Adresse, Telefonnummer oder Passwörter.', 1),
+      opt('f', 'Persönliche Probleme in meiner Familie.', 1),
     ],
     {
       minSelections: 1,
@@ -209,7 +213,7 @@ const c02 = C('sp0e05c02', 1, 'Amic 2', 'Du verstehst mich wenigstens', [
   AF('sp0e05c02_af_ki_streit', 'sp0e05c02_mit_ki_streit'),
 
   S('sp0e05c02_amy_tipp_ki_streit', [
-    m(ch.amy, '💡 Eine KI kann dir helfen, deine Gedanken zu sortieren, und ihre Antworten können richtig guttun. 💜\nAber KIKI war nicht bei der Probe dabei. Sie kennt nur das, was Emma ihr erzählt hat.\nDeshalb lohnt es sich, bei KI-Antworten zu fragen: Woher weiß die KI das eigentlich?'),
+    m(ch.amy, '💡 Schütze deine privaten Informationen. Es ist schön und wichtig, mit einem Menschen zu sprechen, der dir zuhört und für dich da ist. Wem erzählst du gerne von deinem Tag?'),
   ]),
 
 ]);
@@ -361,9 +365,13 @@ const c03 = C('sp0e05c03', 2, 'Amic 3', 'Ich wusste es!', [
     m(ch.emma, 'Sie wollten meine Szene kürzen. Ich hab\'s doch gewusst. Beim Theaterstück mach ich auch nicht mehr mit.', '19:34'),
   ]),
 
-  CH('sp0e05c03_challenge_zerknuell',
-    '📝 Schreib alles auf, was dich gerade beschäftigt und zerknüll den Zettel danach.',
-  ),
+  S('sp0e05c03_switch_amy3', [
+    amyChat(),
+  ]),
+
+  S('sp0e05c03_amy_zerknuell', [
+    m(ch.amy, '📝 Schreib alles auf, was dich gerade beschäftigt und zerknüll den Zettel danach.'),
+  ]),
 
 ]);
 
@@ -445,30 +453,15 @@ const c04 = C('sp0e05c04', 3, 'Amic 4', 'Woher willst du das wissen?', [
     amyChat(),
   ]),
 
-  MIT('sp0e05c04_mit_ki_einsetzen',
-    'Emma hat KIKI erzählt, was sie beschäftigt. Das hat ihr erst mal gutgetan.\nAber wobei könnte KIKI Emma wirklich helfen – und wobei nicht?',
-    'judgement',
-    'media_effect_understand',
-    [
-      opt('a', 'Emma helfen, ihre Gedanken zu sortieren.', 1),
-      opt('b', 'Herausfinden, was Chioma heimlich über Emma denkt.', 0),
-      opt('c', 'Mit Emma überlegen, wie sie Chioma ansprechen könnte.', 1),
-      opt('d', 'Sicher entscheiden, ob ihre Freunde sie langweilig finden.', 0),
-      opt('e', 'Emma helfen, verschiedene Erklärungen für die Situation zu finden.', 1),
-    ],
+  OR('sp0e05c04_or_ki_einsetzen',
+    'Emma war sich ganz sicher, dass sie recht hatte. Doch dann kam alles anders. Was ist der Unterschied zwischen etwas glauben und etwas wissen?',
     {
-      minSelections: 1,
-      maxSelections: 5,
-      helperText: 'Wähle alle richtigen Antworten aus.',
       topics: ['reflect-understand'],
+      category: 'ACTION',
+      bypassAi: true,
+      fixedAmyReply: '💡 Nachfragen, Informationen prüfen und auch mal seine Meinung ändern, das ist eine echte Stärke!',
     },
   ),
-
-  AF('sp0e05c04_af_ki_einsetzen', 'sp0e05c04_mit_ki_einsetzen'),
-
-  S('sp0e05c04_amy_tipp_ki_einsetzen', [
-    m(ch.amy, '💡 Eine KI kann dir helfen, über eine schwierige Situation nachzudenken oder ein Gespräch vorzubereiten. 💜\nAber was andere Menschen wirklich denken oder gemeint haben, kann sie nicht einfach wissen. Das erfährst du am besten, wenn du mit ihnen sprichst.'),
-  ]),
 
   S('sp0e05c04_privat_emma_chioma', [
     privateChat('Emma', 'Chioma'),
@@ -512,26 +505,30 @@ const c04 = C('sp0e05c04', 3, 'Amic 4', 'Woher willst du das wissen?', [
     amyChat(),
   ]),
 
-  GR('sp0e05c04_gr_ki_beweis',
-    'Stell dir vor, du fragst einen KI-Chatbot, ob deine Freunde heimlich über dich reden.\nDer Bot antwortet: „Das könnte gut sein." Was wäre jetzt am sinnvollsten?',
-    [
-      rc('a', 'Die Antwort als Beweis nehmen.',
-        'Eine KI kann Möglichkeiten nennen. Ob sie stimmen, muss man aber überprüfen. Bei einem Streit hilft oft ein echtes Gespräch mehr als noch eine weitere KI-Antwort.',
-      ),
-      rc('b', 'Den Bot noch zehnmal fragen, bis er ganz sicher ist.',
-        'Eine KI kann Möglichkeiten nennen. Ob sie stimmen, muss man aber überprüfen. Bei einem Streit hilft oft ein echtes Gespräch mehr als noch eine weitere KI-Antwort.',
-      ),
-      rc('c', 'Überlegen, welche Informationen fehlen, und bei Bedarf mit den Beteiligten sprechen.',
-        'Eine KI kann Möglichkeiten nennen. Ob sie stimmen, muss man aber überprüfen. Bei einem Streit hilft oft ein echtes Gespräch mehr als noch eine weitere KI-Antwort.',
-      ),
-      rc('d', 'Sofort den Kontakt zu allen abbrechen.',
-        'Eine KI kann Möglichkeiten nennen. Ob sie stimmen, muss man aber überprüfen. Bei einem Streit hilft oft ein echtes Gespräch mehr als noch eine weitere KI-Antwort.',
-      ),
-    ],
-    { topics: ['talk-act', 'reflect-understand'] },
-  ),
+GR('sp0e05c04_gr_ki_beweis',
+  'Emma hat gelernt, dass eine KI-Antwort kein Beweis ist. Was kannst du tun, wenn du nicht weißt, ob eine KI-Antwort wirklich stimmt?',
+  [
+    rc('a', 'Der KI glauben, weil ihre Antwort überzeugend klingt.',
+      'Auch falsche Antworten können sehr überzeugend klingen.',
+    ),
+    rc('b', 'Die KI so lange fragen, bis sie sich ganz sicher ist.',
+      'Auch wenn eine KI ihre Antwort wiederholt, muss sie nicht stimmen.',
+    ),
+    rc('c', 'Die Informationen überprüfen und bei Menschen nachfragen, die sich damit auskennen.',
+      'Nachfragen und Überprüfen helfen dir, herauszufinden, was wirklich stimmt. Gut gewählt! 🎉',
+    ),
+    rc('d', 'Denken, dass eine KI mehr weiß als alle anderen.',
+      'Eine KI weiß nicht alles. Dein eigenes Denken bleibt wichtig.',
+    ),
+  ],
+  { topics: ['talk-act', 'reflect-understand'] },
+),
 
-  AR('sp0e05c04_ar_ki_beweis', 'sp0e05c04_gr_ki_beweis'),
+AR('sp0e05c04_ar_ki_beweis', 'sp0e05c04_gr_ki_beweis'),
+
+  S('sp0e05c04_amy_tipp_ki_beweis', [
+    m(ch.amy, '💡 Entdecke KI gemeinsam mit einem Erwachsenen und beachte immer die Altersgrenzen der KI-Angebote.'),
+  ]),
 
   S('sp0e05c04_klassenchat_abends', [
     classChat('Klasse 7b'),
@@ -569,11 +566,7 @@ const c05 = C('sp0e05c05', 4, 'Amic 5', 'Weihnachten in New York', [
     m(ch.lukas, 'Eher sechsmal.', '17:40'),
     m(ch.chioma, 'Danke Lukas.', '17:41'),
     sysMsg('KEVIN BETRITT DAS GRAND HOTEL'),
-  ]),
-
-  S('sp0e05c05_klassenchat_nach_aufführung', [
-    classChat('Klasse 7b'),
-    divider('Nach der Aufführung'),
+        sysMsg('Nach der Aufführung'),
     m(ch.dominik, 'LEUTE', '19:21'),
     m(ch.dominik, 'WIR WAREN LEGENDÄR', '19:21'),
     m(ch.mia, 'Du hast fast den Weihnachtsbaum umgerannt.', '19:22'),
@@ -601,7 +594,7 @@ const c05 = C('sp0e05c05', 4, 'Amic 5', 'Weihnachten in New York', [
     m(ch.finn, 'hab eine überraschung für dich', '19:46'),
     m(ch.mia, 'Hoffentlich keine Weihnachtsdeko', '19:47'),
     m(ch.finn, 'versprochen. kommst du?', '19:47'),
-    divider('Einige Minuten später'),
+    sysMsg('Einige Minuten später'),
     m(ch.mia, 'Also.', '19:54'),
     m(ch.finn, 'also? 😏', '19:55'),
     m(ch.mia, 'Damit hab ich jetzt nicht gerechnet.', '19:56'),
@@ -618,41 +611,40 @@ const c05 = C('sp0e05c05', 4, 'Amic 5', 'Weihnachten in New York', [
     privateChat('Emma', 'KIKI'),
     m(kiki, 'Hey Emma! Wie war eure Aufführung?', '20:06'),
     m(ch.emma, 'Richtig gut.\nSogar Dominik war mal kurz still 😂', '20:07'),
-    m(kiki, 'Das klingt nach einem schönen Abend! Hast du dich auf der Bühne wohlgefühlt?', '20:08'),
-    m(ch.emma, 'Ja.\nIch war erst total nervös.\nAber dann hat alles geklappt.', '20:10'),
-    m(kiki, 'Das klingt, als wäre es ein richtig schöner Abend gewesen! Was war für dich der beste Moment?', '20:12'),
-    m(ch.emma, 'Später vielleicht. Mia wartet schon auf mich.', '20:14'),
+    m(kiki, 'Das klingt nach einem schönen Abend! Möchtest du mir mehr davon erzählen?', '20:08'),
+    m(ch.emma, 'Nein. Ich erzähle dir keine persönlichen Dinge mehr.', '20:08'),
+    m(ch.emma, 'Mia wartet schon auf mich.', '20:09'),
   ]),
 
   S('sp0e05c05_switch_amy', [
     amyChat(),
   ]),
 
-  MIT('sp0e05c05_mit_ki_lernen',
-    'Emma hat in dieser Woche einiges über KI-Chats gelernt.\nWas davon findest du wichtig?',
-    'responsibility',
-    'rules_consequences',
-    [
-      opt('a', 'Eine KI kann helfen, Gedanken zu sortieren.', 1),
-      opt('b', 'Wenn die KI mir recht gibt, stimmt meine Vermutung bestimmt.', 0),
-      opt('c', 'Private Daten, Fotos und fremde Nachrichten sollte ich schützen.', 1),
-      opt('d', 'Bei wichtigen Fragen lohnt es sich, Antworten zu überprüfen.', 1),
-      opt('e', 'Wenn mich etwas belastet, sollte ich auch mit einem Menschen sprechen, dem ich vertraue.', 1),
-      opt('f', 'Eine KI weiß immer, was andere über mich denken.', 0),
-      opt('g', 'Ich kann eine KI bitten, mir andere mögliche Erklärungen zu zeigen, statt mich nur zu bestätigen.', 1),
-    ],
-    {
-      minSelections: 1,
-      maxSelections: 7,
-      helperText: 'Wähle alles aus, was du wichtig findest.',
-      topics: ['reflect-understand'],
-    },
-  ),
+MIT('sp0e05c05_mit_ki_lernen',
+  'Emma hat in dieser Woche einiges über KI-Chats gelernt. Welche Regeln möchtest du dir für den Umgang mit KI merken?',
+  'responsibility',
+  'rules_consequences',
+  [
+    opt('a', 'Ich beachte die Altersgrenzen und entdecke KI gemeinsam mit einem Erwachsenen.', 1),
+    opt('b', 'Wenn eine KI mir recht gibt, stimmt meine Vermutung bestimmt.', 0),
+    opt('c', 'Private Daten, Fotos und persönliche Nachrichten gehören nicht in einen KI-Chat.', 1),
+    opt('d', 'Ich überprüfe wichtige KI-Antworten und denke selbst mit.', 1),
+    opt('e', 'Bei persönlichen Sorgen spreche ich mit einem Erwachsenen, dem ich vertraue.', 1),
+    opt('f', 'Eine KI kann mein neuer bester Freund werden.', 0),
+    opt('g', 'Ich entscheide selbst, wann ich genug habe und Schluss mache.', 1),
+  ],
+  {
+    minSelections: 1,
+    maxSelections: 7,
+    helperText: 'Wähle alle Regeln aus, die sinnvoll sind.',
+    topics: ['reflect-understand'],
+  },
+),
 
   AF('sp0e05c05_af_ki_lernen', 'sp0e05c05_mit_ki_lernen'),
 
   S('sp0e05c05_amy_tipp_ki_lernen', [
-    m(ch.amy, '💡 KI kann ein tolles Werkzeug sein – zum Fragenstellen und Ideenfinden. Wichtig ist, dass du selbst mitdenkst, auf deine Privatsphäre achtest und echte Menschen nicht aus dem Blick verlierst.'),
+    m(ch.amy, 'KI kann ein spannendes Werkzeug sein. Aber du denkst selbst, triffst deine eigenen Entscheidungen und schützt deine Privatsphäre. Echte Freunde bleiben echte Freunde. 💜'),
   ]),
 
   CH('sp0e05c05_challenge_sag_jemandem',
