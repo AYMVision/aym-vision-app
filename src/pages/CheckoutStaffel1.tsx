@@ -169,40 +169,6 @@ export default function CheckoutStaffel1() {
           </p>
         </div>
 
-        {/* Produkt */}
-        <section className="bg-white rounded-2xl border border-slate-100 shadow-sm p-5 sm:p-6 space-y-4">
-          <div>
-            <p className="text-xs font-semibold uppercase tracking-wide text-[var(--color-teal-700)]">
-              Amy Surfwing
-            </p>
-            <h2 className="mt-1 text-xl font-extrabold text-slate-900">
-              Staffel 1
-            </h2>
-            <p className="mt-1 text-sm text-slate-500">
-              Einmaliger Kauf · sofort verfügbar
-            </p>
-          </div>
-
-          <ul className="space-y-1.5 text-sm text-slate-700">
-            <li>✓ 5 Episoden · je ca. 5 Min.</li>
-            <li>✓ 49 Spieltage mit neuem Inhalt täglich</li>
-            <li>✓ Bonus-Welt: Tagebücher, Schülerzeitung, Lexikon</li>
-            <li>✓ Einmaliger Kauf, kein Abo</li>
-            <li>✓ Sicher auf dem Gerät gespeichert, kein Konto nötig</li>
-          </ul>
-        </section>
-
-        {/* Preis */}
-        <section className="bg-white rounded-2xl border border-slate-100 shadow-sm p-5 sm:p-6">
-          <p className="text-xs font-semibold uppercase tracking-wide text-slate-400">
-            Gesamtbetrag
-          </p>
-          <p className="mt-1 text-3xl font-extrabold text-slate-900">24,00 €</p>
-          <p className="mt-0.5 text-xs text-slate-500">
-            inkl. 19 % MwSt. (3,83 €) · einmalig
-          </p>
-        </section>
-
         {/* Rechtliche Hinweise */}
         <section className="rounded-2xl border border-slate-200 bg-slate-50 p-5 text-xs text-slate-500 leading-relaxed space-y-3">
           <label className="flex items-start gap-3 cursor-pointer">
@@ -288,17 +254,50 @@ export default function CheckoutStaffel1() {
           </p>
         </section>
 
-        {/* CTA */}
-        {status === 'error' && (
-          <div className="rounded-2xl border border-red-200 bg-red-50 p-4 text-sm text-red-700">
-            Zahlung derzeit nicht verfügbar. Bitte versuche es später erneut oder{' '}
-            <a href="mailto:hello@amysurfwing.de" className="underline">
-              kontaktiere uns
-            </a>
-            .
+        {/* Ihre Bestellung – Eigenschaften und Gesamtpreis unmittelbar über dem Bestellknopf (§ 312j Abs. 2 BGB) */}
+        <section
+          aria-label="Ihre Bestellung"
+          className="bg-white rounded-2xl border-2 border-[var(--color-teal-400)] shadow-md p-5 sm:p-6 space-y-4"
+        >
+          <div>
+            <p className="text-xs font-semibold uppercase tracking-wide text-[var(--color-teal-700)]">
+              Ihre Bestellung · Amy Surfwing
+            </p>
+            <h2 className="mt-1 text-xl font-extrabold text-slate-900">
+              Staffel 1
+            </h2>
+            <p className="mt-1 text-sm text-slate-500">
+              Interaktive Chat-Serie für Kinder ab 9 Jahren
+            </p>
           </div>
-        )}
 
+          {/* Wesentliche Eigenschaften (§ 312j Abs. 2 BGB) – abgestimmt auf die AGB vom 18.12.2026 */}
+          <ul className="space-y-2 text-sm text-slate-700">
+            <li className="flex gap-2"><span aria-hidden>✓</span><span>5 Episoden mit insgesamt 49 Amics (Kapitel). Ein Amic dauert meist rund 5 Minuten, je nach Lesetempo auch länger.</span></li>
+            <li className="flex gap-2"><span aria-hidden>✓</span><span>Pro Tag kann ein neues Amic gespielt werden, sobald das vorherige abgeschlossen ist. Verpasste Tage gehen nicht verloren. Gespielte Amics lassen sich jederzeit wiederholen.</span></li>
+            <li className="flex gap-2"><span aria-hidden>✓</span><span>Bonus-Welt: Tagebuch, Freundebuch, Schülerzeitung, Lexikon, Coins für Skins</span></li>
+            <li className="flex gap-2"><span aria-hidden>✓</span><span>Reflexion mit Amy: läuft nur auf dem Gerät und lässt sich abschalten</span></li>
+            <li className="flex gap-2"><span aria-hidden>✓</span><span>{buyerType === 'self' ? 'Gilt für Sie (ein Profil).' : 'Gilt für ein Kind (ein Profil).'} Spätere Staffeln sind nicht enthalten.</span></li>
+            <li className="flex gap-2"><span aria-hidden>✓</span><span>Einmaliger Kauf, kein Abo, keine automatische Verlängerung, zeitlich unbefristet nutzbar</span></li>
+            <li className="flex gap-2"><span aria-hidden>✓</span><span>Keine Anmeldung mit Name oder Passwort. Ihr Zugang wird pseudonym gesichert und lässt sich mit 24 Wiederherstellungs-Wörtern auf ein neues Gerät holen. Spielstand und Tagebuch bitte regelmäßig im Verwaltungsbereich sichern.</span></li>
+            <li className="flex gap-2"><span aria-hidden>✓</span><span>Benötigt zeitweise Internet ·{' '}
+              <Link to="/systemvoraussetzungen" className="underline hover:text-slate-900">Systemvoraussetzungen</Link></span></li>
+          </ul>
+
+          <div className="border-t border-slate-200 pt-4 flex items-end justify-between gap-3">
+            <div>
+              <p className="text-xs font-semibold uppercase tracking-wide text-slate-500">
+                Gesamtpreis
+              </p>
+              <p className="mt-0.5 text-xs text-slate-500">
+                inkl. 19 % MwSt. (3,83 €) · einmalig
+              </p>
+            </div>
+            <p className="text-3xl font-extrabold text-slate-900">24,00 €</p>
+          </div>
+        </section>
+
+        {/* Bestellknopf – direkt unter „Ihre Bestellung“ */}
         <button
           type="button"
           disabled={status === 'loading'}
@@ -309,6 +308,16 @@ export default function CheckoutStaffel1() {
         >
           {status === 'loading' ? 'Bitte warten …' : 'Zahlungspflichtig bestellen →'}
         </button>
+
+        {status === 'error' && (
+          <div className="rounded-2xl border border-red-200 bg-red-50 p-4 text-sm text-red-700">
+            Zahlung derzeit nicht verfügbar. Bitte versuche es später erneut oder{' '}
+            <a href="mailto:hello@amysurfwing.de" className="underline">
+              kontaktiere uns
+            </a>
+            .
+          </div>
+        )}
 
         <p className="text-center text-xs text-slate-400">
           Du wirst zu unserem Zahlungsdienstleister Stripe weitergeleitet.
