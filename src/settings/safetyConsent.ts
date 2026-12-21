@@ -1,6 +1,8 @@
 // src/settings/safetyConsent.ts
 // Speichert Sorgeberechtigung und Einwilligung zur Belastungsprüfung.
 
+import { recordConsent } from './consentRecords';
+
 const KEY_GUARDIAN = 'aym_guardian_confirmed_v1';
 const KEY_SAFETY_CONSENT = 'aym_safety_consent_v1';
 const KEY_SAFETY_CONSENT_DATE = 'aym_safety_consent_date_v1';
@@ -48,6 +50,7 @@ export function isSafetyConsentGiven(): boolean {
 }
 
 export function setSafetyConsent(value: boolean): void {
+  recordConsent('belastungsschutz', value);
   if (value) {
     localStorage.setItem(KEY_SAFETY_CONSENT, 'true');
     localStorage.setItem(KEY_SAFETY_CONSENT_DATE, new Date().toISOString());
@@ -76,6 +79,7 @@ export function isSafetyCheckActive(): boolean {
 }
 
 export function revokeAllConsents(): void {
+  if (isSafetyConsentGiven()) recordConsent('belastungsschutz', false);
   localStorage.removeItem(KEY_GUARDIAN);
   localStorage.removeItem(KEY_SAFETY_CONSENT);
   localStorage.removeItem(KEY_SAFETY_CONSENT_DATE);
@@ -88,6 +92,7 @@ export function isLearningTraceVisible(): boolean {
 }
 
 export function setLearningTraceVisible(value: boolean): void {
+  recordConsent('entwicklungsbereiche', value);
   if (value) {
     localStorage.setItem(KEY_LEARNING_TRACE, 'true');
   } else {

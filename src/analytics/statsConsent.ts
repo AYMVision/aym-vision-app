@@ -8,6 +8,7 @@
 import { isEducationMode } from '../settings/appSettings';
 import { isSpatzJuryActive } from '../jury/spatzJury';
 import { isActiveProfileTeacher } from '../gating/teacherLicense';
+import { recordConsent } from '../settings/consentRecords';
 
 const KEY = 'aym_stats_consent_v1';
 /** Nach dieser Zeit wird erneut gefragt */
@@ -39,6 +40,8 @@ export function getStatsConsent(now = Date.now()): StatsConsent {
 }
 
 export function setStatsConsent(granted: boolean, now = Date.now()): void {
+  // Jede Entscheidung ist ausdrücklich (Hinweis, Einrichtung, Verwaltungsbereich) → Datum erneuern
+  recordConsent('nutzungsstatistik', granted, new Date(now), { renew: true });
   try {
     localStorage.setItem(KEY, JSON.stringify({ status: granted ? 'granted' : 'denied', at: now }));
   } catch { /* ignore */ }

@@ -1,5 +1,6 @@
 // src/analytics/consent.ts
 import { ANALYTICS_CONSENT_KEY, type ConsentStatus } from './schema';
+import { recordConsent } from '../settings/consentRecords';
 
 export function getConsentStatus(): ConsentStatus {
   try {
@@ -13,6 +14,7 @@ export function getConsentStatus(): ConsentStatus {
 }
 
 export function setConsent(granted: boolean): void {
+  recordConsent('qualitaetssicherung', granted);
   try {
     localStorage.setItem(ANALYTICS_CONSENT_KEY, granted ? 'granted' : 'denied');
   } catch {

@@ -3,6 +3,7 @@
 
 import { loadStore } from './analyticsStore';
 import type { StepDecision } from './schema';
+import { consentsForExport, type ConsentRecord, type ConsentId } from '../settings/consentRecords';
 
 export interface ProfileSnapshot {
   chaptersCompleted: string[];
@@ -11,9 +12,12 @@ export interface ProfileSnapshot {
 }
 
 export interface ExportPayload {
-  schemaVersion: 1;
+  /** 2 = mit Nachweis der Einwilligungen (Datum + Fassung des Texts) */
+  schemaVersion: 2;
   exportedAt: string;
   meta: ReturnType<typeof loadStore>['meta'];
+  /** Einwilligungen auf diesem Gerät: Stand, Datum, Fassung, ggf. Widerruf – ohne Namen */
+  consents: Record<ConsentId, ConsentRecord | null>;
   profileSnapshot: ProfileSnapshot;
   decisions: StepDecision[];
   aggregations: {
@@ -38,9 +42,10 @@ export function buildExportPayload(snapshot: ProfileSnapshot): ExportPayload {
   );
 
   return {
-    schemaVersion: 1,
+    schemaVersion: 2,
     exportedAt: new Date().toISOString(),
     meta: { ...store.meta },
+    consents: consentsForExport(),
     profileSnapshot: snapshot,
     decisions: store.decisions,
     aggregations: {

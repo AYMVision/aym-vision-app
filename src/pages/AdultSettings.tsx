@@ -60,6 +60,7 @@ import {
 } from '../settings/safetyConsent';
 import { getDecisionCount, clearAnalytics } from '../analytics/analyticsStore';
 import { shareOrDownloadAnalytics } from '../analytics/analyticsExport';
+import ConsentRecordsPanel from '../components/ConsentRecordsPanel';
 import TeacherLicensePanel from '../components/TeacherLicensePanel';
 import { isTeacherOnlyDevice } from '../teacher/teacherSetup';
 
@@ -85,6 +86,7 @@ type AccordionSectionId =
   | 'manage'
   | 'safety'
   | 'analytics'
+  | 'consents'
   | 'transparency'
   | 'move'
   | 'protection'
@@ -372,6 +374,7 @@ export default function AdultSettings() {
     manage: false,
     safety: false,
     analytics: false,
+    consents: false,
     transparency: false,
     move: false,
     protection: false,
@@ -2338,6 +2341,14 @@ export default function AdultSettings() {
             </section>
           </AccordionSection>
 
+          <AccordionSection
+            title="Meine Einwilligungen"
+            subtitle="Wem Sie zugestimmt haben – mit Datum und Fassung"
+            open={openSections.consents}
+            onToggle={() => toggleSection('consents')}
+          >
+            <ConsentRecordsPanel />
+          </AccordionSection>
           </>)}
 
           <AccordionSection
