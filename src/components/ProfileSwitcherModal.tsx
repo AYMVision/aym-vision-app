@@ -348,24 +348,37 @@ export default function ProfileSwitcherModal({ onClose, onSwitched }: Props) {
             <h2 className="text-base font-bold text-slate-900 mb-4">Profil wechseln</h2>
             <div className="space-y-2">
               {profiles.map((p) => (
-                <button
+                <div
                   key={p.id}
-                  type="button"
-                  onClick={() => handleSelect(p)}
-                  className="w-full flex items-center gap-3 rounded-2xl border border-slate-100 bg-slate-50 px-4 py-3 hover:bg-violet-50 hover:border-violet-200 active:scale-[0.98] transition-all text-left"
+                  className="w-full flex items-center gap-3 rounded-2xl border border-slate-100 bg-slate-50 hover:bg-violet-50 hover:border-violet-200 transition-all overflow-hidden"
                 >
-                  <AvatarLookCircle avatarBaseId={p.avatarBaseId} size={40} alt={p.displayName} className="flex-shrink-0" />
-                  <div className="flex-1 min-w-0">
-                    <div className="text-sm font-semibold text-slate-900 truncate">{p.displayName}</div>
-                    {isTeacherProfile(p.id) && (
-                      <div className="text-xs font-semibold text-teal-700">
-                        🧑‍🏫 Lehrkraft{isTeacherLicenseExpired(p.id) ? ' · Lizenz abgelaufen' : ''}
-                      </div>
-                    )}
-                    {p.pinHash && <div className="text-xs text-slate-400">🔒 PIN</div>}
-                  </div>
-                  <span className="text-slate-300">›</span>
-                </button>
+                  <button
+                    type="button"
+                    onClick={() => handleSelect(p)}
+                    className="flex-1 flex items-center gap-3 px-4 py-3 text-left min-w-0 active:scale-[0.98] transition-transform"
+                  >
+                    <AvatarLookCircle avatarBaseId={p.avatarBaseId} size={40} alt={p.displayName} className="flex-shrink-0" />
+                    <div className="flex-1 min-w-0">
+                      <div className="text-sm font-semibold text-slate-900 truncate">{p.displayName}</div>
+                      {isTeacherProfile(p.id) && (
+                        <div className="text-xs font-semibold text-teal-700">
+                          🧑‍🏫 Lehrkraft{isTeacherLicenseExpired(p.id) ? ' · Lizenz abgelaufen' : ''}
+                        </div>
+                      )}
+                      {p.pinHash && <div className="text-xs text-slate-400">🔒 PIN</div>}
+                    </div>
+                    <span className="text-slate-300">›</span>
+                  </button>
+                  <button
+                    type="button"
+                    onClick={() => navigate('/adult-settings')}
+                    className="shrink-0 flex items-center justify-center w-10 h-full px-2 py-3 text-slate-300 hover:text-slate-600 hover:bg-slate-100 transition-colors border-l border-slate-100"
+                    aria-label="Verwaltungsbereich"
+                    title="Verwaltungsbereich"
+                  >
+                    ⚙
+                  </button>
+                </div>
               ))}
 
               <button

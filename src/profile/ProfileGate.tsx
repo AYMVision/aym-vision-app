@@ -24,9 +24,10 @@ export function ProfileGateScreen({ onUnlocked }: { onUnlocked: () => void }) {
         <button
           type="button"
           onClick={() => navigate('/adult-settings')}
-          className="mt-6 text-xs font-semibold text-slate-400 underline hover:text-slate-600"
+          className="mt-6 inline-flex items-center gap-2 rounded-xl border border-slate-200 bg-white px-4 py-2.5 text-sm font-semibold text-slate-600 hover:border-slate-300 hover:text-slate-800 transition-colors shadow-sm"
         >
-          {edu ? 'Verwaltungsbereich (für Lehrkräfte)' : 'Bereich für Eltern'}
+          <span>⚙</span>
+          {edu ? 'Verwaltungsbereich (für Lehrkräfte)' : 'Verwaltungsbereich'}
         </button>
       </div>
       <ProfileSwitcherModal
