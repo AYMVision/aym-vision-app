@@ -5,7 +5,7 @@ import type { Character, Reaction } from '../../../common/types';
 import { STORY_CHARACTERS as ch } from '../../../content/characters';
 import type { StoryEpisodeV02 } from '../../types/storyTypes';
 import {
-  m, img, sysImg, sysMsg, typing, divider, bonusLink,
+  m, img, audio, sysImg, sysMsg, typing, divider, bonusLink,
   privateChat, classChat, amyChat,
   GR, MIT, AF, AR, OR,
   rc, opt,
@@ -49,12 +49,7 @@ const c01 = C('sp0e05c01', 0, 'Amic 1', 'Weihnachtschaos im Grand Hotel', [
     m(ch.dominik, 'Aber das wäre so cool!', '11:59'),
     m(ch.lukas, 'Wir machen doch kein Remake von „Kevin – Allein in New York". Das ist unser eigenes Weihnachtschaos!', '11:59'),
     m(ch.chioma, 'Aber hoffentlich mit weniger Chaos als bei der letzten Probe. 🙄', '12:00'),
-  ]),
-
-  S('sp0e05c01_klassenchat_nach_probe', [
-    divider('Nach der Probe'),
-    m(ch.chioma, 'Okay. Kurzes Fazit…', '16:28'),
-    m(ch.chioma, 'Jeder noch mal volle Konzentration und geht euren Text heute Abend am besten noch mal durch.', '16:28'),
+    audio(ch.chioma, 'media/story/episodes/sp0e05/audio_1.mp3', '16:28'),
     m(ch.carlos, 'Unbedingt! @Dominik: Du hast dreimal den Einsatz verpasst!', '16:29'),
     m(ch.dominik, 'Künstlerische Freiheit!', '16:29'),
     m(ch.lukas, 'Und Finn ist über einen Karton gestolpert 🤦‍♂️', '16:30'),
@@ -67,7 +62,6 @@ const c01 = C('sp0e05c01', 0, 'Amic 1', 'Weihnachtschaos im Grand Hotel', [
 
   S('sp0e05c01_kiki_emma', [
     privateChat('Emma', 'KIKI'),
-    divider('Später am Abend'),
     m(ch.emma, 'Hey Kiki', '21:03'),
     m(kiki, 'Hey Emma! 😊 Wie war deine Theaterprobe?', '21:04'),
     m(ch.emma, 'Nicht so toll.', '21:05'),
@@ -238,12 +232,7 @@ const c03 = C('sp0e05c03', 2, 'Amic 3', 'Ich wusste es!', [
 
   S('sp0e05c03_privat_chioma_lukas', [
     privateChat('Chioma', 'Lukas'),
-    m(ch.chioma, 'Wir sind immer noch fast zehn Minuten zu lang.', '14:12'),
-    m(ch.lukas, 'Vor allem wegen der Umbauten.', '14:13'),
-    m(ch.chioma, 'Ja. Wir müssen die Szene im Hotelpark etwas kürzen.', '14:14'),
-    m(ch.lukas, 'Aber den Dialog mit Emma als alte Musikerin würde ich behalten.', '14:15'),
-    m(ch.chioma, 'Unbedingt. Der ist wichtig.', '14:16'),
-    m(ch.chioma, 'Ich spreche nachher mit Emma und Dominik.', '14:16'),
+    audio(ch.chioma, 'media/story/episodes/sp0e05/audio_2.mp3', '14:12', 'Anruf'),
   ]),
 
   S('sp0e05c03_kiki_emma', [
@@ -260,30 +249,6 @@ const c03 = C('sp0e05c03', 2, 'Amic 3', 'Ich wusste es!', [
     m(kiki, 'Verstehe. 💜 Was beschäftigt dich daran gerade am meisten?', '14:50'),
   ]),
 
-  S('sp0e05c03_switch_amy', [
-    amyChat(),
-  ]),
-
-  GR('sp0e05c03_gr_beweise',
-    'Emma entdeckt immer mehr Dinge, die zu ihrer Vermutung passen.\nAber beweisen diese Beobachtungen wirklich, dass die anderen sie loswerden wollen?',
-    [
-      rc('a', 'Ja. So viele Zufälle kann es nicht geben.',
-        'Wenn wir etwas vermuten, achten wir oft besonders auf Dinge, die dazu passen. Andere Erklärungen übersehen wir dabei leicht. 🔎\nAber nur weil etwas zu unserer Vermutung passt, muss sie noch lange nicht stimmen.',
-      ),
-      rc('b', 'Nein. Emma weiß noch gar nicht, was wirklich hinter den Situationen steckt.',
-        'Wenn wir etwas vermuten, achten wir oft besonders auf Dinge, die dazu passen. Andere Erklärungen übersehen wir dabei leicht. 🔎\nAber nur weil etwas zu unserer Vermutung passt, muss sie noch lange nicht stimmen.',
-      ),
-      rc('c', 'Ja. KIKI hat schließlich auch ein Muster erkannt.',
-        'Wenn wir etwas vermuten, achten wir oft besonders auf Dinge, die dazu passen. Andere Erklärungen übersehen wir dabei leicht. 🔎\nAber nur weil etwas zu unserer Vermutung passt, muss sie noch lange nicht stimmen.',
-      ),
-      rc('d', 'Das kann Emma nur herausfinden, wenn sie die anderen noch genauer beobachtet.',
-        'Wenn wir etwas vermuten, achten wir oft besonders auf Dinge, die dazu passen. Andere Erklärungen übersehen wir dabei leicht. 🔎\nAber nur weil etwas zu unserer Vermutung passt, muss sie noch lange nicht stimmen.',
-      ),
-    ],
-    { topics: ['reflect-understand'] },
-  ),
-
-  AR('sp0e05c03_ar_beweise', 'sp0e05c03_gr_beweise'),
 
   S('sp0e05c03_carlos_artikel', [
     privateChat('Carlos', 'Du'),
@@ -379,7 +344,6 @@ const c04 = C('sp0e05c04', 3, 'Amic 4', 'Woher willst du das wissen?', [
 
   S('sp0e05c04_privat_mia_emma', [
     privateChat('Mia', 'Emma'),
-    divider('Donnerstag · Letzte Probe vor der Aufführung'),
     m(ch.mia, 'Hey.', '09:08'),
     m(ch.mia, 'Lebst du noch?', '09:09'),
     m(ch.emma, 'Ja.', '09:11'),
@@ -449,12 +413,12 @@ const c04 = C('sp0e05c04', 3, 'Amic 4', 'Woher willst du das wissen?', [
   ]),
 
   OR('sp0e05c04_or_ki_einsetzen',
-    'Emma war sich ganz sicher, dass sie recht hatte. Doch dann kam alles anders. Was ist der Unterschied zwischen etwas glauben und etwas wissen?',
+    'Emma war sich ganz sicher, dass sie recht hatte. Doch dann kam alles anders. Was hätte sie schon früher machen können?',
     {
       topics: ['reflect-understand'],
       category: 'ACTION',
       bypassAi: true,
-      fixedAmyReply: '💡 Nachfragen, Informationen prüfen und auch mal seine Meinung ändern, das ist eine echte Stärke!',
+      fixedAmyReply: '💡 Ich finde: Nachfragen, Informationen prüfen und wenn es sinnvoll ist auch mal seine Meinung ändern, das ist eine echte Stärke!',
     },
   ),
 
@@ -527,7 +491,6 @@ AR('sp0e05c04_ar_ki_beweis', 'sp0e05c04_gr_ki_beweis'),
 
   S('sp0e05c04_klassenchat_abends', [
     classChat('Klasse 7b'),
-    divider('Abends'),
     m(ch.chioma, 'MORGEN 18 UHR AUFFÜHRUNG 🎄', '20:14'),
     m(ch.lisa, 'Mein Outfit ist perfekt 😍', '20:15'),
     m(ch.yasmin, 'Hoffentlich auch dein Text.', '20:16'),
@@ -547,7 +510,6 @@ const c05 = C('sp0e05c05', 4, 'Amic 5', 'Weihnachten in New York', [
   S('sp0e05c05_klassenchat_vor_aufführung', [
     classChat('Klasse 7b'),
     divider('Freitag · Der große Auftritt'),
-    divider('Vor der Aufführung'),
     m(ch.chioma, 'ALLE HINTER DIE BÜHNE.', '17:35'),
     m(ch.chioma, 'In 25 Minuten geht\'s los.', '17:36'),
     m(ch.dominik, 'Ich bin bereit.', '17:36'),
