@@ -219,7 +219,7 @@ const c03 = C('sp0e05c03', 2, 'Amic 3', 'Ich wusste es!', [
   S('sp0e05c03_klassenchat_mittwoch', [
     classChat('Klasse 7b'),
     divider('Mittwoch · Zwei Tage vor der Aufführung'),
-    m(ch.finn, 'funktioniert eigentlich die szene mit der weihnachtsdeko?', '08:34'),
+    m(ch.finn, 'sollen wir die szene mit der weihnachtsdeko nochmal üben?', '08:34'),
     m(ch.carlos, 'Ja, aber bitte nur mit den weichen Requisiten.', '08:35'),
     m(ch.mia, 'Schade. Ich wollte immer schon mal echte Weihnachtskugeln werfen 😂', '08:35'),
     m(ch.finn, 'sehr witzig. aber lieber nicht auf mich.', '08:36'),
@@ -331,7 +331,7 @@ const c03 = C('sp0e05c03', 2, 'Amic 3', 'Ich wusste es!', [
   ]),
 
   S('sp0e05c03_amy_zerknuell', [
-    m(ch.amy, '📝 Schreib alles auf, was dich gerade beschäftigt und zerknüll den Zettel danach.'),
+    m(ch.amy, '📝 Schreib alles auf, was dich gerade ärgert und zerknüll den Zettel danach.'),
   ]),
 
 ]);
@@ -418,7 +418,7 @@ const c04 = C('sp0e05c04', 3, 'Amic 4', 'Woher willst du das wissen?', [
       topics: ['reflect-understand'],
       category: 'ACTION',
       bypassAi: true,
-      fixedAmyReply: '💡 Ich finde: Nachfragen, Informationen prüfen und wenn es sinnvoll ist auch mal seine Meinung ändern, das ist eine echte Stärke!',
+      fixedAmyReply: '💡 Ich finde: Nachzufragen und Informationen zu prüfen, sind echte Stärken!',
     },
   ),
 
@@ -523,7 +523,6 @@ const c05 = C('sp0e05c05', 4, 'Amic 5', 'Weihnachten in New York', [
     m(ch.lukas, 'Eher sechsmal.', '17:40'),
     m(ch.chioma, 'Danke Lukas.', '17:41'),
     sysMsg('KEVIN BETRITT DAS GRAND HOTEL'),
-        sysMsg('Nach der Aufführung'),
     m(ch.dominik, 'LEUTE', '19:21'),
     m(ch.dominik, 'WIR WAREN LEGENDÄR', '19:21'),
     m(ch.mia, 'Du hast fast den Weihnachtsbaum umgerannt.', '19:22'),
